@@ -9,6 +9,7 @@ from uuid import uuid4
 from homeassistant.core import HomeAssistant
 
 from .capture import CaptureAdapters, frame_schedule, resolve_entity
+from .const import APP_LOGGER
 from .event_store import EventStore
 from .notify import Notifier
 from .pauses import Pauses, eligible_cameras, utc_now
@@ -18,6 +19,7 @@ MAX_JOBS = 8
 MAX_EVENT_CAMERAS = 16
 MAX_EVENT_FRAMES = 64
 _LOGGER = logging.getLogger(__name__)
+_APP_LOG = logging.getLogger(APP_LOGGER)
 
 
 class EventEngine:
@@ -153,6 +155,13 @@ class EventEngine:
         )
         self.jobs.add(task)
         task.add_done_callback(self.jobs.discard)
+        _APP_LOG.debug(
+            "Capture queued event=%s cameras=%d test=%s active_jobs=%d",
+            event["id"][:8],
+            len(planned),
+            test,
+            len(self.jobs),
+        )
         return event["id"]
 
     async def _capture(
@@ -167,11 +176,16 @@ class EventEngine:
             return self._allowed(key, revision)
 
         async def capture_camera(
-            selection: dict, offsets: list[int], summary: dict
+            camera_number: int, selection: dict, offsets: list[int], summary: dict
         ) -> None:
             nonlocal progressed
             if not offsets:
                 summary["errors"].append("capture_not_verified_under_power_policy")
+                _APP_LOG.debug(
+                    "Capture skipped event=%s camera=%d reason=power_policy",
+                    event_id[:8],
+                    camera_number,
+                )
                 return
             battery = selection["power"] in {"battery", "solar"}
             for sequence, offset in enumerate(offsets, 1):
@@ -184,6 +198,11 @@ class EventEngine:
                     event, await self.pauses.active(), "capture"
                 ):
                     summary["errors"].append("capture_paused")
+                    _APP_LOG.debug(
+                        "Capture skipped event=%s camera=%d reason=paused",
+                        event_id[:8],
+                        camera_number,
+                    )
                     return
                 failure = "capture_failed"
                 for retry in range(1 if battery else config["retries"] + 1):
@@ -195,6 +214,15 @@ class EventEngine:
                             failure = "capture_paused_or_changed"
                             break
                     try:
+                        _APP_LOG.debug(
+                            "Capture attempt event=%s camera=%d frame=%d "
+                            "retry=%d adapter=%s",
+                            event_id[:8],
+                            camera_number,
+                            sequence,
+                            retry,
+                            config["method"],
+                        )
                         async with asyncio.timeout(config["timeout"]):
                             data = await self.adapters.bytes(
                                 event_id, selection, config
@@ -210,15 +238,36 @@ class EventEngine:
                         await self.store.save_frame(frame, data)
                     except RequestError as error:
                         failure = error.code
+                        _APP_LOG.debug(
+                            "Capture rejected event=%s camera=%d frame=%d code=%s",
+                            event_id[:8],
+                            camera_number,
+                            sequence,
+                            failure,
+                        )
                         if failure in {
                             "request_budget",
                             "battery_stream_not_allowed",
                             "power_policy",
                         }:
                             break
-                    except Exception:
+                    except Exception as error:
+                        _APP_LOG.debug(
+                            "Capture failed event=%s camera=%d frame=%d error=%s",
+                            event_id[:8],
+                            camera_number,
+                            sequence,
+                            type(error).__name__,
+                        )
                         failure = "capture_failed"
                     else:
+                        _APP_LOG.debug(
+                            "Frame saved event=%s camera=%d frame=%d bytes=%d",
+                            event_id[:8],
+                            camera_number,
+                            sequence,
+                            len(data),
+                        )
                         if (
                             not progressed
                             and profile["notifications"]["progressive"]
@@ -246,14 +295,16 @@ class EventEngine:
 
         try:
             await self.store.begin(event)
-            camera_jobs = zip(planned, event["cameras"], strict=True)
+            camera_jobs = enumerate(zip(planned, event["cameras"], strict=True), 1)
             if config["parallel"]:
                 async with asyncio.TaskGroup() as group:
-                    for (selection, offsets), summary in camera_jobs:
-                        group.create_task(capture_camera(selection, offsets, summary))
+                    for index, ((selection, offsets), summary) in camera_jobs:
+                        group.create_task(
+                            capture_camera(index, selection, offsets, summary)
+                        )
             else:
-                for (selection, offsets), summary in camera_jobs:
-                    await capture_camera(selection, offsets, summary)
+                for index, ((selection, offsets), summary) in camera_jobs:
+                    await capture_camera(index, selection, offsets, summary)
             complete = await self.store.get(event_id)
             count = len(complete["frames"])
             requested = sum(camera["requested"] for camera in event["cameras"])
@@ -267,6 +318,15 @@ class EventEngine:
                 else "failed"
             )
             await self.store.finish(event, status)
+            _APP_LOG.info(
+                "Capture complete event=%s status=%s saved=%d requested=%d "
+                "elapsed_ms=%.0f",
+                event_id[:8],
+                status,
+                count,
+                requested,
+                (self.hass.loop.time() - start) * 1000,
+            )
             self.runtime.changed(None)
             if enabled() and not event["test"]:
                 await self.notifier.send(
@@ -276,10 +336,16 @@ class EventEngine:
                 )
         except asyncio.CancelledError:
             # Reconciliation marks any in-flight rows interrupted on next setup.
+            _APP_LOG.debug("Capture interrupted event=%s", event_id[:8])
             raise
         except Exception as error:
             # Methods use safe public errors. Do not retain provider exceptions.
             _LOGGER.debug("Event pipeline stopped: %s", type(error).__name__)
+            _APP_LOG.info(
+                "Event pipeline stopped event=%s error=%s",
+                event_id[:8],
+                type(error).__name__,
+            )
             try:
                 existing = await self.store.get(event_id)
                 if existing["status"] == "capturing":

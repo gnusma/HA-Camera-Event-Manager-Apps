@@ -5,6 +5,7 @@ import json
 from contextlib import asynccontextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from time import monotonic
 from types import SimpleNamespace
 
 from homeassistant.core import State
@@ -17,6 +18,7 @@ from custom_components.ha_cem.legacy import LegacyPreview
 from custom_components.ha_cem.repository import RequestError
 
 from .gateway import CoreGateway
+from .session_log import LOGGER
 from .smtp_delivery import SMTP_DESTINATION
 
 ENTITY_FIELDS = {
@@ -70,12 +72,14 @@ class StandaloneGateway(CoreGateway):
                 await socket.send_json({"id": identifier, "type": kind})
                 response = await socket.receive_json()
                 if response.get("id") != identifier or not response.get("success"):
+                    LOGGER.debug("Core discovery command failed command=%s", kind)
                     raise RequestError("core_catalog_unavailable", 503)
                 return response["result"]
 
             yield command
 
     async def refresh(self):
+        started = monotonic()
         async with self.commands() as command:
             registry = await command("config/entity_registry/list")
             devices = await command("config/device_registry/list")
@@ -137,6 +141,13 @@ class StandaloneGateway(CoreGateway):
         self.external_url = config.get("external_url") or ""
         if self.hass.config.time_zone != config["time_zone"]:
             await self.hass.config.async_set_time_zone(config["time_zone"])
+        LOGGER.debug(
+            "Discovery refreshed entities=%d devices=%d recipients=%d elapsed_ms=%.0f",
+            len(self.entities),
+            len(device_rows),
+            len(self.catalog["recipients"]),
+            (monotonic() - started) * 1000,
+        )
 
     def snapshot(self):
         catalog = super().snapshot()
@@ -183,21 +194,40 @@ class StandaloneGateway(CoreGateway):
             return "notify", "send_message", {"entity_id": row["entity_id"]}
         return None
 
-    async def core_request(self, method, path, *, binary=False, deadline=25, **options):
-        status, _, content = await exchange(
-            self.session,
-            method,
-            f"{self.origin}/api/{path}",
-            self.headers,
-            deadline=deadline,
-            **options,
-        )
+    async def core_request(
+        self, method, path, *, operation, binary=False, deadline=25, **options
+    ):
+        started = monotonic()
+        try:
+            status, _, content = await exchange(
+                self.session,
+                method,
+                f"{self.origin}/api/{path}",
+                self.headers,
+                deadline=deadline,
+                **options,
+            )
+        except (RequestError, TimeoutError) as error:
+            LOGGER.debug(
+                "Core operation=%s error=%s elapsed_ms=%.0f",
+                operation,
+                type(error).__name__,
+                (monotonic() - started) * 1000,
+            )
+            raise
+        if operation != "heartbeat" or status != 200:
+            LOGGER.debug(
+                "Core operation=%s status=%d elapsed_ms=%.0f",
+                operation,
+                status,
+                (monotonic() - started) * 1000,
+            )
         if status != 200:
             raise RequestError("core_request_failed", 502)
         return content if binary else json.loads(content)
 
     async def ping(self):
-        return await self.core_request("GET", "")
+        return await self.core_request("GET", "", operation="heartbeat")
 
     async def notify_panel(self, _event):
         self.revision += 1
@@ -210,7 +240,11 @@ class StandaloneGateway(CoreGateway):
             if camera["power"] in {"battery", "solar"}:
                 raise RequestError("battery_native_proxy_unverified", 422)
             return await self.core_request(
-                "GET", f"camera_proxy/{source}", binary=True, deadline=config["timeout"]
+                "GET",
+                f"camera_proxy/{source}",
+                operation="native_capture",
+                binary=True,
+                deadline=config["timeout"],
             )
         if config["method"] != "existing_script" or len(config["script"]) != 1:
             raise RequestError("unsupported_adapter", 422)
@@ -232,6 +266,7 @@ class StandaloneGateway(CoreGateway):
             await self.core_request(
                 "POST",
                 f"services/script/{script}",
+                operation="script_capture",
                 json=payload,
                 deadline=config["timeout"],
             )
@@ -246,6 +281,7 @@ class StandaloneGateway(CoreGateway):
         data = await self.core_request(
             "GET",
             f"camera_proxy/{entity_id}",
+            operation="camera_preview",
             binary=True,
             params={"width": "240", "height": "160"},
             deadline=7,
@@ -270,10 +306,14 @@ class StandaloneGateway(CoreGateway):
                     (item, await asyncio.to_thread(EventStore.read_file, path))
                 )
             await asyncio.to_thread(self.smtp.send, payload, images)
+            LOGGER.debug("SMTP accepted submission attachments=%d", len(images))
             return
         domain, service, parameters = target
         await self.core_request(
-            "POST", f"services/{domain}/{service}", json=payload | parameters
+            "POST",
+            f"services/{domain}/{service}",
+            operation="push_notification",
+            json=payload | parameters,
         )
 
     async def scan(self, root, actor):

@@ -11,6 +11,8 @@ from custom_components.ha_cem.discovery import SENSITIVE, safe
 from custom_components.ha_cem.repository import RequestError
 from custom_components.ha_cem.runtime import EVENT_UPDATED, Runtime
 
+from .session_log import LOGGER
+
 CATALOG_EVENTS = (
     "entity_registry_updated",
     "device_registry_updated",
@@ -188,6 +190,11 @@ class CoreGateway:
                         self.apply_state(data, initial=True)
                 runtime.start()
                 self.runtime = runtime
+                LOGGER.info(
+                    "Home Assistant event stream connected states=%d rules=%d",
+                    len(packet["result"]),
+                    len(runtime.repository.data["rules"]),
+                )
                 tasks = [
                     asyncio.create_task(task())
                     for task in (

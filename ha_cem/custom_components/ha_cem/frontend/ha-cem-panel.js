@@ -2767,14 +2767,15 @@ var it = [
       <button class="primary" @click=${() => this.newDraft()}>${W("playlist-plus")}Create Monitoring Profile</button><p>Test notifications in the Wizard. <a href="/config/integrations">Manage notification integrations in Home Assistant</a></p>`;
 	}
 	settingsView() {
-		if (!this._settingsEdit) return j`<p>Loading defaults…</p>`;
-		let e = (e, t) => {
+		let e = H(), t = e ? j`<p><a href=${`${e}/logs`} download>${W("file-document-outline")}Download current diagnostic log</a></p>` : "";
+		if (!this._settingsEdit) return j`<h2>Settings</h2>${t}<p>Defaults are unavailable.</p>`;
+		let n = (e, t) => {
 			this._settingsEdit = {
 				...this._settingsEdit,
 				[e]: t
 			}, this._settingsDirty = !0;
 		};
-		return j`<h2>Settings</h2><p>Defaults apply only to new drafts. Existing drafts retain their explicit saved values. These settings do not enable monitoring.</p><section><div class="grid">
+		return j`<h2>Settings</h2>${t}<p>Defaults apply only to new drafts. Existing drafts retain their explicit saved values. These settings do not enable monitoring.</p><section><div class="grid">
       ${[
 			[
 				"pause_hours",
@@ -2794,9 +2795,9 @@ var it = [
 				30,
 				86400
 			]
-		].map(([t, n, r, i]) => j`<label class="field">${n}<input type="number" min=${r} max=${i} .value=${String(this._settingsEdit[t])} @change=${(n) => {
-			let r = n.target;
-			r.reportValidity() && e(t, Number(r.value));
+		].map(([e, t, r, i]) => j`<label class="field">${t}<input type="number" min=${r} max=${i} .value=${String(this._settingsEdit[e])} @change=${(t) => {
+			let r = t.target;
+			r.reportValidity() && n(e, Number(r.value));
 		}}></label>`)}
       ${[
 			["power", [
@@ -2813,7 +2814,7 @@ var it = [
 				"hybrid"
 			]],
 			["mode", ["quick", "advanced"]]
-		].map(([t, n]) => j`<label class="field">Default ${t}<select .value=${this._settingsEdit[t]} @change=${(n) => e(t, n.target.value)}>${n.map((e) => j`<option value=${e} .selected=${this._settingsEdit[t] === e}>${e.replaceAll("_", " ")}</option>`)}</select></label>`)}
+		].map(([e, t]) => j`<label class="field">Default ${e}<select .value=${this._settingsEdit[e]} @change=${(t) => n(e, t.target.value)}>${t.map((t) => j`<option value=${t} .selected=${this._settingsEdit[e] === t}>${t.replaceAll("_", " ")}</option>`)}</select></label>`)}
       </div><button class="primary" @click=${() => void this.saveSettings()}>${W("content-save-outline")}Save global defaults</button><p><a href=${U("/storage")} @click=${this.navigate}>Manage archive retention and quota</a></p></section>`;
 	}
 	async saveSettings() {
@@ -2830,6 +2831,7 @@ var it = [
 	}
 	body() {
 		let e = this.route.path.split("/").filter(Boolean)[0] ?? "";
+		if (e === "settings") return this.settingsView();
 		if (!this._catalog) return j`<p role="status">${this._loading ? "Loading discovery…" : "Discovery is not available. Refresh to retry."}</p>`;
 		switch (e) {
 			case "cameras": return this.camerasView();
@@ -2851,7 +2853,6 @@ var it = [
 			case "locations": return this.locationsView();
 			case "health": return j`<ha-cem-health-view .api=${this.viewApi} .recipients=${this._catalog.recipients} .generation=${this._catalog.generation}></ha-cem-health-view>`;
 			case "storage": return j`<ha-cem-storage-view .api=${this.viewApi} .discoveredCameras=${this._catalog.entities.filter((e) => e.domain === "camera")}></ha-cem-storage-view>`;
-			case "settings": return this.settingsView();
 			case "drafts": return j`<h2>Saved disabled drafts</h2>${this.listDrafts()}`;
 			case "templates": return j`<h2>Reusable templates</h2><p>Templates store references and configuration only. Use a copy to create a disabled profile draft.</p>${this.listDrafts("templates")}`;
 			case "groups": return j`<h2>Groups</h2><p>Named groups come from saved drafts, without combining NVR channels automatically.</p>${[...new Set(this._drafts.map((e) => e.group))].map((e) => j`<section><h3>${e || "Ungrouped"}</h3><button @click=${() => this.newDraft([], e)}>${W("playlist-plus")}Create profile in group</button>${this.listDrafts("all", e)}</section>`)}${this._drafts.length ? "" : j`<p>No saved groups. Set a group name in the Wizard.</p>`}`;

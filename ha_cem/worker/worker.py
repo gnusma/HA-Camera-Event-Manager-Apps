@@ -3,27 +3,28 @@
 import asyncio
 import fcntl
 import json
-import logging
 import os
 import re
 import signal
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from time import monotonic
 from types import SimpleNamespace
 
 from aiohttp import ClientSession, web
 
 from custom_components.ha_cem.api import API_VIEWS
 from custom_components.ha_cem.app_transport import exchange
+from custom_components.ha_cem.const import VERSION
 from custom_components.ha_cem.event_store import UUID
 from custom_components.ha_cem.models import IntegrationState
 from custom_components.ha_cem.schema import MAX_BODY
 from scripts.archive_backup import restore
 
+from .session_log import LOGGER, SessionLog, session_logging
 from .smtp_delivery import SmtpConfig
 from .standalone import StandaloneGateway
 
-_LOGGER = logging.getLogger(__name__)
 ASSET = Path(__file__).parents[1] / "custom_components/ha_cem/frontend/ha-cem-panel.js"
 SUPERVISOR_INGRESS_PEER = "172.30.32.2"
 APP_SLUG = re.compile(r"(?:local|[0-9a-f]{8})_ha_cem\Z")
@@ -33,6 +34,7 @@ INGRESS_PATH = re.compile(r"/api/hassio_ingress/[A-Za-z0-9_-]{1,128}\Z")
 def prepare_storage(data_dir: Path, backup: Path, *, import_backup: bool) -> Path:
     installation = data_dir / "installation"
     if installation.is_dir() and not installation.is_symlink():
+        LOGGER.info("Existing private archive loaded")
         return installation
     if installation.exists() or installation.is_symlink():
         raise ValueError("Invalid application data directory")
@@ -41,12 +43,16 @@ def prepare_storage(data_dir: Path, backup: Path, *, import_backup: bool) -> Pat
             staging = Path(temporary) / "installation"
             restore(backup, staging)
             staging.rename(installation)
+        LOGGER.info("Verified archive backup imported")
     else:
         installation.mkdir(mode=0o700)
+        LOGGER.info("Created empty private archive")
     return installation
 
 
-def make_web_app(gateway: StandaloneGateway) -> web.Application:
+def make_web_app(
+    gateway: StandaloneGateway, diagnostic_log: SessionLog
+) -> web.Application:
     @web.middleware
     async def authorize(request, handler):
         # Supervisor strips caller-supplied identity headers before adding its own.
@@ -108,19 +114,55 @@ html,body{{height:100%;margin:0;font:14px system-ui,sans-serif}}
             }
         )
 
+    async def download_log(_request):
+        return web.Response(
+            text=diagnostic_log.read(),
+            content_type="text/plain",
+            headers={
+                "Content-Disposition": 'attachment; filename="camera-event-manager.log"'
+            },
+        )
+
     app.router.add_get("/", shell)
     app.router.add_get("/assets/ha-cem-panel.js", asset)
     app.router.add_get("/session", status)
+    app.router.add_get("/logs", download_log)
     app.router.add_get(r"/{view:[a-z][a-z-]*}", shell)
     app.router.add_get(r"/{view:[a-z][a-z-]*}/{item:[a-f0-9]{32}}", shell)
     state = IntegrationState(active_entry_id="haos_app")
 
-    def handle(handler):
+    def handle(handler, operation):
         async def route(request):
+            started = monotonic()
             state.runtime = gateway.runtime
             if state.runtime is None:
                 return web.json_response({"code": "core_unavailable"}, status=503)
-            return await handler(request, **request.match_info)
+            try:
+                response = await handler(request, **request.match_info)
+            except web.HTTPException:
+                raise
+            except Exception as error:
+                LOGGER.error(
+                    "API operation=%s method=%s failed error=%s elapsed_ms=%.0f",
+                    operation,
+                    request.method,
+                    type(error).__name__,
+                    (monotonic() - started) * 1000,
+                )
+                return web.json_response({"code": "internal_error"}, status=500)
+            log = (
+                LOGGER.warning
+                if response.status >= 500 or response.status == 408
+                else LOGGER.debug
+            )
+            log(
+                "API operation=%s method=%s status=%d elapsed_ms=%.0f",
+                operation,
+                request.method,
+                response.status,
+                (monotonic() - started) * 1000,
+            )
+            return response
 
         return route
 
@@ -128,21 +170,29 @@ html,body{{height:100%;margin:0;font:14px system-ui,sans-serif}}
         view = view_type(state)
         for method in ("GET", "POST"):
             if handler := getattr(view, method.lower(), None):
-                app.router.add_route(method, view.url, handle(handler))
+                app.router.add_route(method, view.url, handle(handler, view.name))
     return app
 
 
 async def keep_connected(gateway: StandaloneGateway, stopping: asyncio.Event):
     failures = 0
     while not stopping.is_set():
+        LOGGER.debug("Connecting to Home Assistant attempt=%d", failures + 1)
         try:
             await gateway.run()
+            LOGGER.info("Home Assistant connection closed; reconnecting")
         except Exception as error:
             failures += 1
-            if failures in {1, 5} or failures % 30 == 0:
-                _LOGGER.warning(
-                    "Waiting for the Home Assistant API (%s)", type(error).__name__
-                )
+            log = (
+                LOGGER.warning
+                if failures in {1, 5} or failures % 30 == 0
+                else LOGGER.debug
+            )
+            log(
+                "Home Assistant connection retry=%d error=%s",
+                failures,
+                type(error).__name__,
+            )
         if not stopping.is_set():
             await asyncio.sleep(min(15, 2 + failures))
 
@@ -169,7 +219,7 @@ def acquire_lock(data):
     return lock
 
 
-async def main(data, config):
+async def main(data, config, diagnostic_log):
     options = await asyncio.to_thread(load_options, data)
     token = os.environ.get("SUPERVISOR_TOKEN")
     if not token:
@@ -178,6 +228,7 @@ async def main(data, config):
         smtp = SmtpConfig.from_options(options)
     except (ValueError, TypeError):
         raise SystemExit("Check the App's TLS SMTP options") from None
+    LOGGER.info("App options loaded smtp_configured=%s", smtp is not None)
     try:
         storage = await asyncio.to_thread(
             prepare_storage,
@@ -206,11 +257,11 @@ async def main(data, config):
         gateway = StandaloneGateway(
             session, origin, socket_url, token, storage, slug, smtp
         )
-        runner = web.AppRunner(make_web_app(gateway), access_log=None)
+        runner = web.AppRunner(make_web_app(gateway, diagnostic_log), access_log=None)
         await runner.setup()
         site = web.TCPSite(runner, os.environ.get("HA_CEM_APP_HOST", "0.0.0.0"), 8099)
         await site.start()
-        _LOGGER.info("Camera Event Manager is available through Home Assistant Ingress")
+        LOGGER.info("Camera Event Manager is available through Home Assistant Ingress")
         await gateway.hass.async_start()
         stopping = asyncio.Event()
         work = asyncio.create_task(keep_connected(gateway, stopping))
@@ -227,11 +278,23 @@ async def main(data, config):
         finally:
             await runner.cleanup()
             await gateway.hass.async_stop()
+            LOGGER.info("Camera Event Manager stopped")
 
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO)
     data = Path(os.environ.get("HA_CEM_APP_DATA", "/data")).resolve()
     config = Path(os.environ.get("HA_CEM_APP_CONFIG", "/config")).resolve()
-    with acquire_lock(data):
-        asyncio.run(main(data, config))
+    with acquire_lock(data), session_logging() as diagnostic_log:
+        LOGGER.info(
+            "Camera Event Manager version=%s session=%s started",
+            VERSION,
+            diagnostic_log.session,
+        )
+        try:
+            asyncio.run(main(data, config, diagnostic_log))
+        except Exception as error:
+            LOGGER.error(
+                "Camera Event Manager stopped unexpectedly error=%s",
+                type(error).__name__,
+            )
+            raise SystemExit(1) from None

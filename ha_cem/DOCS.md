@@ -22,3 +22,7 @@ the verified `import` directory. See the [installation and migration guide](http
 SMTP is optional. Configure a TLS or STARTTLS destination in the App, then
 select it in Monitoring Profiles. Android links open events inside Home
 Assistant. Background notification images are unavailable in standalone mode.
+
+For troubleshooting, open **Settings → Download current diagnostic log** inside
+Camera Event Manager. Download it before restarting the App. It holds up to
+1,000 records from the current run.

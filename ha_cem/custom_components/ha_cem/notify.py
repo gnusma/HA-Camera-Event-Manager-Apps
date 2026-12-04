@@ -1,6 +1,7 @@
 """CAM16 payloads and validated Home Assistant notification dispatch."""
 
 import asyncio
+import logging
 from collections.abc import Callable
 from datetime import UTC, datetime
 from hashlib import sha256
@@ -13,11 +14,13 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.network import NoURLAvailableError, get_url
 
-from .const import APP_GATEWAY
+from .const import APP_GATEWAY, APP_LOGGER
 from .event_store import EventStore
 from .pauses import Pauses, eligible_cameras, utc_now
 from .repository import RequestError
 from .schedule import inside
+
+_APP_LOG = logging.getLogger(APP_LOGGER)
 
 
 def frame_url(event: dict, frame: dict) -> str:
@@ -408,7 +411,13 @@ class Notifier:
                         )
             except TimeoutError:
                 await self.store.attempt_done(attempt, "submission_unknown")
-            except Exception:
+            except Exception as error:
+                _APP_LOG.debug(
+                    "Notification failed event=%s channel=%s error=%s",
+                    event["id"][:8],
+                    channel,
+                    type(error).__name__,
+                )
                 await self.store.attempt_done(attempt, "failed")
             else:
                 await self.store.attempt_done(attempt, "submitted")

@@ -1,5 +1,11 @@
 # Changelog
 
+## Standalone App 0.9.5 — Diagnostic logs
+
+- Added an administrator-only download of the current App session's diagnostics.
+- Records startup, Core discovery, API outcomes, frame capture and notification
+  delivery. Keeps the latest 1,000 entries in memory and starts empty on restart.
+
 ## Standalone App 0.9.4 — Release candidate
 
 - Uses Supervisor Ingress for **Open Web UI** and **Show in sidebar**, with

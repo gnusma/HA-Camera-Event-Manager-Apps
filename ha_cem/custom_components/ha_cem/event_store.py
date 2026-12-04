@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import logging
 import os
 import re
 import shutil
@@ -25,6 +26,7 @@ from .archive_db import (
     gallery,
     gallery_choices,
 )
+from .const import APP_LOGGER
 from .health_db import HEALTH_MIGRATION
 from .repository import RequestError
 
@@ -32,6 +34,7 @@ MAX_FRAME = 8 * 1024 * 1024
 MAX_PIXELS = 16_000_000
 SCHEMA_VERSION = 3
 UUID = re.compile(r"[0-9a-f]{32}\Z")
+_APP_LOG = logging.getLogger(APP_LOGGER)
 
 SCHEMA = """
 CREATE TABLE events (
@@ -351,7 +354,17 @@ class EventStore:
         return cur.lastrowid
 
     async def attempt(self, event_id, at, channel, recipient, outcome) -> int:
-        return await self.run(self._attempt, event_id, at, channel, recipient, outcome)
+        attempt = await self.run(
+            self._attempt, event_id, at, channel, recipient, outcome
+        )
+        _APP_LOG.debug(
+            "Notification event=%s attempt=%d channel=%s outcome=%s",
+            event_id[:8],
+            attempt,
+            channel,
+            outcome,
+        )
+        return attempt
 
     @staticmethod
     def _attempt_done(conn, attempt: int, outcome: str) -> None:
@@ -360,3 +373,4 @@ class EventStore:
     async def attempt_done(self, attempt: int, outcome: str) -> None:
         with suppress(RequestError):
             await self.run(self._attempt_done, attempt, outcome)
+            _APP_LOG.debug("Notification attempt=%d outcome=%s", attempt, outcome)
