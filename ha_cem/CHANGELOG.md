@@ -1,5 +1,12 @@
 # Changelog
 
+## Standalone App 0.9.8 — Daily thumbnails
+
+- Refreshes camera thumbnails once per Home Assistant calendar day and when
+  Refresh discovery is selected. Shows compact batch progress in the toolbar.
+- Requests new stills from confirmed local mains cameras. Other cameras can
+  display their latest archived frame without a capture request.
+
 ## Standalone App 0.9.7 — Camera thumbnails
 
 - Displays a compact still beside the preview button and shares the latest

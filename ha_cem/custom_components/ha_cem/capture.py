@@ -5,7 +5,7 @@ from collections import OrderedDict
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from time import monotonic, time
+from time import time
 from uuid import uuid4
 
 from homeassistant.components.camera import async_get_image, get_camera_from_entity_id
@@ -63,15 +63,14 @@ def request_limit(selection: dict) -> int:
     return 12 if selection["connection"] in {"cloud", "hybrid", "unknown"} else 0
 
 
-PREVIEW_REFRESH_SECONDS = 300
-PREVIEW_RETRY_SECONDS = 3
+MAX_PREVIEW_CAMERAS = 200
 
 
 @dataclass(frozen=True, slots=True)
 class PreviewStill:
-    jpeg: bytes | None
-    captured_at: str | None
-    retry_at: float
+    jpeg: bytes
+    captured_at: str
+    source: str = "camera"
 
 
 class CaptureAdapters:
@@ -82,7 +81,6 @@ class CaptureAdapters:
         self.camera_locks = [asyncio.Lock() for _ in range(64)]
         self.preview_lock = asyncio.Lock()
         self.previews: OrderedDict[tuple[str, str], PreviewStill] = OrderedDict()
-        self.next_automatic_preview = 0.0
         self.limits: dict[str, int] = {}
 
     def configure(self, rules: list[dict]) -> None:
@@ -115,17 +113,11 @@ class CaptureAdapters:
             raise RequestError("preview_reference_changed", 422)
         return entity_id
 
-    def remember_preview(
-        self, key: tuple[str, str], jpeg: bytes | None = None
-    ) -> PreviewStill:
-        previous = self.previews.get(key)
-        captured_at = datetime.now(UTC).isoformat() if jpeg is not None else None
-        if jpeg is None and previous:
-            jpeg, captured_at = previous.jpeg, previous.captured_at
-        record = PreviewStill(jpeg, captured_at, monotonic() + PREVIEW_REFRESH_SECONDS)
+    def remember_preview(self, key: tuple[str, str], jpeg: bytes) -> PreviewStill:
+        record = PreviewStill(jpeg, datetime.now(UTC).isoformat())
         self.previews[key] = record
         self.previews.move_to_end(key)
-        if len(self.previews) > 200:
+        if len(self.previews) > MAX_PREVIEW_CAMERAS:
             self.previews.popitem(last=False)
         return record
 

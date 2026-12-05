@@ -5,8 +5,6 @@ import json
 from base64 import b64encode
 from datetime import UTC, datetime
 from functools import wraps
-from math import ceil
-from time import monotonic
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -16,7 +14,7 @@ from homeassistant.components.http import HomeAssistantView, require_admin
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse, callback
 from homeassistant.exceptions import HomeAssistantError, Unauthorized
 
-from .capture import PREVIEW_RETRY_SECONDS, PreviewStill
+from .capture import PreviewStill
 from .const import APP_GATEWAY, DOMAIN, MILESTONE, VERSION
 from .discovery import snapshot
 from .event_store import UUID
@@ -139,6 +137,7 @@ class FoundationStatusView(BaseView):
                 "milestone": MILESTONE,
                 "monitoring_available": True,
                 "generation": runtime.generation,
+                "preview_batch": runtime.previews.status(),
                 "capabilities": {
                     "discovery": True,
                     "disabled_drafts": True,
@@ -532,47 +531,17 @@ class CameraPreviewView(BaseView):
         camera = data["camera"]
         key = (camera["id"], camera["entity_id"])
         adapters = runtime.events.adapters
-        if not data["automatic"]:
-            if not data["confirmed_local_mains"]:
-                raise RequestError("preview_confirmation_required")
-            await self.check_policy(runtime, key[0])
-            record = adapters.remember_preview(key, await adapters.preview(camera))
-            return self.preview_response(record)
-
-        record = adapters.previews.get(key)
-        allowed = camera in runtime.repository.data["preview_cameras"]
-        if not allowed and not record:
-            return self.preview_response(None)
-        adapters.preview_reference(camera, require_available=False)
-        if not allowed:
-            return self.preview_response(record)
-        now = monotonic()
-        if record and record.retry_at > now:
-            return self.preview_response(record, ceil(record.retry_at - now))
-        if adapters.preview_lock.locked() or adapters.next_automatic_preview > now:
-            return self.preview_response(record, PREVIEW_RETRY_SECONDS)
-        try:
-            await self.check_policy(runtime, key[0])
-            # The pause lookup yielded to other requests and settings writes.
-            if camera not in runtime.repository.data["preview_cameras"]:
-                return self.preview_response(adapters.previews.get(key))
-            now = monotonic()
-            record = adapters.previews.get(key)
-            if record and record.retry_at > now:
-                return self.preview_response(record, ceil(record.retry_at - now))
-            if adapters.preview_lock.locked() or adapters.next_automatic_preview > now:
-                return self.preview_response(record, PREVIEW_RETRY_SECONDS)
-            adapters.next_automatic_preview = now + 1
-            record = adapters.remember_preview(key, await adapters.preview(camera))
-        except (RequestError, TimeoutError, ValueError):
-            record = adapters.remember_preview(key)
+        if data["automatic"]:
+            adapters.preview_reference(camera, require_available=False)
+            return self.preview_response(await runtime.previews.current(camera))
+        if not data["confirmed_local_mains"]:
+            raise RequestError("preview_confirmation_required")
+        await runtime.previews.check_policy(key[0])
         return self.preview_response(
-            record, max(1, ceil(record.retry_at - monotonic()))
+            adapters.remember_preview(key, await adapters.preview(camera))
         )
 
-    def preview_response(
-        self, record: PreviewStill | None, retry_after: int = 0
-    ) -> web.Response:
+    def preview_response(self, record: PreviewStill | None) -> web.Response:
         return private(
             self.json(
                 {
@@ -581,39 +550,28 @@ class CameraPreviewView(BaseView):
                     if record and record.jpeg
                     else "",
                     "captured_at": record.captured_at if record else None,
-                    "retry_after": retry_after,
+                    "source": record.source if record else None,
                 }
             )
         )
 
-    @staticmethod
-    async def check_policy(runtime: Runtime, key: str) -> None:
-        repository = runtime.repository
-        cameras = [
-            camera
-            for kind in ("drafts", "rules")
-            for record in repository.records(kind)
-            for camera in record["profile"]["cameras"]
-        ] + [
-            item["value"]
-            for item in repository.records("library")
-            if item["kind"] == "camera"
-        ]
-        if any(
-            key in (camera["ref"]["id"], camera["capture"]["id"], camera["live"]["id"])
-            and (
-                camera["power"] in {"battery", "solar"}
-                or camera["connection"] in {"cloud", "hybrid"}
-            )
-            for camera in cameras
-        ):
-            raise RequestError("preview_power_policy", 422)
-        if any(
-            pause["channel"] == "capture"
-            and (pause["scope"], pause["scope_id"]) in {("global", ""), ("camera", key)}
-            for pause in await runtime.events.pauses.active()
-        ):
-            raise RequestError("preview_capture_paused", 409)
+
+class CameraPreviewBatchView(BaseView):
+    url = "/api/ha_cem/camera_preview/batch"
+    name = "api:ha_cem:camera_preview_batch"
+
+    @require_admin
+    @errors
+    async def get(self, request: web.Request) -> web.Response:
+        return private(self.json(self.runtime().previews.status()))
+
+    @require_admin
+    @errors
+    async def post(self, request: web.Request) -> web.Response:
+        vol.Schema({})(await body(request))
+        previews = self.runtime().previews
+        previews.begin(force=True)
+        return private(self.json(previews.status()))
 
 
 class FrameView(BaseView):
@@ -889,6 +847,7 @@ API_VIEWS = (
     EventChoicesView,
     ExactEventView,
     CameraPreviewView,
+    CameraPreviewBatchView,
     FrameView,
     ArchiveView,
     HealthView,

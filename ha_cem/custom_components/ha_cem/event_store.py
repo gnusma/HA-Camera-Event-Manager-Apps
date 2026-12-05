@@ -344,6 +344,27 @@ class EventStore:
     async def thumbnail(self, event_id: str, frame_id: str) -> bytes:
         return await self.run(self._thumbnail, event_id, frame_id)
 
+    def _latest_camera_thumbnail(
+        self, conn, camera_id: str
+    ) -> tuple[bytes, str] | None:
+        frames = conn.execute(
+            "SELECT f.event_id,f.id,f.captured_at FROM event_cameras c "
+            "JOIN events e ON e.id=c.event_id JOIN frames f ON f.event_id=e.id "
+            "AND f.camera_id=c.camera_id WHERE c.camera_id=? AND e.test=0 "
+            "ORDER BY f.captured_at DESC,f.id DESC LIMIT 3",
+            (camera_id,),
+        ).fetchall()
+        for frame in frames:
+            with suppress(RequestError):
+                return (
+                    self._thumbnail(conn, frame["event_id"], frame["id"]),
+                    frame["captured_at"],
+                )
+        return None
+
+    async def latest_camera_thumbnail(self, camera_id: str) -> tuple[bytes, str] | None:
+        return await self.run(self._latest_camera_thumbnail, camera_id)
+
     @staticmethod
     def _attempt(conn, event_id, at, channel, recipient, outcome) -> int:
         cur = conn.execute(

@@ -26,6 +26,7 @@ from .events import MAX_EVENT_CAMERAS, MAX_EVENT_FRAMES, EventEngine
 from .health import Health
 from .legacy import LegacyPreview
 from .observation import MAX_BUS_TYPES, MAX_EVALUATING, Observation
+from .previews import CameraPreviews
 from .repository import DraftRepository, RequestError
 from .retention import Archive
 from .rules import Rule, compile_rule
@@ -42,6 +43,7 @@ class Runtime:
         self.repository = DraftRepository(hass)
         self.observation = Observation(hass, self.on_match)
         self.events = EventEngine(hass, self)
+        self.previews = CameraPreviews(self)
         self.health = Health(self)
         self.archive = Archive(self.events.store, lambda: self.changed(None))
         self.legacy = LegacyPreview(hass)
@@ -54,6 +56,7 @@ class Runtime:
     async def load(self) -> None:
         await self.repository.async_load()
         await self.events.open()
+        await self.previews.load()
         await self.archive.recover()
 
     @callback
@@ -64,6 +67,7 @@ class Runtime:
     @callback
     def start(self) -> None:
         self.archive.start()
+        self.previews.start()
         for event_type in (
             er.EVENT_ENTITY_REGISTRY_UPDATED,
             dr.EVENT_DEVICE_REGISTRY_UPDATED,
@@ -438,6 +442,7 @@ class Runtime:
         self.observation.close()
         await self.health.close()
         await self.archive.close()
+        await self.previews.close()
         self.legacy.snapshots.clear()
         await self.events.close()
         for unsubscribe in self._unsubscribes:
