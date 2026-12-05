@@ -45,6 +45,8 @@ JPEG sources and shows their URLs and previews. Check the scene, then choose
 registered Companion devices and unavailable destinations in their own lists.
 
 **Quick Setup** guides one local, always-powered camera, an On/Off sensor and
-a push destination through setup, explicit tests and review. Save a disabled
+a push destination through setup, explicit tests and review. Search the
+camera and sensor lists by part of a name or entity ID. Use the saved
+thumbnails in the camera picker to identify cameras. Save a disabled
 draft before choosing **Enable monitoring**. **Advanced Setup** opens all 12
 steps for other profile types.

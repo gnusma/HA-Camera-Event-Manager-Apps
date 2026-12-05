@@ -1,5 +1,12 @@
 # Changelog
 
+## Standalone App 0.9.12 — Quick Setup search and thumbnails
+
+- Filters the Camera and Trigger sensor lists as you type part of a name
+  or Home Assistant entity ID. Keeps existing selections and sensor groups.
+- Shows the latest available thumbnail next to each camera in the camera
+  picker and beside the selected camera.
+
 ## Standalone App 0.9.11 — Snapshot Tester
 
 - Moves Dahua snapshot testing to a dedicated Cameras submenu.
