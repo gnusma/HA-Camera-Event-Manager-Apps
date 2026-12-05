@@ -1,7 +1,10 @@
 """Dahua stills from explicit LAN targets with bounded, private requests."""
 
 import asyncio
+import re
+from urllib.parse import urlsplit
 
+import probatio as vol
 from aiohttp import (
     ClientError,
     ClientSession,
@@ -14,28 +17,116 @@ from yarl import URL
 
 from .event_store import MAX_FRAME
 from .repository import RequestError
+from .schema import snapshot_host
 
 TEST_TIMEOUT = 6
 RECORDER_FALLBACK = {"http_snapshot_unsupported", "invalid_jpeg", "image_dimensions"}
 LOCAL_CONNECTIONS = {"local_direct", "local_hub"}
+_PROFILE_CHANNEL = re.compile(
+    r"(?:^|[^a-z0-9])mediaprofile[_ ]channel([1-9][0-9]{0,2})[_ ]"
+    r"(?:mainstream|substream[0-9]+)(?:$|[^a-z0-9])",
+    re.IGNORECASE,
+)
+_RECORDER_MODEL = re.compile(r"^(?:(?:DH|DHI)-)?(?:XVR|NVR|DVR)", re.IGNORECASE)
+_IPC_MODEL = re.compile(r"^(?:(?:DH|DHI)-)?IPC", re.IGNORECASE)
 
 
 def allowed_http_capture(camera: dict) -> bool:
     return camera["power"] == "mains" and camera["connection"] in LOCAL_CONNECTIONS
 
 
-async def fetch_snapshot(target: dict, recorder_frame: bool, deadline: int) -> bytes:
-    """Fetch only the canonical path on the approved device and channel."""
+def device_snapshot_address(value: str | None) -> dict | None:
+    """Keep only a safe private origin from the registry's configuration URL."""
+    if not isinstance(value, str) or not value:
+        return None
+    try:
+        url = urlsplit(value)
+        if (
+            url.scheme not in {"http", "https"}
+            or not url.hostname
+            or url.username is not None
+        ):
+            return None
+        host = snapshot_host(url.hostname)
+        port = (
+            url.port if url.port is not None else (443 if url.scheme == "https" else 80)
+        )
+        if 1 <= port <= 65535:
+            return {"scheme": url.scheme, "host": host, "port": port}
+    except (ValueError, vol.Invalid):
+        pass
+    return None
+
+
+def profile_channel(*names: str | None) -> int | None:
+    channels = {
+        int(match[1])
+        for name in names
+        if name
+        for match in _PROFILE_CHANNEL.finditer(name)
+    }
+    if len(channels) == 1 and (channel := next(iter(channels))) <= 256:
+        return channel
+    return None
+
+
+def dahua_candidates(catalog: dict, addresses: dict, channels: dict) -> list[dict]:
+    devices = {row["id"]: row for row in catalog["devices"]}
+    candidates = []
+    for row in catalog["entities"]:
+        if (
+            row["domain"] != "camera"
+            or row["disabled"]
+            or row["state"] is None
+            or not row["id"].startswith("registry:")
+        ):
+            continue
+        device = devices.get(row["device_id"], {})
+        parent = devices.get(device.get("via_device_id"), {})
+        recorder = parent if _RECORDER_MODEL.match(parent.get("model", "")) else {}
+        endpoint = device if device.get("id") in addresses else recorder or device
+        if device.get("disabled") or endpoint.get("disabled"):
+            continue
+        model = endpoint.get("model", "")
+        is_recorder = bool(_RECORDER_MODEL.match(model))
+        is_ipc = bool(_IPC_MODEL.match(model))
+        vendor_match = "dahua" in endpoint.get("manufacturer", "").lower()
+        model_match = model.upper().startswith(("DH-", "DHI-"))
+        if not (vendor_match or (model_match and (is_recorder or is_ipc))):
+            continue
+        channel = channels.get(row["id"])
+        if channel is None and is_ipc:
+            channel = 1
+        candidates.append(
+            {
+                "camera": {"id": row["id"], "entity_id": row["entity_id"]},
+                "name": row["name"],
+                "device": endpoint.get("name", ""),
+                "address": addresses.get(endpoint.get("id")),
+                "channel": channel,
+                "recorder": is_recorder,
+            }
+        )
+    return candidates
+
+
+def snapshot_url(target: dict, recorder_frame: bool) -> URL:
+    """Build the canonical credential-free snapshot URL."""
     query = {"channel": str(target["channel"])}
     if recorder_frame:
         query["type"] = "1"
-    url = URL.build(
+    return URL.build(
         scheme=target["scheme"],
         host=target["host"],
         port=target["port"],
         path="/cgi-bin/snapshot.cgi",
         query=query,
     )
+
+
+async def fetch_snapshot(target: dict, recorder_frame: bool, deadline: int) -> bytes:
+    """Fetch only the canonical path on the approved device and channel."""
+    url = snapshot_url(target, recorder_frame)
     auth = target["auth"]
     credentials = (target["username"], target["password"])
     middlewares = (DigestAuthMiddleware(*credentials),) if auth == "digest" else ()

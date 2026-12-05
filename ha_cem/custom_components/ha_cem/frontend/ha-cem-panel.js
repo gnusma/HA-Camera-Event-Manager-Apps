@@ -551,7 +551,7 @@ var L = o`
   pre { font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 250px; overflow: auto; }
   summary { cursor: pointer; min-height: 32px; } dl { display: grid; grid-template-columns: minmax(100px, 1fr) 2fr; gap: 10px; } dd { margin: 0; overflow-wrap: anywhere; }
   @media(max-width:600px) { section, article.card, fieldset { padding: 14px; } dl { grid-template-columns: 1fr; } }
-`, Oe = /^\/api\/hassio_ingress\/[a-zA-Z0-9_-]+$/, ke = /^(?:\/[a-z][a-z-]*(?:\/[a-f0-9]{32})?\/?)?$/;
+`, Oe = /^\/api\/hassio_ingress\/[a-zA-Z0-9_-]+$/, ke = /^(?:\/cameras\/snapshot-tester\/?|\/[a-z][a-z-]*(?:\/[a-f0-9]{32})?\/?)?$/;
 function R() {
 	let e = document.querySelector("ha-cem-panel[data-ingress]")?.dataset.ingress;
 	return e && Oe.test(e) ? e : void 0;
@@ -1796,7 +1796,7 @@ var ot = [
         ${this.input("Script camera entity field (optional)", "capture.script_camera_field")}
         <p>The existing script receives a new private filename and can use its own approved camera configuration.</p>` : ""}`)}
       ${this.profile.capture.method === "http_snapshot" ? D`<p>Each capture camera needs a source saved in
-        <a href=${z("/cameras")} target="_blank" rel="noopener">Cameras → Dahua HTTP Snapshot Tester</a>.
+        <a href=${z("/cameras/snapshot-tester")} target="_blank" rel="noopener">Cameras → Snapshot Tester</a>.
         Set each camera to always powered and locally connected.</p>` : ""}
       <p>Default mains offsets: +1, +3, +6 seconds. Battery/solar plans use their own event-driven frame policy, not these idle schedules.</p>
       ${this.captureTest()}`;
@@ -2768,7 +2768,12 @@ var yt = 32, bt = {
 	preview_reference_changed: "The camera reference changed. Refresh discovery.",
 	entity_unavailable: "The camera entity is unavailable.",
 	request_budget: "The camera request budget was reached.",
-	storage_failed: "The source could not be saved."
+	storage_failed: "The source could not be saved.",
+	http_source_mapping_changed: "The Home Assistant address or channel changed. Reload the camera list.",
+	http_source_mapping_missing: "The address or channel could not be found in Home Assistant.",
+	http_source_signin_missing: "Enter the camera or recorder sign-in.",
+	http_snapshot_auth_skipped: "Skipped after this device rejected the sign-in.",
+	request_failed: "The test request failed. Check the address and the Home Assistant session."
 }, xt = class extends I {
 	constructor(...e) {
 		super(...e), this.cameras = [], this.sources = [], this._mappings = [{
@@ -2881,7 +2886,7 @@ var yt = 32, bt = {
 	}
 	render() {
 		let e = this.cameras.filter((e) => e.id.startsWith("registry:") && !e.disabled), t = this._results.length, n = this._results.filter((e) => e.result === "saved").length;
-		return D`<details><summary>Dahua HTTP Snapshot Tester</summary>
+		return D`<details><summary>Enter address or channel manually</summary>
       <p>Enter one camera or recorder address and map each input to its Home Assistant camera. Each valid JPEG saves a source that you can select in a monitoring profile.</p>
       <form @submit=${(e) => {
 			e.preventDefault(), this.run(e.currentTarget);
@@ -2947,6 +2952,172 @@ var yt = 32, bt = {
 	}
 };
 customElements.define("ha-cem-http-snapshot-tester", xt);
+// src/http-snapshot-discovery.ts
+function St(e) {
+	let t = /* @__PURE__ */ new Map();
+	for (let n of e) {
+		if (n.saved || !n.endpoint || !n.address) continue;
+		let { host: e, port: r, scheme: i } = n.address, a = `${i}://${e}:${r}`, o = t.get(a) ?? {
+			address: n.address,
+			label: n.device,
+			cameras: []
+		};
+		o.cameras.push(n), t.set(a, o);
+	}
+	return t;
+}
+var Ct = class extends I {
+	constructor(...e) {
+		super(...e), this.cameras = [], this.sources = [], this._auth = {}, this._working = !1, this._total = 0, this._results = [], this._error = "";
+	}
+	static {
+		this.properties = {
+			api: { attribute: !1 },
+			cameras: { attribute: !1 },
+			sources: { attribute: !1 },
+			_plan: { state: !0 },
+			_auth: { state: !0 },
+			_working: { state: !0 },
+			_results: { state: !0 },
+			_total: { state: !0 },
+			_error: { state: !0 }
+		};
+	}
+	static {
+		this.styles = [L, o`
+    :host { display: block; }
+    summary { font-weight: 650; overflow-wrap: anywhere; }
+    .channels { margin-block: 4px 12px; }
+    .result img { width: 76px; height: 48px; object-fit: contain; border-radius: 4px; }
+    progress { width: min(100%, 220px); accent-color: var(--primary-color, #007fa8); }
+  `];
+	}
+	updated(e) {
+		e.has("api") && this.load();
+	}
+	async load() {
+		this._error = "";
+		try {
+			this._plan = await this.api("camera_http_snapshot");
+		} catch {
+			this._error = "Could not load camera addresses from Home Assistant.";
+		}
+	}
+	sourceChanges() {
+		this.dispatchEvent(new Event("http-sources-changed", {
+			bubbles: !0,
+			composed: !0
+		})), this.load();
+	}
+	auth(e, t) {
+		return this._auth[e] ?? (t.cameras[0].saved_signin ? "saved" : "digest");
+	}
+	async run(e, t) {
+		if (this._working) return;
+		let n = new FormData(e), r = [...t].flatMap(([e, t]) => {
+			let r = {
+				auth: this.auth(e, t),
+				username: String(n.get(`${e}/username`) ?? ""),
+				password: String(n.get(`${e}/password`) ?? "")
+			};
+			return t.cameras.map((t) => ({
+				key: e,
+				camera: t,
+				signin: r
+			}));
+		});
+		e.querySelectorAll("input[type=\"password\"]").forEach((e) => {
+			e.value = "";
+		}), this._working = !0, this._error = "", this._total = r.length, this._results = [];
+		let i = /* @__PURE__ */ new Set();
+		try {
+			for (let { key: e, camera: t, signin: a } of r) {
+				if (!this.isConnected) break;
+				let r = ["digest", "basic"].includes(a.auth) && (!a.username || !a.password), o = {
+					schema_version: 1,
+					result: r ? "http_source_signin_missing" : "http_snapshot_auth_skipped"
+				};
+				if (!r && !i.has(e)) {
+					try {
+						o = await this.api("camera_http_snapshot", "POST", {
+							operation: "test_discovered",
+							camera: t.camera,
+							endpoint: t.endpoint,
+							signin: a,
+							confirmed_local_mains: !0,
+							try_recorder_frame: n.has("recorder")
+						});
+					} catch {
+						o = {
+							schema_version: 1,
+							result: "request_failed"
+						};
+					}
+					o.result === "http_snapshot_auth_failed" && i.add(e);
+				}
+				this._results = [...this._results, {
+					camera: t,
+					result: o
+				}];
+			}
+		} finally {
+			this._working = !1, this.sourceChanges();
+		}
+	}
+	render() {
+		let e = this._plan, t = St(e?.cameras ?? []), n = e?.cameras.filter((e) => !e.saved && !e.endpoint) ?? [];
+		return D`
+      <p>Home Assistant supplies the addresses and channel hints. Enter one snapshot sign-in for each device that needs it.</p>
+      ${e ? "" : D`<p role="status">${this._error || "Loading known cameras…"}</p>`}
+      ${this._error ? D`<button type="button" @click=${() => void this.load()}>${B("refresh")}Reload camera addresses</button>` : ""}
+      ${e && !t.size ? D`<p>${e.cameras.some((e) => e.saved) ? "No unsaved endpoints are ready to test." : "No known Dahua addresses and channels are ready to test."}</p>` : ""}
+      ${t.size ? D`
+        <form @submit=${(e) => {
+			e.preventDefault(), this.run(e.currentTarget, t);
+		}}>
+          <fieldset ?disabled=${this._working}><legend>Discovered devices</legend>
+            ${[...t].map(([e, n]) => {
+			let r = this.auth(e, n), i = n.cameras[0].saved_signin;
+			return D`<details class="entity" ?open=${t.size === 1}>
+                <summary>${n.label} · ${n.address.host}:${n.address.port} · ${n.cameras.length} cameras</summary>
+                <ul class="channels">${n.cameras.map((e) => D`<li>${e.name} · Channel ${e.channel}</li>`)}</ul>
+                <div class="grid"><label class="field">Authentication<select .value=${r} @change=${(t) => {
+				this._auth = {
+					...this._auth,
+					[e]: t.target.value
+				};
+			}}>
+                  ${i ? D`<option value="saved" .selected=${r === "saved"}>Use saved sign-in</option>` : ""}
+                  <option value="digest" .selected=${r === "digest"}>Digest</option>
+                  ${n.address.scheme === "https" ? D`<option value="basic" .selected=${r === "basic"}>Basic over HTTPS</option>` : ""}
+                  <option value="none" .selected=${r === "none"}>None</option></select></label>
+                  ${r === "digest" || r === "basic" ? D`
+                    <label class="field">Snapshot user<input name=${`${e}/username`} autocomplete="off" maxlength="120"></label>
+                    <label class="field">Snapshot password<input name=${`${e}/password`} type="password" autocomplete="new-password" maxlength="256"></label>` : ""}
+                </div></details>`;
+		})}
+            <label class="check"><input name="recorder" type="checkbox" checked>Try a recorder frame when the standard JPEG request fails</label>
+            <label class="check"><input type="checkbox" required>These devices are locally connected and always powered.</label>
+            <button type="submit" class="primary">${B("camera-outline")}Test discovered cameras</button>
+          </fieldset>
+        </form>` : ""}
+      ${this._total ? D`<div class="row" role="status"><progress aria-label="Snapshot test progress" max=${this._total} value=${this._results.length}></progress>
+        <span>${this._results.length} of ${this._total} processed · ${this._results.filter(({ result: e }) => e.result === "saved").length} saved</span></div>` : ""}
+      ${this._results.map(({ camera: e, result: t }) => D`<div class="entity row result">
+        ${t.jpeg ? D`<img alt="JPEG from the tested channel" src=${`data:image/jpeg;base64,${t.jpeg}`}>` : ""}
+        <span>${e.name} · Channel ${e.channel} · ${t.result === "saved" ? "JPEG saved" : bt[t.result] ?? "Test failed."}</span></div>`)}
+      ${n.length ? D`<details><summary>Needs an address or channel (${n.length})</summary>
+        <ul>${n.map((e) => D`<li>${e.name} · ${e.address ? "Channel unknown" : "Private IPv4 address unavailable"}</li>`)}</ul></details>` : ""}
+      ${e?.sources.length ? D`<h3>Saved snapshot URLs</h3>${e.sources.map((e) => D`
+        <label class="field">${this.cameras.find((t) => t.id === e.id)?.name ?? "Missing camera"} · Channel ${e.channel}
+          <input readonly .value=${e.url} @click=${(e) => e.currentTarget.select()}></label>`)}` : ""}
+      <ha-cem-http-snapshot-tester .api=${this.api} .cameras=${this.cameras} .sources=${this.sources}
+        @http-sources-changed=${(e) => {
+			e.stopPropagation(), this.sourceChanges();
+		}}></ha-cem-http-snapshot-tester>`;
+	}
+};
+customElements.define("ha-cem-http-snapshot-discovery", Ct);
 // src/ha-cem-panel.ts
 var $ = [
 	[
@@ -2969,7 +3140,7 @@ var $ = [
 		"Rules",
 		"source-branch"
 	]
-], St = [
+], wt = [
 	["Monitoring", [
 		...$,
 		[
@@ -3034,7 +3205,7 @@ var $ = [
 		"Settings",
 		"cog-outline"
 	]]]
-], Ct = class extends I {
+], Tt = class extends I {
 	constructor(...e) {
 		super(...e), this.narrow = !1, this.route = {
 			prefix: "/ha-cem",
@@ -3202,7 +3373,10 @@ var $ = [
 	}
 	goBack() {
 		if ((this._dirty || this._settingsDirty) && !window.confirm("Discard unsaved changes?")) return;
-		this._dirty = !1, this._settingsDirty = !1;
+		if (this._dirty = !1, this._settingsDirty = !1, this.route.path.replace(/\/$/, "") === "/cameras/snapshot-tester") {
+			this.go("/cameras");
+			return;
+		}
 		let e = R(), t = history.state?.from;
 		if (typeof t == "string" && /^\/(?![\\/])/.test(t) && (!e || t.startsWith(`${e}/`))) history.back();
 		else if (e) {
@@ -3551,10 +3725,9 @@ var $ = [
 	}
 	camerasView() {
 		let e = this._catalog.entities.filter((e) => e.domain === "camera" && `${e.name} ${e.entity_id} ${e.integration}`.toLowerCase().includes(this._query.toLowerCase())), t = e.filter((e) => Be(e) && !this.previewEnabled(e)), n = new Set(e.map((e) => e.id)), r = this._settings?.preview_cameras?.filter((e) => !this._query || n.has(e.id)) ?? [];
-		return D`<h2>Cameras</h2>${this.search()}
-      ${this._settings?.http_snapshots ? D`<ha-cem-http-snapshot-tester
-        .cameras=${this._catalog.entities.filter((e) => e.domain === "camera")} .sources=${this._settings.http_snapshots}
-        .api=${this.viewApi} @http-sources-changed=${() => void this.refresh()}></ha-cem-http-snapshot-tester>` : ""}
+		return D`<h2>Cameras</h2>
+      ${this._settings?.http_snapshots ? D`<a class="action" href=${z("/cameras/snapshot-tester")} @click=${this.navigate}>${B("camera-outline")}Snapshot Tester</a>` : ""}
+      ${this.search()}
       ${this._settings?.preview_cameras ? D`<details class="preview-settings"><summary>Camera preview sources</summary>
         <p>Previews refresh daily. Local, mains-powered profiles can take a new still. Other cameras use their latest archived frame. Use search to confirm specific local, mains-powered cameras without a profile.</p>
         <div class="buttons"><button type="button" ?disabled=${this._updatingPreviews || !t.length} @click=${() => void this.setAutomaticPreviews(t, !0)}>${B("image-outline")}Confirm matching cameras (${t.length})</button>
@@ -3652,11 +3825,17 @@ var $ = [
 		}
 	}
 	body() {
-		let e = this.route.path.split("/").filter(Boolean)[0] ?? "";
+		let [e = "", t] = this.route.path.split("/").filter(Boolean);
 		if (e === "settings") return this.settingsView();
 		if (!this._catalog) return D`<p role="status">${this._loading ? "Loading discovery…" : "Discovery is not available. Refresh to retry."}</p>`;
 		switch (e) {
-			case "cameras": return this.camerasView();
+			case "cameras": return t === "snapshot-tester" ? D`
+        <a href=${z("/cameras")} @click=${this.navigate}>← Back to Cameras</a>
+        <h2>Dahua HTTP Snapshot Tester</h2>
+        <ha-cem-http-snapshot-discovery .api=${this.viewApi}
+          .cameras=${this._catalog.entities.filter((e) => e.domain === "camera")}
+          .sources=${this._settings?.http_snapshots ?? []}
+          @http-sources-changed=${() => void this.refresh()}></ha-cem-http-snapshot-discovery>` : this.camerasView();
 			case "related": return this.relatedView();
 			case "sensors": return D`<h2>Sensors & external entities</h2><p>All domains are available, including arbitrary external helpers and controls. Selection only stages references for your next profile.</p>
         <ha-cem-entity-picker title="External entities" .rows=${this._catalog.entities} .selected=${this._externalRefs} @entity-toggle=${(e) => {
@@ -3740,7 +3919,7 @@ var $ = [
       aria-current=${r === e ? "page" : "false"} @click=${this.navigate}>${B(n)}<span>${t}</span></a>`;
 	}
 	navGroups(e, t = !1) {
-		return D`<div class="nav-groups">${St.map(([n, r]) => D`<div class="nav-group"><h3>${n}</h3>${(t ? r.filter(([e]) => !$.some(([t]) => t === e)) : r).map((t) => this.navLink(t, e))}</div>`)}</div>`;
+		return D`<div class="nav-groups">${wt.map(([n, r]) => D`<div class="nav-group"><h3>${n}</h3>${(t ? r.filter(([e]) => !$.some(([t]) => t === e)) : r).map((t) => this.navLink(t, e))}</div>`)}</div>`;
 	}
 	openMore() {
 		this.renderRoot.querySelector("#more-views")?.showModal(), this._moreOpen = !0;
@@ -3801,5 +3980,5 @@ var $ = [
     </dialog>`;
 	}
 };
-customElements.get("ha-cem-panel") || customElements.define("ha-cem-panel", Ct);
-export { Ct as HaCemPanel };
+customElements.get("ha-cem-panel") || customElements.define("ha-cem-panel", Tt);
+export { Tt as HaCemPanel };

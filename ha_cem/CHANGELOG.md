@@ -1,5 +1,12 @@
 # Changelog
 
+## Standalone App 0.9.11 — Snapshot Tester
+
+- Moves Dahua snapshot testing to a dedicated Cameras submenu.
+- Uses Home Assistant registry addresses and known recorder profile channels
+  for batch testing. Saves successful sources and shows their URLs without
+  credentials.
+
 ## Standalone App 0.9.10 — Quick Setup
 
 - Guides a single local camera, an On/Off sensor and a push destination

@@ -1,5 +1,5 @@
 name: Camera Event Manager
-version: 0.9.10
+version: 0.9.11
 slug: ha_cem
 description: Local camera events with the Camera Event Manager Home Assistant integration
 url: https://github.com/gnusma/HA-Camera-Event-Manager

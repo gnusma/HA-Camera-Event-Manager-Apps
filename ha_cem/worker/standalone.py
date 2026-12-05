@@ -14,6 +14,10 @@ from custom_components.ha_cem.app_transport import exchange
 from custom_components.ha_cem.capture import frame_schedule, resolve_entity
 from custom_components.ha_cem.discovery import catalog_from_registry, safe
 from custom_components.ha_cem.event_store import EventStore, jpeg_thumbnail
+from custom_components.ha_cem.http_snapshot import (
+    device_snapshot_address,
+    profile_channel,
+)
 from custom_components.ha_cem.legacy import LegacyPreview
 from custom_components.ha_cem.repository import RequestError
 
@@ -51,6 +55,8 @@ class StandaloneGateway(CoreGateway):
         self.revision = 0
         self.services = {}
         self.smtp = smtp
+        self.snapshot_addresses = {}
+        self.snapshot_channels = {}
 
     @asynccontextmanager
     async def commands(self):
@@ -109,7 +115,9 @@ class StandaloneGateway(CoreGateway):
                     "model": safe(item.get("model") or ""),
                     "area_id": item.get("area_id") or "",
                     "labels": sorted(item.get("labels") or []),
-                    "via_device_id": item.get("via_device_id") or "",
+                    "via_device_id": item.get("via_device_id")
+                    or item.get("parent_device_id")
+                    or "",
                     "config_entries": entry_ids,
                     "integrations": sorted(
                         {entries[key] for key in entry_ids if key in entries}
@@ -138,6 +146,19 @@ class StandaloneGateway(CoreGateway):
             ],
         )
         self.entities = {entry["id"]: entry for entry in self.catalog["entities"]}
+        self.snapshot_addresses = {
+            item["id"]: address
+            for item in devices
+            if (address := device_snapshot_address(item.get("configuration_url")))
+        }
+        self.snapshot_channels = {
+            f"registry:{item['id']}": channel
+            for item in registry
+            if item.get("entity_id", "").startswith("camera.")
+            and (
+                channel := profile_channel(item.get("original_name"), item["entity_id"])
+            )
+        }
         self.external_url = config.get("external_url") or ""
         if self.hass.config.time_zone != config["time_zone"]:
             await self.hass.config.async_set_time_zone(config["time_zone"])

@@ -31,7 +31,11 @@ from .http_snapshot import (
     RECORDER_FALLBACK,
     TEST_TIMEOUT,
     allowed_http_capture,
+    dahua_candidates,
+    device_snapshot_address,
     fetch_snapshot,
+    profile_channel,
+    snapshot_url,
 )
 from .legacy import LegacyPreview
 from .observation import MAX_BUS_TYPES, MAX_EVALUATING, Observation
@@ -39,7 +43,7 @@ from .previews import CameraPreviews
 from .repository import DraftRepository, RequestError
 from .retention import Archive
 from .rules import Rule, compile_rule
-from .schema import PROFILE, references
+from .schema import HTTP_SNAPSHOT_TARGET, PROFILE, references
 
 EVENT_UPDATED = "ha_cem_updated"
 
@@ -518,6 +522,108 @@ class Runtime:
                 "elapsed_ms": elapsed_ms,
                 "jpeg": b64encode(thumb).decode("ascii"),
             }
+
+    def http_snapshot_candidates(self) -> list[dict]:
+        catalog = snapshot(self.hass)
+        if gateway := self.hass.data.get(APP_GATEWAY):
+            addresses = gateway.snapshot_addresses
+            channels = gateway.snapshot_channels
+        else:
+            registry = dr.async_get(self.hass)
+            addresses = {
+                device.id: address
+                for device in registry.devices
+                if (address := device_snapshot_address(device.configuration_url))
+            }
+            catalog["devices"].extend(
+                {
+                    "id": device.id,
+                    "via_device_id": device.parent_device_id,
+                    "disabled": bool(device.disabled_by),
+                }
+                for device in registry.child_devices
+            )
+            channels = {
+                f"registry:{entry.id}": channel
+                for entry in er.async_get(self.hass).entities.values()
+                if entry.domain == "camera"
+                and (channel := profile_channel(entry.original_name, entry.entity_id))
+            }
+        return dahua_candidates(catalog, addresses, channels)
+
+    def http_snapshot_signin(self, address: dict) -> dict | None:
+        signins = {
+            (target["auth"], target["username"], target["password"])
+            for item in self.repository.data["http_snapshots"].values()
+            for target in (item["target"],)
+            if all(target[key] == value for key, value in address.items())
+        }
+        if len(signins) == 1:
+            auth, username, password = next(iter(signins))
+            return {"auth": auth, "username": username, "password": password}
+        return None
+
+    def http_snapshot_plan(self) -> dict:
+        sources = self.repository.data["http_snapshots"]
+        return {
+            "schema_version": 1,
+            "cameras": [
+                candidate
+                | {
+                    "saved": candidate["camera"]["id"] in sources,
+                    "endpoint": str(
+                        snapshot_url(
+                            candidate["address"] | {"channel": candidate["channel"]},
+                            False,
+                        )
+                    )
+                    if candidate["address"] and candidate["channel"]
+                    else None,
+                    "saved_signin": bool(
+                        candidate["address"]
+                        and self.http_snapshot_signin(candidate["address"])
+                    ),
+                }
+                for candidate in self.http_snapshot_candidates()[:200]
+            ],
+            "sources": [
+                {
+                    "id": key,
+                    "url": str(
+                        snapshot_url(record["target"], record["recorder_frame"])
+                    ),
+                    "channel": record["target"]["channel"],
+                }
+                for key, record in sources.items()
+            ],
+        }
+
+    async def probe_discovered_http_snapshot(
+        self, camera: dict, expected_url: str, signin: dict, *, try_recorder_frame: bool
+    ) -> dict:
+        candidate = next(
+            (
+                item
+                for item in self.http_snapshot_candidates()
+                if item["camera"] == camera
+            ),
+            None,
+        )
+        if not candidate or not candidate["address"] or candidate["channel"] is None:
+            raise RequestError("http_source_mapping_missing", 422)
+        endpoint = candidate["address"] | {"channel": candidate["channel"]}
+        if str(snapshot_url(endpoint, False)) != expected_url:
+            raise RequestError("http_source_mapping_changed", 409)
+        if signin["auth"] == "saved":
+            signin = self.http_snapshot_signin(candidate["address"])
+            if signin is None:
+                raise RequestError("http_source_signin_missing", 422)
+        target = HTTP_SNAPSHOT_TARGET(endpoint | signin)
+        return await self.probe_http_snapshot(
+            camera,
+            target,
+            try_recorder_frame=try_recorder_frame and candidate["recorder"],
+        )
 
     async def remove_http_snapshot(self, key: str) -> None:
         lock = self.events.adapters.http_probe_lock

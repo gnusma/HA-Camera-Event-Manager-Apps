@@ -128,6 +128,7 @@ html,body{{height:100%;margin:0;font:14px system-ui,sans-serif}}
     app.router.add_get("/assets/ha-cem-panel.js", asset)
     app.router.add_get("/session", status)
     app.router.add_get("/logs", download_log)
+    app.router.add_get("/cameras/snapshot-tester", shell)
     app.router.add_get(r"/{view:[a-z][a-z-]*}", shell)
     app.router.add_get(r"/{view:[a-z][a-z-]*}/{item:[a-f0-9]{32}}", shell)
     state = IntegrationState(active_entry_id="haos_app")

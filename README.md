@@ -35,10 +35,10 @@ progress. Local, mains-powered profiles can request a new still. To confirm
 additional local mains cameras, use **Cameras → Camera preview sources**.
 Other cameras can use archived frames without waking the device.
 
-Use **Cameras → Dahua HTTP Snapshot Tester** to map a known local Dahua
-camera or recorder's channels to Home Assistant cameras. The batch saves
-successful JPEG sources and shows their previews. Check the scene, then
-choose **Verified Dahua HTTP snapshot** in Quick Setup or Advanced Setup.
+Open **Cameras → Snapshot Tester** to check Dahua devices and recorder
+channels that Home Assistant already knows. The batch saves successful
+JPEG sources and shows their URLs and previews. Check the scene, then choose
+**Verified Dahua HTTP snapshot** in Quick Setup or Advanced Setup.
 
 **Notification Recipients** groups mobile push, email and other destinations.
 **Use in profile** selects a destination in a new disabled draft. Review

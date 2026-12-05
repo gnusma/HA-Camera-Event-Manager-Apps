@@ -581,6 +581,11 @@ class CameraHttpSnapshotView(BaseView):
 
     @require_admin
     @errors
+    async def get(self, request: web.Request) -> web.Response:
+        return private(self.json(self.runtime().http_snapshot_plan()))
+
+    @require_admin
+    @errors
     async def post(self, request: web.Request) -> web.Response:
         payload = await body(request)
         runtime = self.runtime()
@@ -597,21 +602,47 @@ class CameraHttpSnapshotView(BaseView):
                 return private(self.json({"schema_version": 1, "result": error.code}))
             runtime.changed(None)
             return private(self.json({"schema_version": 1, "result": "removed"}))
-        data = vol.Schema(
+        discovered = payload.get("operation") == "test_discovered"
+        common = {
+            vol.Required("camera"): REF,
+            vol.Required("confirmed_local_mains"): vol.All(bool, vol.In([True])),
+            vol.Optional("try_recorder_frame", default=False): bool,
+        }
+        inputs = (
             {
-                vol.Required("operation"): "test",
-                vol.Required("camera"): REF,
-                vol.Required("target"): HTTP_SNAPSHOT_TARGET,
-                vol.Required("confirmed_local_mains"): vol.All(bool, vol.In([True])),
-                vol.Optional("try_recorder_frame", default=False): bool,
+                vol.Required("operation"): "test_discovered",
+                vol.Required("endpoint"): text(160),
+                vol.Required("signin"): vol.Schema(
+                    {
+                        vol.Required("auth"): vol.In(
+                            ["saved", "digest", "basic", "none"]
+                        ),
+                        vol.Required("username"): text(120),
+                        vol.Required("password"): text(256),
+                    }
+                ),
             }
-        )(payload)
+            if discovered
+            else {
+                vol.Required("operation"): "test",
+                vol.Required("target"): HTTP_SNAPSHOT_TARGET,
+            }
+        )
+        data = vol.Schema(common | inputs)(payload)
         try:
-            result = await runtime.probe_http_snapshot(
-                data["camera"],
-                data["target"],
-                try_recorder_frame=data["try_recorder_frame"],
-            )
+            if discovered:
+                result = await runtime.probe_discovered_http_snapshot(
+                    data["camera"],
+                    data["endpoint"],
+                    data["signin"],
+                    try_recorder_frame=data["try_recorder_frame"],
+                )
+            else:
+                result = await runtime.probe_http_snapshot(
+                    data["camera"],
+                    data["target"],
+                    try_recorder_frame=data["try_recorder_frame"],
+                )
         except RequestError as error:
             return private(self.json({"schema_version": 1, "result": error.code}))
         except TimeoutError:
