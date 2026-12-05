@@ -26,3 +26,6 @@ Assistant. Background notification images are unavailable in standalone mode.
 For troubleshooting, open **Settings → Download current diagnostic log** inside
 Camera Event Manager. Download it before restarting the App. It holds up to
 1,000 records from the current run.
+
+On mobile, use the bottom navigation for the main views and **More** for the
+other sections. On desktop, the sections appear in the sidebar.

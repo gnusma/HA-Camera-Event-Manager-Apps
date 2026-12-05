@@ -1,5 +1,12 @@
 # Changelog
 
+## Standalone App 0.9.6 — Responsive navigation
+
+- Uses a compact bottom navigation and More menu on phones and a grouped side
+  navigation on wider panels. Embedded Ingress uses the Home Assistant header.
+- Shows overview counts earlier on small screens and uses a compact Wizard
+  step picker. Preserves deep links, Back, discovery status and draft protection.
+
 ## Standalone App 0.9.5 — Diagnostic logs
 
 - Added an administrator-only download of the current App session's diagnostics.

@@ -99,7 +99,8 @@ def make_web_app(
 html,body{{height:100%;margin:0;font:14px system-ui,sans-serif}}
 @media(prefers-color-scheme:dark){{body{{--primary-background-color:#151515;
 --primary-text-color:#eee;--card-background-color:#202020;
---secondary-background-color:#292929;--divider-color:#454545}}}}
+--secondary-background-color:#292929;--divider-color:#454545;
+--secondary-text-color:#b0b9c3;--primary-color:#5ac8fa}}}}
 </style>
 <script type="module" src="assets/ha-cem-panel.js"></script></head>
 <body><ha-cem-panel data-ingress="{prefix}"></ha-cem-panel></body></html>''',
