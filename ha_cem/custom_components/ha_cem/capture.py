@@ -1,8 +1,11 @@
 """Event-time camera snapshots through approved native or script adapters."""
 
 import asyncio
+from collections import OrderedDict
+from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
-from time import time
+from time import monotonic, time
 from uuid import uuid4
 
 from homeassistant.components.camera import async_get_image, get_camera_from_entity_id
@@ -16,7 +19,9 @@ from .health_db import take_request
 from .repository import RequestError
 
 
-def resolve_entity(hass: HomeAssistant, ref: dict, domain: str) -> str:
+def resolve_entity(
+    hass: HomeAssistant, ref: dict, domain: str, *, require_available: bool = True
+) -> str:
     gateway = hass.data.get(APP_GATEWAY)
     if gateway is not None and ref["id"].startswith("registry:"):
         row = gateway.entities.get(ref["id"])
@@ -35,7 +40,7 @@ def resolve_entity(hass: HomeAssistant, ref: dict, domain: str) -> str:
     else:
         raise RequestError("entity_unavailable", 422)
     state = hass.states.get(entity_id)
-    if not state or state.state in {"unavailable", "unknown"}:
+    if not state or (require_available and state.state in {"unavailable", "unknown"}):
         raise RequestError("entity_unavailable", 422)
     return entity_id
 
@@ -58,6 +63,17 @@ def request_limit(selection: dict) -> int:
     return 12 if selection["connection"] in {"cloud", "hybrid", "unknown"} else 0
 
 
+PREVIEW_REFRESH_SECONDS = 300
+PREVIEW_RETRY_SECONDS = 3
+
+
+@dataclass(frozen=True, slots=True)
+class PreviewStill:
+    jpeg: bytes | None
+    captured_at: str | None
+    retry_at: float
+
+
 class CaptureAdapters:
     def __init__(self, hass: HomeAssistant, store: EventStore) -> None:
         self.hass = hass
@@ -65,6 +81,8 @@ class CaptureAdapters:
         self.workers = asyncio.Semaphore(4)
         self.camera_locks = [asyncio.Lock() for _ in range(64)]
         self.preview_lock = asyncio.Lock()
+        self.previews: OrderedDict[tuple[str, str], PreviewStill] = OrderedDict()
+        self.next_automatic_preview = 0.0
         self.limits: dict[str, int] = {}
 
     def configure(self, rules: list[dict]) -> None:
@@ -83,28 +101,39 @@ class CaptureAdapters:
         limit = min(requested, shared) if requested and shared else requested or shared
         await self.store.run(take_request, key, int(time() // 60), limit)
 
-    async def preview(self, ref: dict) -> bytes:
-        """Request one native still from an explicitly confirmed local mains camera."""
-        entity_id = resolve_entity(self.hass, ref, "camera")
-        if gateway := self.hass.data.get(APP_GATEWAY):
-            key = ref["id"]
-            if self.preview_lock.locked():
-                raise RequestError("preview_busy", 409)
-            async with (
-                asyncio.timeout(8),
-                self.preview_lock,
-                self.camera_locks[hash(key) % len(self.camera_locks)],
-                self.workers,
-            ):
-                await self.store.run(
-                    take_request, key, int(time() // 60), self.limits.get(key, 0)
-                )
-                return await gateway.preview(ref)
-        entry = er.async_get(self.hass).async_get(entity_id)
+    def preview_reference(self, ref: dict, *, require_available: bool = True) -> str:
+        entity_id = resolve_entity(
+            self.hass, ref, "camera", require_available=require_available
+        )
+        gateway = self.hass.data.get(APP_GATEWAY)
+        entry = None if gateway else er.async_get(self.hass).async_get(entity_id)
+        if gateway is not None and ref["id"] not in gateway.entities:
+            raise RequestError("preview_reference_changed", 422)
         if entity_id != ref["entity_id"] or (
             entry and ref["id"] != f"registry:{entry.id}"
         ):
             raise RequestError("preview_reference_changed", 422)
+        return entity_id
+
+    def remember_preview(
+        self, key: tuple[str, str], jpeg: bytes | None = None
+    ) -> PreviewStill:
+        previous = self.previews.get(key)
+        captured_at = datetime.now(UTC).isoformat() if jpeg is not None else None
+        if jpeg is None and previous:
+            jpeg, captured_at = previous.jpeg, previous.captured_at
+        record = PreviewStill(jpeg, captured_at, monotonic() + PREVIEW_REFRESH_SECONDS)
+        self.previews[key] = record
+        self.previews.move_to_end(key)
+        if len(self.previews) > 200:
+            self.previews.popitem(last=False)
+        return record
+
+    async def preview(self, ref: dict) -> bytes:
+        """Request one still from an explicitly confirmed local mains camera."""
+        entity_id = self.preview_reference(ref)
+        if self.hass.states.get(entity_id).state == "off":
+            raise RequestError("native_still_unavailable", 422)
         if self.preview_lock.locked():
             raise RequestError("preview_busy", 409)
         key = ref["id"]
@@ -114,6 +143,11 @@ class CaptureAdapters:
             self.camera_locks[hash(key) % len(self.camera_locks)],
             self.workers,
         ):
+            if gateway := self.hass.data.get(APP_GATEWAY):
+                await self.store.run(
+                    take_request, key, int(time() // 60), self.limits.get(key, 0)
+                )
+                return await gateway.preview(ref)
             try:
                 camera = get_camera_from_entity_id(self.hass, entity_id)
             except HomeAssistantError:

@@ -451,4 +451,9 @@ class Runtime:
 
     def settings(self) -> dict[str, Any]:
         self.ensure_active()
-        return {"schema_version": 1, **deepcopy(self.repository.data["settings"])}
+        data = self.repository.data
+        return {
+            "schema_version": 1,
+            **deepcopy(data["settings"]),
+            "preview_cameras": deepcopy(data["preview_cameras"]),
+        }

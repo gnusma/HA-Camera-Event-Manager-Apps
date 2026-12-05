@@ -34,6 +34,17 @@ REF = vol.Schema(
     }
 )
 REFS = vol.All([REF], vol.Length(max=200))
+
+
+def preview_preferences(value):
+    cameras = REFS(value)
+    if len({camera["id"] for camera in cameras}) != len(cameras) or any(
+        not camera["entity_id"].startswith("camera.") for camera in cameras
+    ):
+        raise vol.Invalid("Expected distinct camera references")
+    return cameras
+
+
 IDS = vol.All([text(255)], vol.Length(max=100))
 POWER = vol.In(["unknown", "mains", "battery", "solar"])
 CONNECTION = vol.In(["unknown", "local_direct", "local_hub", "cloud", "hybrid"])

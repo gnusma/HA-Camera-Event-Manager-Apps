@@ -29,3 +29,7 @@ Camera Event Manager. Download it before restarting the App. It holds up to
 
 On mobile, use the bottom navigation for the main views and **More** for the
 other sections. On desktop, the sections appear in the sidebar.
+
+In **Cameras → Automatic previews**, enable the matching cameras after
+confirming they are local and mains powered. Visible cards refresh small stills
+every five minutes and reuse them in Related Entities and the Wizard.

@@ -20,6 +20,7 @@ from .schema import (
     STORED_RULE,
     library_item,
     number,
+    preview_preferences,
 )
 
 
@@ -42,6 +43,7 @@ class DraftRepository:
             "drafts": {},
             "rules": {},
             "library": {},
+            "preview_cameras": [],
             "settings": {"revision": 0, "values": SETTINGS({})},
         }
 
@@ -87,6 +89,9 @@ class DraftRepository:
                     draft.update(validated)
                 number(0, 2**31 - 1)(data["settings"]["revision"])
                 data["settings"]["values"] = SETTINGS(data["settings"]["values"])
+                data["preview_cameras"] = preview_preferences(
+                    data.get("preview_cameras", [])
+                )
                 rules = data.setdefault("rules", {})
                 library = data.setdefault("library", {})
                 if not isinstance(rules, dict) or not isinstance(library, dict):
@@ -293,7 +298,12 @@ class DraftRepository:
             await self._commit(data)
             return deepcopy(value)
 
-    async def settings(self, revision: int, values: dict[str, Any]) -> dict[str, Any]:
+    async def settings(
+        self,
+        revision: int,
+        values: dict[str, Any],
+        preview_cameras: list[dict] | None = None,
+    ) -> dict[str, Any]:
         values = SETTINGS(values)
         async with self.lock:
             self.ensure_open()
@@ -301,6 +311,8 @@ class DraftRepository:
                 raise RequestError("revision_conflict", 409)
             data = deepcopy(self.data)
             data["settings"] = {"revision": revision + 1, "values": values}
+            if preview_cameras is not None:
+                data["preview_cameras"] = preview_cameras
             await self._commit(data)
             return deepcopy(data["settings"])
 

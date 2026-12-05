@@ -1,5 +1,13 @@
 # Changelog
 
+## Standalone App 0.9.7 — Camera thumbnails
+
+- Displays a compact still beside the preview button and shares the latest
+  still across Cameras, Related Entities and the Monitoring Profile Wizard.
+- Adds automatic five-minute refresh for visible, explicitly approved local
+  mains cameras. Search can select a set of recorder channels to enable at
+  once. Recent stills stay available when refresh is paused or fails.
+
 ## Standalone App 0.9.6 — Responsive navigation
 
 - Uses a compact bottom navigation and More menu on phones and a grouped side

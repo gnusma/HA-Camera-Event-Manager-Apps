@@ -5,6 +5,8 @@ import json
 from base64 import b64encode
 from datetime import UTC, datetime
 from functools import wraps
+from math import ceil
+from time import monotonic
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -14,6 +16,7 @@ from homeassistant.components.http import HomeAssistantView, require_admin
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse, callback
 from homeassistant.exceptions import HomeAssistantError, Unauthorized
 
+from .capture import PREVIEW_RETRY_SECONDS, PreviewStill
 from .const import APP_GATEWAY, DOMAIN, MILESTONE, VERSION
 from .discovery import snapshot
 from .event_store import UUID
@@ -31,6 +34,7 @@ from .schema import (
     REVISION,
     RULE_MODE,
     number,
+    preview_preferences,
     text,
 )
 
@@ -265,14 +269,15 @@ class SettingsView(BaseView):
             {
                 vol.Required("revision"): number(0, 2**31 - 1),
                 vol.Required("values"): dict,
+                vol.Optional("preview_cameras"): preview_preferences,
             }
         )(await body(request))
         runtime = self.runtime()
-        settings = await runtime.repository.settings(
-            payload["revision"], payload["values"]
+        await runtime.repository.settings(
+            payload["revision"], payload["values"], payload.get("preview_cameras")
         )
         runtime.changed(None)
-        return self.json({"schema_version": 1, **settings})
+        return self.json(runtime.settings())
 
 
 class SimulationView(BaseView):
@@ -519,11 +524,70 @@ class CameraPreviewView(BaseView):
         data = vol.Schema(
             {
                 vol.Required("camera"): REF,
-                vol.Required("confirmed_local_mains"): vol.All(bool, vol.In([True])),
+                vol.Optional("confirmed_local_mains", default=False): bool,
+                vol.Optional("automatic", default=False): bool,
             }
         )(await body(request))
         runtime = self.runtime()
-        key = data["camera"]["id"]
+        camera = data["camera"]
+        key = (camera["id"], camera["entity_id"])
+        adapters = runtime.events.adapters
+        if not data["automatic"]:
+            if not data["confirmed_local_mains"]:
+                raise RequestError("preview_confirmation_required")
+            await self.check_policy(runtime, key[0])
+            record = adapters.remember_preview(key, await adapters.preview(camera))
+            return self.preview_response(record)
+
+        record = adapters.previews.get(key)
+        allowed = camera in runtime.repository.data["preview_cameras"]
+        if not allowed and not record:
+            return self.preview_response(None)
+        adapters.preview_reference(camera, require_available=False)
+        if not allowed:
+            return self.preview_response(record)
+        now = monotonic()
+        if record and record.retry_at > now:
+            return self.preview_response(record, ceil(record.retry_at - now))
+        if adapters.preview_lock.locked() or adapters.next_automatic_preview > now:
+            return self.preview_response(record, PREVIEW_RETRY_SECONDS)
+        try:
+            await self.check_policy(runtime, key[0])
+            # The pause lookup yielded to other requests and settings writes.
+            if camera not in runtime.repository.data["preview_cameras"]:
+                return self.preview_response(adapters.previews.get(key))
+            now = monotonic()
+            record = adapters.previews.get(key)
+            if record and record.retry_at > now:
+                return self.preview_response(record, ceil(record.retry_at - now))
+            if adapters.preview_lock.locked() or adapters.next_automatic_preview > now:
+                return self.preview_response(record, PREVIEW_RETRY_SECONDS)
+            adapters.next_automatic_preview = now + 1
+            record = adapters.remember_preview(key, await adapters.preview(camera))
+        except (RequestError, TimeoutError, ValueError):
+            record = adapters.remember_preview(key)
+        return self.preview_response(
+            record, max(1, ceil(record.retry_at - monotonic()))
+        )
+
+    def preview_response(
+        self, record: PreviewStill | None, retry_after: int = 0
+    ) -> web.Response:
+        return private(
+            self.json(
+                {
+                    "schema_version": 1,
+                    "jpeg": b64encode(record.jpeg).decode("ascii")
+                    if record and record.jpeg
+                    else "",
+                    "captured_at": record.captured_at if record else None,
+                    "retry_after": retry_after,
+                }
+            )
+        )
+
+    @staticmethod
+    async def check_policy(runtime: Runtime, key: str) -> None:
         repository = runtime.repository
         cameras = [
             camera
@@ -550,9 +614,6 @@ class CameraPreviewView(BaseView):
             for pause in await runtime.events.pauses.active()
         ):
             raise RequestError("preview_capture_paused", 409)
-        return jpeg_response(
-            self, await runtime.events.adapters.preview(data["camera"]), True
-        )
 
 
 class FrameView(BaseView):
