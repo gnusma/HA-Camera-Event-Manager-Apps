@@ -2,7 +2,9 @@
 
 import asyncio
 import json
+from base64 import b64encode
 from copy import deepcopy
+from datetime import UTC, datetime
 from time import monotonic
 from typing import Any
 from uuid import uuid4
@@ -22,8 +24,15 @@ from homeassistant.helpers import label_registry as lr
 from .capture import frame_schedule
 from .const import APP_GATEWAY
 from .discovery import snapshot
+from .event_store import jpeg_thumbnail
 from .events import MAX_EVENT_CAMERAS, MAX_EVENT_FRAMES, EventEngine
 from .health import Health
+from .http_snapshot import (
+    RECORDER_FALLBACK,
+    TEST_TIMEOUT,
+    allowed_http_capture,
+    fetch_snapshot,
+)
 from .legacy import LegacyPreview
 from .observation import MAX_BUS_TYPES, MAX_EVALUATING, Observation
 from .previews import CameraPreviews
@@ -238,6 +247,18 @@ class Runtime:
                 warnings.append(
                     "Camera power is unknown; capture capability has not been verified."
                 )
+            if profile["capture"]["method"] == "http_snapshot":
+                if not allowed_http_capture(camera):
+                    errors.append(
+                        "Dahua HTTP capture requires local, always-powered cameras."
+                    )
+                if (
+                    camera["capture"]["id"]
+                    not in self.repository.data["http_snapshots"]
+                ):
+                    errors.append(
+                        "Verify an HTTP snapshot source for each capture camera."
+                    )
         for ref in profile["actions"] + profile["capture"]["script"]:
             if not ref["entity_id"].startswith("script."):
                 errors.append(
@@ -423,6 +444,14 @@ class Runtime:
             raise RequestError("capture_plan_limit", 422)
         if config["method"] == "unsupported":
             raise RequestError("unsupported_adapter", 422)
+        if config["method"] == "http_snapshot":
+            sources = self.repository.data["http_snapshots"]
+            if any(not allowed_http_capture(camera) for camera in profile["cameras"]):
+                raise RequestError("http_snapshot_requires_local_mains", 422)
+            if any(
+                camera["capture"]["id"] not in sources for camera in profile["cameras"]
+            ):
+                raise RequestError("http_source_missing", 422)
         if config["method"] == "existing_script" and (
             len(config["script"]) != 1
             or config["script_filename_field"] == config["script_camera_field"]
@@ -436,6 +465,66 @@ class Runtime:
             for camera in profile["cameras"]
         ):
             raise RequestError("missing_capture_offsets", 422)
+
+    async def probe_http_snapshot(
+        self, camera: dict, target: dict, *, try_recorder_frame: bool
+    ) -> dict:
+        key = camera["id"]
+        adapters = self.events.adapters
+        if not key.startswith("registry:"):
+            raise RequestError("http_source_requires_registry", 422)
+        adapters.preview_reference(camera, require_available=False)
+        self.repository.ensure_http_source_editable(key)
+        if adapters.http_probe_lock.locked():
+            raise RequestError("http_snapshot_busy", 409)
+        async with adapters.http_probe_lock:
+            started = monotonic()
+            async with (
+                asyncio.timeout(16),
+                adapters.camera_locks[hash(key) % len(adapters.camera_locks)],
+                adapters.workers,
+            ):
+
+                async def capture_variant(recorder_frame: bool) -> bytes:
+                    self.ensure_active()
+                    await self.previews.check_policy(key)
+                    await adapters.take_budget(
+                        key, {"power": "mains", "connection": "local_hub"}
+                    )
+                    jpeg = await fetch_snapshot(target, recorder_frame, TEST_TIMEOUT)
+                    return await self.hass.async_add_executor_job(jpeg_thumbnail, jpeg)
+
+                recorder_frame = False
+                try:
+                    thumb = await capture_variant(recorder_frame)
+                except RequestError as error:
+                    if not try_recorder_frame or error.code not in RECORDER_FALLBACK:
+                        raise
+                    recorder_frame = True
+                    thumb = await capture_variant(recorder_frame)
+            self.ensure_active()
+            adapters.preview_reference(camera, require_available=False)
+            elapsed_ms = round((monotonic() - started) * 1000)
+            verified = {
+                "target": target,
+                "recorder_frame": recorder_frame,
+                "verified_at": datetime.now(UTC).isoformat(),
+            }
+            await self.repository.set_http_source(key, verified)
+            return {
+                "channel": target["channel"],
+                "recorder_frame": recorder_frame,
+                "verified_at": verified["verified_at"],
+                "elapsed_ms": elapsed_ms,
+                "jpeg": b64encode(thumb).decode("ascii"),
+            }
+
+    async def remove_http_snapshot(self, key: str) -> None:
+        lock = self.events.adapters.http_probe_lock
+        if lock.locked():
+            raise RequestError("http_snapshot_busy", 409)
+        async with lock:
+            await self.repository.set_http_source(key, None)
 
     async def close(self) -> None:
         self.active = False
@@ -461,4 +550,12 @@ class Runtime:
             "schema_version": 1,
             **deepcopy(data["settings"]),
             "preview_cameras": deepcopy(data["preview_cameras"]),
+            "http_snapshots": [
+                {
+                    "id": key,
+                    "channel": record["target"]["channel"],
+                    "verified_at": record["verified_at"],
+                }
+                for key, record in data["http_snapshots"].items()
+            ],
         }

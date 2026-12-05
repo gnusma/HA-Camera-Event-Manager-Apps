@@ -1,4 +1,4 @@
-"""Event-time camera snapshots through approved native or script adapters."""
+"""Event-time camera snapshots through approved capture adapters."""
 
 import asyncio
 from collections import OrderedDict
@@ -16,7 +16,8 @@ from homeassistant.helpers import entity_registry as er
 from .const import APP_GATEWAY
 from .event_store import EventStore, jpeg_thumbnail
 from .health_db import take_request
-from .repository import RequestError
+from .http_snapshot import allowed_http_capture, fetch_snapshot
+from .repository import DraftRepository, RequestError
 
 
 def resolve_entity(
@@ -74,12 +75,16 @@ class PreviewStill:
 
 
 class CaptureAdapters:
-    def __init__(self, hass: HomeAssistant, store: EventStore) -> None:
+    def __init__(
+        self, hass: HomeAssistant, store: EventStore, repository: DraftRepository
+    ) -> None:
         self.hass = hass
         self.store = store
+        self.repository = repository
         self.workers = asyncio.Semaphore(4)
         self.camera_locks = [asyncio.Lock() for _ in range(64)]
         self.preview_lock = asyncio.Lock()
+        self.http_probe_lock = asyncio.Lock()
         self.previews: OrderedDict[tuple[str, str], PreviewStill] = OrderedDict()
         self.limits: dict[str, int] = {}
 
@@ -165,12 +170,28 @@ class CaptureAdapters:
         return target.with_suffix(".script.jpg")
 
     async def bytes(self, event_id: str, selection: dict, config: dict) -> bytes:
-        source = resolve_entity(self.hass, selection["capture"], "camera")
+        http_snapshot = config["method"] == "http_snapshot"
+        source = resolve_entity(
+            self.hass,
+            selection["capture"],
+            "camera",
+            require_available=not http_snapshot,
+        )
         battery = selection["power"] in {"battery", "solar"}
         if not frame_schedule(selection, config):
             raise RequestError("power_policy", 422)
         key = selection["capture"]["id"]
         async with self.camera_locks[hash(key) % len(self.camera_locks)], self.workers:
+            if http_snapshot:
+                if not allowed_http_capture(selection):
+                    raise RequestError("power_policy", 422)
+                saved = self.repository.data["http_snapshots"].get(key)
+                if not saved:
+                    raise RequestError("http_source_missing", 422)
+                await self.take_budget(key, selection)
+                return await fetch_snapshot(
+                    saved["target"], saved["recorder_frame"], config["timeout"]
+                )
             if gateway := self.hass.data.get(APP_GATEWAY):
                 await self.take_budget(key, selection)
                 return await gateway.capture(selection, config)

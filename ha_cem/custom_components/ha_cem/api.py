@@ -24,6 +24,7 @@ from .repository import RequestError
 from .retention import POLICY, save_policy
 from .runtime import Runtime
 from .schema import (
+    HTTP_SNAPSHOT_TARGET,
     MAX_BODY,
     PROFILE,
     RECORD_ID,
@@ -574,6 +575,53 @@ class CameraPreviewBatchView(BaseView):
         return private(self.json(previews.status()))
 
 
+class CameraHttpSnapshotView(BaseView):
+    url = "/api/ha_cem/camera_http_snapshot"
+    name = "api:ha_cem:camera_http_snapshot"
+
+    @require_admin
+    @errors
+    async def post(self, request: web.Request) -> web.Response:
+        payload = await body(request)
+        runtime = self.runtime()
+        if payload.get("operation") == "remove":
+            data = vol.Schema(
+                {
+                    vol.Required("operation"): "remove",
+                    vol.Required("id"): vol.All(text(160), vol.Match(r"^registry:.+")),
+                }
+            )(payload)
+            try:
+                await runtime.remove_http_snapshot(data["id"])
+            except RequestError as error:
+                return private(self.json({"schema_version": 1, "result": error.code}))
+            runtime.changed(None)
+            return private(self.json({"schema_version": 1, "result": "removed"}))
+        data = vol.Schema(
+            {
+                vol.Required("operation"): "test",
+                vol.Required("camera"): REF,
+                vol.Required("target"): HTTP_SNAPSHOT_TARGET,
+                vol.Required("confirmed_local_mains"): vol.All(bool, vol.In([True])),
+                vol.Optional("try_recorder_frame", default=False): bool,
+            }
+        )(payload)
+        try:
+            result = await runtime.probe_http_snapshot(
+                data["camera"],
+                data["target"],
+                try_recorder_frame=data["try_recorder_frame"],
+            )
+        except RequestError as error:
+            return private(self.json({"schema_version": 1, "result": error.code}))
+        except TimeoutError:
+            return private(
+                self.json({"schema_version": 1, "result": "http_snapshot_timeout"})
+            )
+        runtime.changed(None)
+        return private(self.json({"schema_version": 1, "result": "saved", **result}))
+
+
 class FrameView(BaseView):
     url = "/api/ha_cem/events/{event_id:[0-9a-f]{32}}/frames/{frame_id:[0-9a-f]{32}}"
     name = "api:ha_cem:frame"
@@ -848,6 +896,7 @@ API_VIEWS = (
     ExactEventView,
     CameraPreviewView,
     CameraPreviewBatchView,
+    CameraHttpSnapshotView,
     FrameView,
     ArchiveView,
     HealthView,

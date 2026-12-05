@@ -1,5 +1,6 @@
 """Versioned declarative draft schemas. M1 never admits active profiles."""
 
+from ipaddress import IPv4Address, IPv4Network
 from typing import Any
 
 import probatio as vol
@@ -7,6 +8,20 @@ import probatio as vol
 SCHEMA_VERSION = 1
 MAX_DRAFTS = 200
 MAX_BODY = 65_536
+MAX_HTTP_SNAPSHOTS = 200
+_LAN_NETWORKS = tuple(
+    IPv4Network(cidr) for cidr in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
+)
+
+
+def snapshot_host(value):
+    try:
+        address = IPv4Address(value)
+    except ValueError:
+        raise vol.Invalid("Enter a private IPv4 address") from None
+    if not any(address in network for network in _LAN_NETWORKS):
+        raise vol.Invalid("Enter a private IPv4 address")
+    return str(address)
 
 
 def text(limit: int = 120):
@@ -34,6 +49,43 @@ REF = vol.Schema(
     }
 )
 REFS = vol.All([REF], vol.Length(max=200))
+
+
+def snapshot_auth(target):
+    auth = target["auth"]
+    username, password = target["username"], target["password"]
+    if (
+        (auth == "basic" and target["scheme"] != "https")
+        or (auth != "none" and (not username or not password or ":" in username))
+        or (auth == "none" and (username or password))
+        or any(ord(char) < 32 or ord(char) == 127 for char in username + password)
+    ):
+        raise vol.Invalid("Invalid snapshot authentication settings")
+    return target
+
+
+HTTP_SNAPSHOT_TARGET = vol.All(
+    vol.Schema(
+        {
+            vol.Required("host"): vol.All(text(15), snapshot_host),
+            vol.Required("scheme"): vol.In(["http", "https"]),
+            vol.Required("port"): number(1, 65535),
+            vol.Required("channel"): number(1, 256),
+            vol.Required("auth"): vol.In(["digest", "basic", "none"]),
+            vol.Required("username"): text(120),
+            vol.Required("password"): text(256),
+        }
+    ),
+    snapshot_auth,
+)
+
+HTTP_SNAPSHOT_RECORD = vol.Schema(
+    {
+        vol.Required("target"): HTTP_SNAPSHOT_TARGET,
+        vol.Required("recorder_frame"): bool,
+        vol.Required("verified_at"): text(40),
+    }
+)
 
 
 def preview_preferences(value):
@@ -182,7 +234,7 @@ PROFILE = vol.Schema(
         vol.Optional("capture", default=dict): vol.Schema(
             {
                 vol.Optional("method", default="native"): vol.In(
-                    ["native", "existing_script", "unsupported"]
+                    ["native", "existing_script", "http_snapshot", "unsupported"]
                 ),
                 vol.Optional("script", default=list): vol.All([REF], vol.Length(max=1)),
                 vol.Optional("script_filename_field", default="filename"): vol.All(

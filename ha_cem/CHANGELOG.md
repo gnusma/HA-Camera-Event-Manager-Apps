@@ -1,5 +1,14 @@
 # Changelog
 
+## Standalone App 0.9.10 — Quick Setup
+
+- Guides a single local camera, an On/Off sensor and a push destination
+  through four steps. Tests report the saved snapshot and push submission.
+- Offers explicit activation of the saved profile from the review screen.
+  The full Wizard remains available through Advanced Setup.
+- Tests explicitly mapped Dahua HTTP channels with per-channel progress.
+  Validated JPEG sources can be selected in Quick Setup or Advanced Setup.
+
 ## Standalone App 0.9.9 — Notification recipients
 
 - Organizes destinations into Mobile push, Email and Other notifications.

@@ -28,7 +28,7 @@ class EventEngine:
         self.runtime = runtime
         self.store = EventStore(hass)
         self.pauses = Pauses(self.store, lambda: runtime.changed(None))
-        self.adapters = CaptureAdapters(hass, self.store)
+        self.adapters = CaptureAdapters(hass, self.store, runtime.repository)
         self.notifier = Notifier(hass, self.store, self.pauses)
         self.jobs: set[asyncio.Task] = set()
         self.closed = False
@@ -248,6 +248,8 @@ class EventEngine:
                         if failure in {
                             "request_budget",
                             "battery_stream_not_allowed",
+                            "http_source_missing",
+                            "http_snapshot_auth_failed",
                             "power_policy",
                         }:
                             break

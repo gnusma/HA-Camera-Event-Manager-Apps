@@ -12,7 +12,9 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 
 from .schema import (
+    HTTP_SNAPSHOT_RECORD,
     MAX_DRAFTS,
+    MAX_HTTP_SNAPSHOTS,
     PROFILE,
     RULE_CONTENT,
     SAVE_DRAFT,
@@ -35,7 +37,9 @@ class DraftRepository:
     """Keep editable drafts separate from committed evaluation profiles."""
 
     def __init__(self, hass: HomeAssistant) -> None:
-        self.store = Store(hass, 1, "ha_cem.configuration", private=True)
+        self.store = Store(
+            hass, 1, "ha_cem.configuration", private=True, atomic_writes=True
+        )
         self.lock = asyncio.Lock()
         self.closed = False
         self.data: dict[str, Any] = {
@@ -44,6 +48,7 @@ class DraftRepository:
             "rules": {},
             "library": {},
             "preview_cameras": [],
+            "http_snapshots": {},
             "settings": {"revision": 0, "values": SETTINGS({})},
         }
 
@@ -92,6 +97,13 @@ class DraftRepository:
                 data["preview_cameras"] = preview_preferences(
                     data.get("preview_cameras", [])
                 )
+                sources = data.setdefault("http_snapshots", {})
+                if not isinstance(sources, dict) or len(sources) > MAX_HTTP_SNAPSHOTS:
+                    raise ValueError
+                for key, source in sources.items():
+                    if not key.startswith("registry:") or len(key) > 160:
+                        raise ValueError
+                    sources[key] = HTTP_SNAPSHOT_RECORD(source)
                 rules = data.setdefault("rules", {})
                 library = data.setdefault("library", {})
                 if not isinstance(rules, dict) or not isinstance(library, dict):
@@ -157,6 +169,31 @@ class DraftRepository:
         except Exception:
             raise RequestError("storage_failed", 503) from None
         self.data = data
+
+    def ensure_http_source_editable(self, key: str) -> None:
+        self.ensure_open()
+        if any(
+            rule["mode"] == "operate"
+            and rule["profile"]["capture"]["method"] == "http_snapshot"
+            and any(
+                camera["capture"]["id"] == key for camera in rule["profile"]["cameras"]
+            )
+            for rule in self.data["rules"].values()
+        ):
+            raise RequestError("http_source_in_use", 409)
+
+    async def set_http_source(self, key: str, source: dict | None) -> None:
+        async with self.lock:
+            self.ensure_http_source_editable(key)
+            data = deepcopy(self.data)
+            sources = data["http_snapshots"]
+            if source is None:
+                sources.pop(key, None)
+            else:
+                if key not in sources and len(sources) >= MAX_HTTP_SNAPSHOTS:
+                    raise RequestError("http_source_limit", 409)
+                sources[key] = HTTP_SNAPSHOT_RECORD(source)
+            await self._commit(data)
 
     async def save(self, payload: dict[str, Any]) -> dict[str, Any]:
         payload = SAVE_DRAFT(payload)
