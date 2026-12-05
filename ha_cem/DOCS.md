@@ -34,3 +34,7 @@ Thumbnail batches run daily and with **Refresh discovery**. The toolbar shows
 progress. Local, mains-powered profiles can request a new still. To confirm
 additional local mains cameras, use **Cameras → Camera preview sources**.
 Other cameras can use archived frames without waking the device.
+
+**Notification Recipients** groups mobile push, email and other destinations.
+**Use in profile** selects a destination in a new disabled draft. Review
+registered Companion devices and unavailable destinations in their own lists.

@@ -181,6 +181,7 @@ class StandaloneGateway(CoreGateway):
         ):
             return "notify", service, {}
         row = self.entities.get(recipient)
+        # A notify entity's state records the last send and is unknown before it.
         if (
             row
             and row["domain"] == "notify"
@@ -189,7 +190,7 @@ class StandaloneGateway(CoreGateway):
             and not row["disabled"]
             and "send_message" in self.services.get("notify", {})
             and (state := self.hass.states.get(row["entity_id"]))
-            and state.state not in {"unknown", "unavailable"}
+            and state.state != "unavailable"
         ):
             return "notify", "send_message", {"entity_id": row["entity_id"]}
         return None

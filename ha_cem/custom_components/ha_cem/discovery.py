@@ -11,6 +11,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import label_registry as lr
 
 from .const import APP_GATEWAY
+from .notify import native_target
 
 SENSITIVE = re.compile(
     r"token|password|secret|credential|authorization|cookie|api.?key|url|uri|"
@@ -97,7 +98,7 @@ def native_snapshot(hass: HomeAssistant) -> dict[str, Any]:
         }
         for device in devices.devices
     ]
-    return catalog_from_registry(
+    catalog = catalog_from_registry(
         entities.entities.values(),
         hass.states.async_all(),
         device_rows,
@@ -112,6 +113,10 @@ def native_snapshot(hass: HomeAssistant) -> dict[str, Any]:
             for label in lr.async_get(hass).labels.values()
         ],
     )
+    for recipient in catalog["recipients"]:
+        channel = "email" if recipient["kind"].startswith("email_") else "push"
+        recipient["usable"] = native_target(hass, channel, recipient["id"]) is not None
+    return catalog
 
 
 def catalog_from_registry(
@@ -204,7 +209,6 @@ def catalog_from_registry(
                 "kind": "mobile_app_action"
                 if action.startswith("mobile_app_")
                 else "notify_action",
-                "usable": True,
                 "platform": "unknown",
                 "delivery": "unverified",
                 "attachments": "unverified",
@@ -216,7 +220,6 @@ def catalog_from_registry(
                 "id": f"action:smtp.{action}",
                 "name": f"smtp.{action}",
                 "kind": "email_action",
-                "usable": True,
                 "platform": "unknown",
                 "delivery": "unverified",
                 "attachments": "unverified",
@@ -231,11 +234,6 @@ def catalog_from_registry(
                     "kind": "email_entity"
                     if row["integration"] == "smtp"
                     else "notify_entity",
-                    "usable": bool(
-                        "send_message" in services.get("notify", {})
-                        and row["state"] not in {None, "unknown", "unavailable"}
-                        and not row["disabled"]
-                    ),
                     "platform": "unknown",
                     "delivery": "unverified",
                     "attachments": "unverified",

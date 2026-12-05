@@ -1,5 +1,13 @@
 # Changelog
 
+## Standalone App 0.9.9 — Notification recipients
+
+- Organizes destinations into Mobile push, Email and Other notifications.
+  Search and optional identifiers help find a destination without mixing
+  registered Companion devices with usable delivery targets.
+- Opens the Notifications step of a new disabled draft with the selected
+  destination. Unsupported and unavailable targets remain visible separately.
+
 ## Standalone App 0.9.8 — Daily thumbnails
 
 - Refreshes camera thumbnails once per Home Assistant calendar day and when
