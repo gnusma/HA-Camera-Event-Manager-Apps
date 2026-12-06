@@ -170,6 +170,9 @@ def compile_rule(
             )
         )
     conditions = dict(profile["conditions"])
+    if conditions["cooldown_mode"] == "completion":
+        # Completion-based cooldown is enforced by the event engine.
+        conditions.update(cooldown=0, camera_cooldown=0)
     conditions["sources"] = tuple(
         (
             entities.get(ref["id"], {}).get("entity_id", ""),

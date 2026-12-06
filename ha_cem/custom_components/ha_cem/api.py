@@ -837,6 +837,52 @@ class EventTestView(BaseView):
         )
 
 
+class ProfileActionsView(BaseView):
+    url = "/api/ha_cem/profile_actions"
+    name = "api:ha_cem:profile_actions"
+
+    @require_admin
+    @errors
+    async def post(self, request: web.Request) -> web.Response:
+        fields = {
+            vol.Required("id"): RECORD_ID,
+            vol.Required("revision"): number(1, 2**31 - 1),
+            vol.Required("confirmed"): bool,
+        }
+        data = vol.Any(
+            vol.Schema({**fields, vol.Required("operation"): "test"}),
+            vol.Schema(
+                {
+                    **fields,
+                    vol.Required("operation"): "delete",
+                    vol.Required("rule_revision"): REVISION,
+                }
+            ),
+        )(await body(request))
+        if not data["confirmed"]:
+            raise RequestError("confirmation_required")
+        runtime = self.runtime()
+        key, revision = data["id"], data["revision"]
+        if data["operation"] == "delete":
+            await runtime.repository.delete_profile(
+                key, revision, data["rule_revision"]
+            )
+            runtime.configure_rules()
+            runtime.changed(None)
+            return self.json({"schema_version": 1, "deleted": True})
+
+        draft = runtime.repository.profile_revision(key, revision)
+        profile = runtime.normalize_profile(draft["profile"])
+        runtime.check_capture(profile)
+        cameras = [camera["ref"]["id"] for camera in profile["cameras"]]
+        if profile["primary_camera_id"] not in cameras:
+            raise RequestError("select_primary_camera", 422)
+        event_id = runtime.events.enqueue(
+            profile, cameras, [], key, revision, profile_test=True
+        )
+        return self.json({"schema_version": 1, "event_id": event_id})
+
+
 def pause_options(runtime: Runtime) -> list[dict]:
     records = runtime.repository.records("rules")
     profiles = [record["profile"] for record in records]
@@ -936,6 +982,7 @@ API_VIEWS = (
     LegacyView,
     LegacyFrameView,
     EventTestView,
+    ProfileActionsView,
     PauseView,
 )
 

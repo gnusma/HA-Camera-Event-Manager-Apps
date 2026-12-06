@@ -1,5 +1,18 @@
 # Changelog
 
+## Standalone App 0.9.13 — Monitoring profiles
+
+- Adds a Profiles page with test, edit, duplicate and delete actions for saved
+  monitoring profiles. An explicit test uses the saved capture sequence and
+  destinations and links to the private test event. Edits are staged until
+  applied. Deleting a profile stops its rule and retains its archive.
+
+- Adds configurable triggers with On/Off or false/true transitions in
+  Quick Setup. New profiles use one event at a time, a final Security alert
+  and a 60-second cooldown after the event.
+- Supports explicitly approved shared-range endpoints in the manual HTTP
+  snapshot tester for private camera networks.
+
 ## Standalone App 0.9.12 — Quick Setup search and thumbnails
 
 - Filters the Camera and Trigger sensor lists as you type part of a name
@@ -123,14 +136,14 @@
   annotations and protection.
 - Added the Wizard storage probe, disk usage, quotas, retention dry-run,
   confirmed deletion and restart-safe cleanup audit.
-- Added bounded read-only CAM16 preview from approved local media roots.
+- Added bounded read-only snapshot preview from approved local media roots.
 - Migrated the M3 event index to schema 2 with stable event and frame IDs.
 
 ## M3 events, delivery and pauses (v0.4.0)
 
 - Added explicit capture and delivery mode with native snapshots and existing scripts.
 - Added private SQLite event and frame indexing with authenticated exact-event links.
-- Added CAM16 Classic Android payloads, SMTP JPEG attachments and scoped pause timers.
+- Added Android security payloads, SMTP JPEG attachments and scoped pause timers.
 - Recorded unfinished capture and ambiguous delivery at restart. Existing passive rules retain their modes.
 
 ## M2 profiles and passive evaluation (v0.2.0)
@@ -160,7 +173,8 @@
 - Documented official API evidence, ADR, exact commands, limitations and rollback. The initial blocked runtime state was resolved by the WSL continuation above. No production changes or release.
 
 ## Unreleased — documentation handoff (2026-12-03)
-- Exported and organized approved specification, including sidebar and wizard, CAM16 Classic push, email attachments, persistent pause timers, Imou/Reolink power profiles and archive/health requirements.
+- Exported the specification for the sidebar, wizard, security push, email
+  attachments, pause timers, Imou/Reolink power profiles and archive health.
 - Added milestone tasks, Codex instructions, proposed module boundaries, API/data design and test traceability.
 - Replaced installation-specific entity IDs with synthetic examples in repository-facing copies.
 - At handoff: no application code, release, or real tests had been created.

@@ -1,4 +1,4 @@
-"""CAM16 payloads and validated Home Assistant notification dispatch."""
+"""Security notification payloads and validated Home Assistant dispatch."""
 
 import asyncio
 import logging
@@ -99,7 +99,7 @@ def android_payload(
     archive = f"{panel_path}/events"
     if event["rule_id"]:
         archive += f"/{event['rule_id']}"
-    if config["tag_mode"] == "camera":
+    if config["tag_mode"] == "camera" and not event["test"]:
         identity = (
             event["rule_id"] + "|" + "|".join(sorted(cam["id"] for cam in cameras))
         )

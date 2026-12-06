@@ -12,14 +12,18 @@ MAX_HTTP_SNAPSHOTS = 200
 _LAN_NETWORKS = tuple(
     IPv4Network(cidr) for cidr in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
 )
+_SHARED_CAMERA_NETWORK = IPv4Network("100.64.0.0/10")
 
 
-def snapshot_host(value):
+def snapshot_host(value, *, confirmed_shared_network=False):
     try:
         address = IPv4Address(value)
     except ValueError:
         raise vol.Invalid("Enter a private IPv4 address") from None
-    if not any(address in network for network in _LAN_NETWORKS):
+    if not (
+        any(address in network for network in _LAN_NETWORKS)
+        or (confirmed_shared_network and address in _SHARED_CAMERA_NETWORK)
+    ):
         raise vol.Invalid("Enter a private IPv4 address")
     return str(address)
 
@@ -52,6 +56,10 @@ REFS = vol.All([REF], vol.Length(max=200))
 
 
 def snapshot_auth(target):
+    target["host"] = snapshot_host(
+        target["host"],
+        confirmed_shared_network=target.get("confirmed_shared_network", False),
+    )
     auth = target["auth"]
     username, password = target["username"], target["password"]
     if (
@@ -67,7 +75,8 @@ def snapshot_auth(target):
 HTTP_SNAPSHOT_TARGET = vol.All(
     vol.Schema(
         {
-            vol.Required("host"): vol.All(text(15), snapshot_host),
+            vol.Required("host"): text(15),
+            vol.Optional("confirmed_shared_network"): bool,
             vol.Required("scheme"): vol.In(["http", "https"]),
             vol.Required("port"): number(1, 65535),
             vol.Required("channel"): number(1, 256),
@@ -227,6 +236,9 @@ PROFILE = vol.Schema(
                 ),
                 vol.Optional("debounce", default=2): number(0, 3600),
                 vol.Optional("cooldown", default=60): number(0, 86400),
+                vol.Optional("cooldown_mode", default="trigger"): vol.In(
+                    ["trigger", "completion"]
+                ),
                 vol.Optional("camera_cooldown", default=60): number(0, 86400),
                 vol.Optional("unavailable", default="block"): vol.In(["block", "warn"]),
             }
@@ -278,7 +290,7 @@ PROFILE = vol.Schema(
                 vol.Optional("mappings", default=list): vol.All(
                     [MAPPING], vol.Length(max=100)
                 ),
-                vol.Optional("template", default="cam16_classic"): "cam16_classic",
+                vol.Remove("template"): str,
                 vol.Optional("title", default="{camera_name} - {event_name}"): text(
                     255
                 ),

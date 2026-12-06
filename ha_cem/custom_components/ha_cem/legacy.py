@@ -1,4 +1,4 @@
-"""Read-only CAM16 previews from fixed roots under HA's local media."""
+"""Read-only snapshot previews from fixed roots under HA's local media."""
 
 import os
 import re

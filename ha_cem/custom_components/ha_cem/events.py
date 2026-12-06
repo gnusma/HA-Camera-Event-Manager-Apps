@@ -31,6 +31,8 @@ class EventEngine:
         self.adapters = CaptureAdapters(hass, self.store, runtime.repository)
         self.notifier = Notifier(hass, self.store, self.pauses)
         self.jobs: set[asyncio.Task] = set()
+        self.active_single_runs: set[str] = set()
+        self.ready_after: dict[tuple[str, int], float] = {}
         self.closed = False
 
     async def open(self) -> None:
@@ -50,6 +52,18 @@ class EventEngine:
         if not self._allowed(key, revision) or len(self.jobs) >= MAX_JOBS:
             return
         profile = self.runtime.repository.data["rules"][key]["profile"]
+        identity = (key, revision)
+        single_run = profile["conditions"]["cooldown_mode"] == "completion"
+        if single_run:
+            tick = self.hass.loop.time()
+            self.ready_after = {
+                rule: ready
+                for rule, ready in self.ready_after.items()
+                if ready > tick and self._allowed(*rule)
+            }
+            if key in self.active_single_runs or identity in self.ready_after:
+                return
+            self.active_single_runs.add(key)
         try:
             self.enqueue(
                 profile,
@@ -61,6 +75,8 @@ class EventEngine:
             )
         except RequestError:
             # A profile with a stale camera reference never dispatches blindly.
+            if single_run:
+                self.active_single_runs.discard(key)
             return
 
     def _payload(
@@ -72,6 +88,7 @@ class EventEngine:
         revision: int,
         created_at: str,
         test: bool,
+        profile_test: bool = False,
     ) -> tuple[dict, list[tuple]]:
         planned = []
         cameras = []
@@ -80,7 +97,7 @@ class EventEngine:
             if key not in selected:
                 continue
             capture = profile["capture"]
-            schedule = frame_schedule(camera, capture, test=test)
+            schedule = frame_schedule(camera, capture, test=test and not profile_test)
             # The stored entity and label describe the event as it occurred.
             try:
                 entity = resolve_entity(self.hass, camera["ref"], "camera")
@@ -118,7 +135,13 @@ class EventEngine:
             "name": profile["name"] or "Camera event",
             "label": sources[0]["label"]
             if sources
-            else ("Test snapshot" if test else "Detection"),
+            else (
+                "Profile test"
+                if profile_test
+                else "Test snapshot"
+                if test
+                else "Detection"
+            ),
             "site": profile["site"],
             "group": profile["group"],
             "cameras": cameras,
@@ -143,14 +166,24 @@ class EventEngine:
         *,
         created_at: str = "",
         test: bool = False,
+        profile_test: bool = False,
     ) -> str:
         if self.closed or len(self.jobs) >= MAX_JOBS:
             raise RequestError("capture_busy", 503)
         event, planned = self._payload(
-            profile, selected, sources, rule_id, revision, created_at or utc_now(), test
+            profile,
+            selected,
+            sources,
+            rule_id,
+            revision,
+            created_at or utc_now(),
+            test or profile_test,
+            profile_test,
         )
         task = self.hass.async_create_task(
-            self._capture(event, deepcopy(profile), planned, self.hass.loop.time()),
+            self._capture(
+                event, deepcopy(profile), planned, self.hass.loop.time(), profile_test
+            ),
             name="ha_cem capture event",
         )
         self.jobs.add(task)
@@ -159,13 +192,18 @@ class EventEngine:
             "Capture queued event=%s cameras=%d test=%s active_jobs=%d",
             event["id"][:8],
             len(planned),
-            test,
+            event["test"],
             len(self.jobs),
         )
         return event["id"]
 
     async def _capture(
-        self, event: dict, profile: dict, planned: list, start: float
+        self,
+        event: dict,
+        profile: dict,
+        planned: list,
+        start: float,
+        profile_test: bool,
     ) -> None:
         key, revision = event["rule_id"], event["rule_revision"]
         event_id = event["id"]
@@ -173,6 +211,11 @@ class EventEngine:
         progressed = False
 
         def enabled() -> bool:
+            if profile_test:
+                draft = self.runtime.repository.data["drafts"].get(key)
+                return bool(
+                    self._allowed("", 0) and draft and draft["revision"] == revision
+                )
             return self._allowed(key, revision)
 
         async def capture_camera(
@@ -319,6 +362,11 @@ class EventEngine:
                 if count
                 else "failed"
             )
+            if profile_test and count and enabled():
+                # Publish a terminal test status after all delivery attempts settle.
+                await self.notifier.send(
+                    complete, profile["notifications"], still_enabled=enabled
+                )
             await self.store.finish(event, status)
             _APP_LOG.info(
                 "Capture complete event=%s status=%s saved=%d requested=%d "
@@ -355,6 +403,16 @@ class EventEngine:
             except RequestError:
                 pass
         finally:
+            if (
+                key
+                and not profile_test
+                and profile["conditions"]["cooldown_mode"] == "completion"
+            ):
+                self.active_single_runs.discard(key)
+                if self._allowed(key, revision):
+                    self.ready_after[(key, revision)] = (
+                        self.hass.loop.time() + profile["conditions"]["cooldown"]
+                    )
             self.runtime.changed(None)
 
     async def test_notify(

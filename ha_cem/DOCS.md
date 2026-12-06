@@ -50,3 +50,15 @@ camera and sensor lists by part of a name or entity ID. Use the saved
 thumbnails in the camera picker to identify cameras. Save a disabled
 draft before choosing **Enable monitoring**. **Advanced Setup** opens all 12
 steps for other profile types.
+
+Use **Add trigger** in Quick Setup to include additional sensors. Each
+trigger has its own transition and event label. An always-powered camera
+uses three stills by default. Choose a verified HTTP source if available,
+then test capture and push before enabling the profile.
+
+Open **Profiles** to manage saved profiles. **Test profile** runs the saved
+capture sequence and submits labeled tests to configured destinations when
+allowed by pauses and quiet hours. **Open test event** shows the saved images
+and delivery attempts. **Edit profile** opens the same setup form with saved
+settings. Apply the saved revision explicitly to use it for monitoring.
+**Delete profile** stops its rule and keeps its saved events and snapshots.

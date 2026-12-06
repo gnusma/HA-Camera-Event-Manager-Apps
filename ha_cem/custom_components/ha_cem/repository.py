@@ -245,6 +245,27 @@ class DraftRepository:
             del data["drafts"][draft_id]
             await self._commit(data)
 
+    def profile_revision(self, profile_id: str, revision: int) -> dict:
+        draft = self.get(profile_id)
+        if draft["revision"] != revision:
+            raise RequestError("revision_conflict", 409)
+        if draft["is_template"]:
+            raise RequestError("select_monitoring_profile", 422)
+        return draft
+
+    async def delete_profile(
+        self, profile_id: str, revision: int, rule_revision: int
+    ) -> None:
+        async with self.lock:
+            self.profile_revision(profile_id, revision)
+            rule = self.data["rules"].get(profile_id)
+            if rule_revision != (rule["revision"] if rule else 0):
+                raise RequestError("revision_conflict", 409)
+            data = deepcopy(self.data)
+            del data["drafts"][profile_id]
+            data["rules"].pop(profile_id, None)
+            await self._commit(data)
+
     def records(self, kind: str) -> list[dict]:
         self.ensure_open()
         return deepcopy(list(self.data[kind].values()))
@@ -358,8 +379,12 @@ class DraftRepository:
         return PROFILE(
             {
                 "mode": values["mode"],
+                "conditions": {"cooldown_mode": "completion", "debounce": 0},
                 "storage": {"retention_days": values["retention_days"]},
-                "notifications": {"pause_hours": values["pause_hours"]},
+                "notifications": {
+                    "pause_hours": values["pause_hours"],
+                    "tag_mode": "camera",
+                },
                 "health": {"offline_seconds": values["offline_seconds"]},
             }
         )
