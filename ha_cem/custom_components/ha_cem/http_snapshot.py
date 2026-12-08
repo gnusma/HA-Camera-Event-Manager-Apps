@@ -17,11 +17,12 @@ from yarl import URL
 
 from .event_store import MAX_FRAME
 from .repository import RequestError
-from .schema import snapshot_host
+from .schema import manual_snapshot_origin, snapshot_host
 
 TEST_TIMEOUT = 6
 RECORDER_FALLBACK = {"http_snapshot_unsupported", "invalid_jpeg", "image_dimensions"}
 LOCAL_CONNECTIONS = {"local_direct", "local_hub"}
+SNAPSHOT_ATTRIBUTES = ("snapshot_url", "still_image_url", "snapshot_uri")
 _PROFILE_CHANNEL = re.compile(
     r"(?:^|[^a-z0-9])mediaprofile[_ ]channel([1-9][0-9]{0,2})[_ ]"
     r"(?:mainstream|substream[0-9]+)(?:$|[^a-z0-9])",
@@ -56,6 +57,29 @@ def device_snapshot_address(value: str | None) -> dict | None:
     except (ValueError, vol.Invalid):
         pass
     return None
+
+
+def advertised_snapshot_target(value: object, channel: int) -> dict | None:
+    """Use a literal local still URL with no embedded credentials or tokens."""
+    if not isinstance(value, str) or any(char in value for char in "{}"):
+        return None
+    try:
+        address = manual_snapshot_origin(value)
+        snapshot_host(address["host"])
+        url = URL(value, encoded=True)
+        query = url.query
+        if not 1 <= address["port"] <= 65535 or any(
+            key not in {"channel", "type", "subtype", "width", "height"}
+            or not re.fullmatch(r"[0-9]{1,5}", val)
+            for key, val in query.items()
+        ):
+            return None
+    except (ValueError, vol.Invalid):
+        return None
+    channels = query.getall("channel", [])
+    if len(channels) == 1 and 1 <= int(channels[0]) <= 256:
+        channel = int(channels[0])
+    return address | {"url": value, "channel": channel}
 
 
 def profile_channel(*names: str | None) -> int | None:

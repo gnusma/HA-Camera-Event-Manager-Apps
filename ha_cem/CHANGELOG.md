@@ -1,5 +1,12 @@
 # Changelog
 
+## Standalone App 0.9.16 — Discovered snapshot URLs
+
+- Offers camera-advertised still URLs and known Dahua endpoints before
+  manual entry. Tries the discovered URLs in order and saves the first
+  valid JPEG when saving is selected.
+- Tests saved HTTP sources with or without a stored sign-in.
+
 ## Standalone App 0.9.15 — Camera snapshot list
 
 - Lists every Home Assistant camera in Camera Snapshots. Search by name

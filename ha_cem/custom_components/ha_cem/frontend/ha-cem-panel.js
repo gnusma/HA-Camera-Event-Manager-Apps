@@ -2935,10 +2935,10 @@ function Dt() {
 }
 var Ot = class extends N {
 	constructor(...e) {
-		super(...e), this.cameras = [], this.sources = [], this.showManual = !1, this._mappings = [{
+		super(...e), this.cameras = [], this.sources = [], this.showManual = !1, this.candidates = [], this._mappings = [{
 			camera: "",
 			channel: 1
-		}], this._scheme = "http", this._auth = "digest", this._port = 80, this._useUrl = !1, this._saveSource = !0, this._busy = !1, this._results = [], this._error = "";
+		}], this._scheme = "http", this._auth = "digest", this._port = 80, this._format = "channel", this._candidateId = "", this._candidateProgress = "", this._saveSource = !0, this._busy = !1, this._results = [], this._error = "";
 	}
 	static {
 		this.properties = {
@@ -2948,6 +2948,7 @@ var Ot = class extends N {
 			showManual: { type: Boolean },
 			selectedCamera: { attribute: !1 },
 			hint: { attribute: !1 },
+			candidates: { attribute: !1 },
 			_mappings: { state: !0 },
 			_scheme: { state: !0 },
 			_auth: { state: !0 },
@@ -2955,8 +2956,10 @@ var Ot = class extends N {
 			_busy: { state: !0 },
 			_results: { state: !0 },
 			_error: { state: !0 },
-			_useUrl: { state: !0 },
+			_format: { state: !0 },
 			_saveSource: { state: !0 },
+			_candidateId: { state: !0 },
+			_candidateProgress: { state: !0 },
 			_savedTest: { state: !0 }
 		};
 	}
@@ -2977,10 +2980,13 @@ var Ot = class extends N {
   `];
 	}
 	willUpdate(e) {
-		this.selectedCamera && e.has("selectedCamera") && e.get("selectedCamera")?.id !== this.selectedCamera.id && (this._mappings = [{
+		e.has("candidates") && this._candidateId && !this.candidates.some((e) => e.id === this._candidateId) && (this._candidateId = "", this._format === "found" && (this._auth = "none")), this.selectedCamera && e.has("selectedCamera") && e.get("selectedCamera")?.id !== this.selectedCamera.id && (this._mappings = [{
 			camera: this.selectedCamera.id,
 			channel: this.sources[0]?.channel ?? this.hint?.channel ?? 1
-		}], this._scheme = this.hint?.scheme ?? "http", this._port = this.hint?.port ?? 80, this._useUrl = !this.hint || !!this.sources[0]?.manual_origin);
+		}], this._scheme = this.hint?.scheme ?? "http", this._port = this.hint?.port ?? 80, this._format = this.candidates.length && !this.sources.length ? "found" : !this.hint || this.sources[0]?.manual_origin ? "url" : "channel", this._format === "found" && (this._auth = "none"));
+	}
+	get _useUrl() {
+		return this._format === "url";
 	}
 	get mappings() {
 		return this._useUrl ? this._mappings.slice(0, 1) : this._mappings;
@@ -2991,11 +2997,49 @@ var Ot = class extends N {
 			...t
 		} : n), this._results = [];
 	}
+	setFormat(e) {
+		this._format = e, this._auth = e === "found" ? "none" : "digest", this._results = [], this._error = "";
+	}
 	notify() {
 		this.dispatchEvent(new Event("http-sources-changed", {
 			bubbles: !0,
 			composed: !0
 		}));
+	}
+	async testFound(e, t) {
+		let n = this._candidateId ? this.candidates.filter((e) => e.id === this._candidateId) : this.candidates, r = this._candidateId ? t : {
+			auth: "none",
+			username: "",
+			password: ""
+		}, i = {
+			schema_version: 1,
+			result: "http_source_mapping_missing"
+		}, a = !1;
+		for (let [t, o] of n.entries()) {
+			if (!this.isConnected) break;
+			if (this._candidateProgress = `Testing URL ${t + 1} of ${n.length}…`, i = await this.api("camera_http_snapshot", "POST", {
+				operation: "test_candidate",
+				camera: W(e),
+				candidate_id: o.id,
+				signin: r,
+				confirmed_local_mains: !0,
+				save_source: this._saveSource
+			}), [
+				"saved",
+				"verified",
+				"http_snapshot_busy",
+				"http_source_mapping_changed",
+				"preview_capture_paused",
+				"preview_power_policy",
+				"request_budget",
+				"http_source_in_use"
+			].includes(i.result)) return i;
+			a ||= i.result === "http_snapshot_auth_failed";
+		}
+		return a ? {
+			schema_version: 1,
+			result: "http_snapshot_auth_failed"
+		} : i;
 	}
 	async run(e) {
 		if (this._busy) return;
@@ -3034,7 +3078,7 @@ var Ot = class extends N {
 							confirmed_shared_network: i
 						},
 						try_recorder_frame: t.has("recorder")
-					}, l = await this.api("camera_http_snapshot", "POST", {
+					}, l = this._format === "found" ? await this.testFound(o, r) : await this.api("camera_http_snapshot", "POST", {
 						...c,
 						camera: W(o),
 						confirmed_local_mains: !0,
@@ -3055,11 +3099,11 @@ var Ot = class extends N {
 				}
 			}
 		} finally {
-			this._busy = !1, this._results.some((e) => e.result === "saved") && this.notify();
+			this._busy = !1, this._candidateProgress = "", this._results.some((e) => e.result === "saved") && this.notify();
 		}
 	}
 	async testSavedSignin(e, t) {
-		if (this._busy || !window.confirm(`Test the saved sign-in for “${t.name}”? Confirm that it is locally connected and always powered.`)) return;
+		if (this._busy || !window.confirm(`Test the saved snapshot for “${t.name}”? Confirm that it is locally connected and always powered.`)) return;
 		this._busy = !0;
 		let n = {
 			id: e.id,
@@ -3106,35 +3150,43 @@ var Ot = class extends N {
 		}
 	}
 	render() {
-		let e = this.cameras.filter((e) => e.id.startsWith("registry:") && !e.disabled), t = this._results.length, n = this._results.filter((e) => e.result === "saved").length, r = this._results.filter((e) => e.result === "verified").length, i = E`
+		let e = this.cameras.filter((e) => e.id.startsWith("registry:") && !e.disabled), t = this._results.length, n = this._results.filter((e) => e.result === "saved").length, r = this._results.filter((e) => e.result === "verified").length, i = this._format === "found", a = this.candidates.find((e) => e.id === this._candidateId)?.origin ?? "", o = E`
       <form @submit=${(e) => {
 			e.preventDefault(), this.run(e.currentTarget);
 		}}>
         <fieldset class="camera-settings" ?disabled=${this._busy}><legend>${this.selectedCamera ? this.sources.length ? "Edit source or sign-in" : "Snapshot settings" : "Camera or recorder"}</legend>
-          <label class="field">Endpoint format<select .value=${this._useUrl ? "url" : "channel"} @change=${(e) => {
-			this._useUrl = e.target.value === "url", !this._useUrl && this._scheme === "http" && this._auth === "basic" && (this._auth = "digest"), this._results = [], this._error = "";
-		}}><option value="channel">Dahua address and channel</option><option value="url">Full HTTP(S) URL</option></select></label>
+          <label class="field">Endpoint format<select .value=${this._format} @change=${(e) => this.setFormat(e.target.value)}>
+            ${this.candidates.length ? E`<option value="found" .selected=${i}>Discovered URLs</option>` : ""}
+            <option value="channel" .selected=${this._format === "channel"}>Dahua address and channel</option>
+            <option value="url" .selected=${this._useUrl}>Full HTTP(S) URL</option></select></label>
+          ${i ? E`<label class="field">Discovered URL<select .value=${this._candidateId} @change=${(e) => {
+			this._candidateId = e.target.value, this._auth = "none";
+		}}>
+            <option value="">Try all (${this.candidates.length})</option>
+            ${this.candidates.map((e, t) => E`<option value=${e.id}>${t + 1}. ${e.label} · ${e.origin}</option>`)}
+          </select></label>
+          ${a ? "" : E`<p class="muted">Choose one URL to use a camera or recorder sign-in.</p>`}` : ""}
           ${this._useUrl ? E`<label class="field">Snapshot URL
             <input name="endpoint" type="url" required maxlength="2048" autocomplete="off" spellcheck="false">
           </label><p class="muted">Use the camera's private IPv4 address and enter any username and password separately.</p>` : ""}
           <div class="grid">
-            ${this._useUrl ? "" : E`
+            ${this._useUrl || i ? "" : E`
             <label class="field">Private IPv4 address<input name="host" required maxlength="15" inputmode="decimal" autocomplete="off" .value=${this.hint?.host ?? ""}></label>
             <label class="field">Protocol<select .value=${this._scheme} @change=${(e) => {
 			this._scheme = e.target.value, this._port = this._scheme === "https" ? 443 : 80, this._scheme === "http" && this._auth === "basic" && (this._auth = "digest");
 		}}><option value="http">HTTP</option><option value="https">HTTPS</option></select></label>
             <label class="field">Port<input type="number" min="1" max="65535" required .value=${String(this._port)}
               @input=${(e) => this._port = Number(e.target.value)}></label>`}
-            <label class="field">Authentication<select .value=${this._auth} @change=${(e) => this._auth = e.target.value}>
+            ${i && !a ? "" : E`<label class="field">Authentication<select .value=${this._auth} @change=${(e) => this._auth = e.target.value}>
               <option value="digest">Digest</option><option value="none">None</option>
-              ${this._useUrl || this._scheme === "https" ? E`<option value="basic">Basic over HTTPS</option>` : ""}</select></label>
+              ${(i ? a.startsWith("https://") : this._useUrl || this._scheme === "https") ? E`<option value="basic">Basic over HTTPS</option>` : ""}</select></label>`}
             ${this._auth === "none" ? "" : E`
               <label class="field">Snapshot user<input name="username" required maxlength="120" autocomplete="off"></label>
               <label class="field">Snapshot password<input name="password" type="password" required maxlength="256" autocomplete="new-password"></label>`}
           </div>
-          ${this._useUrl ? "" : E`<label class="check"><input name="recorder" type="checkbox">Allow recorder frame fallback when the standard JPEG request fails</label>`}
-          ${Dt()}
-          <label class="check"><input name="private-vpn" type="checkbox">This shared-range address belongs to my private camera network (100.64.0.0/10)</label>
+          ${this._useUrl || i ? "" : E`<label class="check"><input name="recorder" type="checkbox">Allow recorder frame fallback when the standard JPEG request fails</label>`}
+          ${i ? "" : E`${Dt()}
+          <label class="check"><input name="private-vpn" type="checkbox">This shared-range address belongs to my private camera network (100.64.0.0/10)</label>`}
           ${!this.selectedCamera && !this._useUrl ? E`<h3>Camera channels</h3>` : ""}
           ${this.mappings.map((t, n) => {
 			let r = this._results[n];
@@ -3144,8 +3196,8 @@ var Ot = class extends N {
                   @change=${(e) => this.changeMapping(n, { camera: e.target.value })}>
                   <option value="" .selected=${!t.camera}>Choose a camera</option>
                   ${e.map((e) => E`<option value=${e.id} .selected=${e.id === t.camera}>${e.name} · ${e.entity_id}</option>`)}</select></label>`}
-                <label class="field">${this._useUrl ? "Channel label" : "Channel"}<input type="number" required min="1" max="256" .value=${String(t.channel)}
-                  @input=${(e) => this.changeMapping(n, { channel: Number(e.target.value) })}></label>
+                ${i ? "" : E`<label class="field">${this._useUrl ? "Channel label" : "Channel"}<input type="number" required min="1" max="256" .value=${String(t.channel)}
+                  @input=${(e) => this.changeMapping(n, { channel: Number(e.target.value) })}></label>`}
                 ${this.selectedCamera || this._useUrl ? "" : E`<button type="button" aria-label=${`Remove mapping ${n + 1}`} ?disabled=${this._mappings.length === 1}
                   @click=${() => {
 				this._mappings = this._mappings.filter((e, t) => t !== n), this._results = [];
@@ -3167,12 +3219,13 @@ var Ot = class extends N {
           ${Et(this._saveSource, (e) => {
 			this._saveSource = e;
 		})}
-          <button type="submit" class="primary" ?disabled=${!e.length}>${L("camera-outline")}${this._useUrl ? "Test URL" : this.selectedCamera ? "Test snapshot" : "Test channels"}${this._saveSource ? " and save" : ""}</button>
+          <button type="submit" class="primary" ?disabled=${!e.length}>${L("camera-outline")}${i ? "Test discovered URLs" : this._useUrl ? "Test URL" : this.selectedCamera ? "Test snapshot" : "Test channels"}${this._saveSource ? " and save" : ""}</button>
         </fieldset>
       </form>
       ${this._busy || t ? E`<div class="row" role="status"><progress aria-label="Snapshot test progress" max=${this.mappings.length} value=${t}></progress>
-        <span>${t} of ${this.mappings.length} checked · ${r ? `${r} verified` : `${n} saved`}</span></div>` : ""}
+        <span>${this._candidateProgress || `${t} of ${this.mappings.length} checked · ${r ? `${r} verified` : `${n} saved`}`}</span></div>` : ""}
       ${this._error ? E`<p class="notice error" role="alert">${this._error}</p>` : ""}
+      ${i && !this._busy && (this._error || t && !n && !r) ? E`<button type="button" @click=${() => this.setFormat("url")}>Enter URL manually</button>` : ""}
       ${n ? E`<p>Check that the preview shows the intended camera before using the source in a profile.</p>` : ""}`;
 		return E`
       ${this.sources.length ? E`<h3>${this.selectedCamera ? "Saved source" : "Saved snapshot sources"}</h3>${this.sources.map((t) => {
@@ -3182,7 +3235,7 @@ var Ot = class extends N {
           <div class="row saved">
             <span>${this.selectedCamera ? "" : `${n?.name ?? "Missing camera"} · `}Channel ${t.channel} · ${B(t.protocol)}</span>
             <div class="buttons">
-              ${t.saved_signin && n ? E`<button type="button" ?disabled=${this._busy} @click=${() => void this.testSavedSignin(t, n)}>${L("camera-outline")}Test saved sign-in</button>` : ""}
+              ${t.protocol !== "rtsp" && n ? E`<button type="button" ?disabled=${this._busy} @click=${() => void this.testSavedSignin(t, n)}>${L("camera-outline")}${t.saved_signin ? "Test saved sign-in" : "Test saved snapshot"}</button>` : ""}
               <button type="button" ?disabled=${this._busy} @click=${() => void this.removeSource(t)}>${L("delete-outline")}Remove source</button>
             </div>
           </div>
@@ -3190,10 +3243,10 @@ var Ot = class extends N {
           ${t.manual_origin ? E`<p>Manual URL · ${t.manual_origin}</p>` : ""}
           <p>Last verified · <time datetime=${t.verified_at}>${new Date(t.verified_at).toLocaleString("en")}</time>${t.saved_signin ? " · Sign-in saved" : ""}</p>
           <div class="row result" role="status">${i?.jpeg ? E`<img alt="JPEG from the saved source" src=${`data:image/jpeg;base64,${i.jpeg}`}>` : ""}
-            ${i ? Tt(i) : r ? "Testing saved sign-in…" : ""}</div>
+            ${i ? Tt(i) : r ? "Testing saved snapshot…" : ""}</div>
         </article>`;
 		})}` : ""}
-      ${this.selectedCamera ? i : E`<details ?open=${this.showManual}><summary>Manual address or URL</summary>${i}</details>`}`;
+      ${this.selectedCamera ? o : E`<details ?open=${this.showManual}><summary>Manual address or URL</summary>${o}</details>`}`;
 	}
 };
 customElements.define("ha-cem-http-snapshot-tester", Ot);
@@ -3222,7 +3275,7 @@ var Mt = class extends N {
 	constructor(...e) {
 		super(...e), this.cameras = [], this.sources = [], this._auth = {}, this._working = !1, this._saveSource = !0, this._total = 0, this._results = [], this._error = "", this._query = "", this._sourceFilter = "all", this._limit = Q, this._selected = "", this._batchReady = !1, this.cameraApi = async (e, t, n) => {
 			let r = await this.api(e, t, n);
-			return t === "POST" && "result" in r && (r.result === "saved" || r.result === "removed") && this.sourceChanges(), r;
+			return t === "POST" && "result" in r && (r.result === "saved" || r.result === "removed") ? this.sourceChanges() : t === "POST" && "result" in r && r.result === "http_source_mapping_changed" && this.load(), r;
 		};
 	}
 	static {
@@ -3371,27 +3424,28 @@ var Mt = class extends N {
       </div>
       <p class="muted" role="status">${r.length} cameras · ${a} with a saved source${i.length === r.length ? "" : ` · ${i.length} matching`}</p>
       ${i.length ? E`<ul class="camera-list">${J(i.slice(0, this._limit), (e) => e.id, (n) => {
-			let r = e.get(n.id), i = t.get(n.id), a = i?.address && i.channel ? {
+			let r = e.get(n.id), i = t.get(n.id), a = this._plan?.suggestions?.[n.id] ?? [], o = i?.address && i.channel ? {
 				...i.address,
 				channel: i.channel
-			} : void 0, o = kt(n), s = At(n), c = s && this._selected === n.id;
+			} : void 0, s = kt(n), c = At(n), l = c && this._selected === n.id;
 			return E`<li class="camera">
           <div class="camera-row">
             <div class="identity">${L("cctv")}<div><h3>${n.name}</h3><small>${n.entity_id}</small>
-              ${o ? E`<small>${o}</small>` : ""}</div></div>
+              ${s ? E`<small>${s}</small>` : ""}</div></div>
             <div class="status">
-              <span class="badge">${r ? "Source saved" : s ? a ? "Address found" : "Needs setup" : "Setup unavailable"}</span>
+              <span class="badge">${r ? "Source saved" : c ? a.length ? "Snapshot URLs found" : o ? "Address found" : "Needs setup" : "Setup unavailable"}</span>
               ${r ? E`<small>${B(r.protocol)}${r.saved_signin ? " · Sign-in saved" : ""}</small>` : ""}
             </div>
-            ${s ? E`<button type="button" class="primary" aria-expanded=${String(c)}
-              aria-label=${`${c ? "Close" : r ? "Manage" : "Set up"} snapshot source for ${n.name}`}
+            ${c ? E`<button type="button" class="primary" aria-expanded=${String(l)}
+              ?disabled=${!this._plan && !this._error}
+              aria-label=${`${l ? "Close" : r ? "Manage" : "Set up"} snapshot source for ${n.name}`}
               @click=${() => {
-				this._selected = c ? "" : n.id;
-			}}>${L(c ? "close" : "camera-outline")}
-              ${c ? "Close" : r ? "Manage source" : "Set up source"}</button>` : ""}
+				this._selected = l ? "" : n.id;
+			}}>${L(l ? "close" : "camera-outline")}
+              ${l ? "Close" : r ? "Manage source" : "Set up source"}</button>` : ""}
           </div>
-          ${c ? E`<div class="editor"><ha-cem-http-snapshot-tester .api=${this.cameraApi}
-            .cameras=${[n]} .selectedCamera=${n} .hint=${a} .sources=${r ? [r] : []}
+          ${l ? E`<div class="editor"><ha-cem-http-snapshot-tester .api=${this.cameraApi}
+            .cameras=${[n]} .selectedCamera=${n} .hint=${o} .sources=${r ? [r] : []} .candidates=${a}
             @http-sources-changed=${(e) => e.stopPropagation()}></ha-cem-http-snapshot-tester></div>` : ""}
         </li>`;
 		})}</ul>` : E`<p>${r.length ? "No cameras match your filters." : "No cameras are available in Home Assistant discovery."}</p>`}
@@ -3402,6 +3456,7 @@ var Mt = class extends N {
 	render() {
 		let e = this._plan, t = jt(e?.cameras ?? []), n = e?.cameras.filter((e) => !e.saved && !e.endpoint) ?? [], r = this._results.filter(({ result: e }) => e.result === "saved").length, i = this._results.filter(({ result: e }) => e.result === "verified").length, a = new Set(this.cameras.filter(At).map((e) => e.id)), o = (e?.sources ?? this.sources).filter((e) => !a.has(e.id));
 		return E`
+      ${!e && !this._error ? E`<p class="muted" role="status">Finding snapshot URLs in Home Assistant…</p>` : ""}
       ${this.cameraList()}
       ${this._error ? E`<div class="row"><p role="status">${this._error}</p><button type="button" @click=${() => void this.load()}>${L("refresh")}Retry</button></div>` : ""}
       <details class="batch" @toggle=${(e) => {

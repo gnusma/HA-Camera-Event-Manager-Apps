@@ -606,6 +606,7 @@ class CameraHttpSnapshotView(BaseView):
             return private(self.json({"schema_version": 1, "result": "removed"}))
         operation = payload.get("operation")
         discovered = operation == "test_discovered"
+        suggested = operation == "test_candidate"
         manual = operation == "test_url"
         retest = operation == "test_saved_signin"
         common = {
@@ -621,15 +622,14 @@ class CameraHttpSnapshotView(BaseView):
                 vol.Required("operation"): "test_saved_signin",
                 vol.Required("verified_at"): text(40),
             }
-        elif discovered or manual:
+        elif discovered or manual or suggested:
             inputs = {
-                vol.Required("operation"): "test_url" if manual else "test_discovered",
-                vol.Required("endpoint"): text(MAX_SNAPSHOT_URL if manual else 160),
+                vol.Required("operation"): operation,
                 vol.Required("signin"): vol.Schema(
                     {
                         vol.Required("auth"): vol.In(
                             ["digest", "basic", "none"]
-                            if manual
+                            if manual or suggested
                             else ["saved", "digest", "basic", "none"]
                         ),
                         vol.Required("username"): text(120),
@@ -637,6 +637,14 @@ class CameraHttpSnapshotView(BaseView):
                     }
                 ),
             }
+            if suggested:
+                inputs[vol.Required("candidate_id")] = vol.All(
+                    text(64), vol.Match(r"^[0-9a-f]{64}$")
+                )
+            else:
+                inputs[vol.Required("endpoint")] = text(
+                    MAX_SNAPSHOT_URL if manual else 160
+                )
             if manual:
                 inputs[vol.Required("channel")] = number(1, 256)
                 inputs[vol.Optional("confirmed_shared_network", default=False)] = bool
@@ -651,6 +659,13 @@ class CameraHttpSnapshotView(BaseView):
             if retest:
                 result = await runtime.probe_saved_camera_signin(
                     data["camera"], data["verified_at"]
+                )
+            elif suggested:
+                result = await runtime.probe_snapshot_candidate(
+                    data["camera"],
+                    data["candidate_id"],
+                    data["signin"],
+                    save_source=save_source,
                 )
             elif discovered:
                 result = await runtime.probe_discovered_http_snapshot(
