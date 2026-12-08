@@ -267,7 +267,7 @@ class EventEngine:
                             config["method"],
                         )
                         async with asyncio.timeout(config["timeout"]):
-                            data = await self.adapters.bytes(
+                            data, adapter = await self.adapters.capture_frame(
                                 event_id, selection, config
                             )
                         frame = {
@@ -276,7 +276,7 @@ class EventEngine:
                             "camera_id": camera_id,
                             "sequence": sequence,
                             "captured_at": utc_now(),
-                            "adapter": config["method"],
+                            "adapter": adapter,
                         }
                         await self.store.save_frame(frame, data)
                     except RequestError as error:

@@ -26,12 +26,14 @@ from .runtime import Runtime
 from .schema import (
     HTTP_SNAPSHOT_TARGET,
     MAX_BODY,
+    MAX_SNAPSHOT_URL,
     PROFILE,
     RECORD_ID,
     REF,
     REPLAY,
     REVISION,
     RULE_MODE,
+    manual_snapshot_origin,
     number,
     preview_preferences,
     text,
@@ -602,46 +604,88 @@ class CameraHttpSnapshotView(BaseView):
                 return private(self.json({"schema_version": 1, "result": error.code}))
             runtime.changed(None)
             return private(self.json({"schema_version": 1, "result": "removed"}))
-        discovered = payload.get("operation") == "test_discovered"
+        operation = payload.get("operation")
+        discovered = operation == "test_discovered"
+        manual = operation == "test_url"
+        retest = operation == "test_saved_signin"
         common = {
             vol.Required("camera"): REF,
             vol.Required("confirmed_local_mains"): vol.All(bool, vol.In([True])),
             vol.Optional("try_recorder_frame", default=False): bool,
+            vol.Optional("try_rtsp", default=False): bool,
+            vol.Optional("save_source", default=True): bool,
         }
-        inputs = (
-            {
-                vol.Required("operation"): "test_discovered",
-                vol.Required("endpoint"): text(160),
+        if retest:
+            # A stored sign-in can only be used against its already verified source.
+            inputs = {
+                vol.Required("operation"): "test_saved_signin",
+                vol.Required("verified_at"): text(40),
+            }
+        elif discovered or manual:
+            inputs = {
+                vol.Required("operation"): "test_url" if manual else "test_discovered",
+                vol.Required("endpoint"): text(MAX_SNAPSHOT_URL if manual else 160),
                 vol.Required("signin"): vol.Schema(
                     {
                         vol.Required("auth"): vol.In(
-                            ["saved", "digest", "basic", "none"]
+                            ["digest", "basic", "none"]
+                            if manual
+                            else ["saved", "digest", "basic", "none"]
                         ),
                         vol.Required("username"): text(120),
                         vol.Required("password"): text(256),
                     }
                 ),
             }
-            if discovered
-            else {
+            if manual:
+                inputs[vol.Required("channel")] = number(1, 256)
+                inputs[vol.Optional("confirmed_shared_network", default=False)] = bool
+        else:
+            inputs = {
                 vol.Required("operation"): "test",
                 vol.Required("target"): HTTP_SNAPSHOT_TARGET,
             }
-        )
         data = vol.Schema(common | inputs)(payload)
+        save_source = not retest and data["save_source"]
         try:
-            if discovered:
+            if retest:
+                result = await runtime.probe_saved_camera_signin(
+                    data["camera"], data["verified_at"]
+                )
+            elif discovered:
                 result = await runtime.probe_discovered_http_snapshot(
                     data["camera"],
                     data["endpoint"],
                     data["signin"],
                     try_recorder_frame=data["try_recorder_frame"],
+                    try_rtsp=data["try_rtsp"],
+                    save_source=save_source,
                 )
             else:
+                if manual:
+                    endpoint = data["endpoint"]
+                    try:
+                        target = HTTP_SNAPSHOT_TARGET(
+                            manual_snapshot_origin(endpoint)
+                            | data["signin"]
+                            | {
+                                "url": endpoint,
+                                "channel": data["channel"],
+                                "confirmed_shared_network": data[
+                                    "confirmed_shared_network"
+                                ],
+                            }
+                        )
+                    except vol.Invalid:
+                        raise RequestError("invalid_snapshot_url", 422) from None
+                else:
+                    target = data["target"]
                 result = await runtime.probe_http_snapshot(
                     data["camera"],
-                    data["target"],
-                    try_recorder_frame=data["try_recorder_frame"],
+                    target,
+                    try_recorder_frame=not manual and data["try_recorder_frame"],
+                    try_rtsp=data["try_rtsp"],
+                    save_source=save_source,
                 )
         except RequestError as error:
             return private(self.json({"schema_version": 1, "result": error.code}))
@@ -649,8 +693,17 @@ class CameraHttpSnapshotView(BaseView):
             return private(
                 self.json({"schema_version": 1, "result": "http_snapshot_timeout"})
             )
-        runtime.changed(None)
-        return private(self.json({"schema_version": 1, "result": "saved", **result}))
+        if save_source:
+            runtime.changed(None)
+        return private(
+            self.json(
+                {
+                    "schema_version": 1,
+                    "result": "saved" if save_source else "verified",
+                    **result,
+                }
+            )
+        )
 
 
 class FrameView(BaseView):

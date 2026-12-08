@@ -2,6 +2,7 @@
 
 import asyncio
 from collections import OrderedDict
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -14,7 +15,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 
 from .const import APP_GATEWAY
-from .event_store import EventStore, jpeg_thumbnail
+from .event_store import EventStore, jpeg_bytes, jpeg_thumbnail
 from .health_db import take_request
 from .http_snapshot import allowed_http_capture, fetch_snapshot
 from .repository import DraftRepository, RequestError
@@ -169,7 +170,52 @@ class CaptureAdapters:
         self.store._directory(target.parent)
         return target.with_suffix(".script.jpg")
 
-    async def bytes(self, event_id: str, selection: dict, config: dict) -> bytes:
+    async def native_still(
+        self, selection: dict, config: dict, entity_id: str
+    ) -> bytes:
+        if gateway := self.hass.data.get(APP_GATEWAY):
+            return await gateway.capture(selection, config)
+        if (
+            selection["power"] in {"battery", "solar"}
+            and get_camera_from_entity_id(self.hass, entity_id).use_stream_for_stills
+        ):
+            raise RequestError("battery_stream_not_allowed", 422)
+        return (
+            await async_get_image(self.hass, entity_id, timeout=config["timeout"])
+        ).content
+
+    async def rtsp_still(
+        self,
+        selection: dict,
+        deadline: int,
+        admit: Callable[[], Awaitable[None]],
+    ) -> bytes:
+        """Use the operator-confirmed RTSP camera through Home Assistant."""
+        entity_id = resolve_entity(self.hass, selection["capture"], "camera")
+        config = {"method": "native", "timeout": deadline, "frames": 1, "offsets": [0]}
+        try:
+            async with asyncio.timeout(deadline):
+                # The first image request can precede the stream's first keyframe.
+                for delay in (0, 1, 2, 2):
+                    if delay:
+                        await asyncio.sleep(delay)
+                    await admit()
+                    try:
+                        return await self.native_still(selection, config, entity_id)
+                    except HomeAssistantError:
+                        continue
+                    except RequestError as error:
+                        if error.code != "core_request_failed":
+                            raise RequestError(
+                                "rtsp_snapshot_unavailable", 422
+                            ) from None
+        except TimeoutError:
+            raise RequestError("rtsp_snapshot_timeout", 408) from None
+        raise RequestError("rtsp_snapshot_unavailable", 422)
+
+    async def capture_frame(
+        self, event_id: str, selection: dict, config: dict
+    ) -> tuple[bytes, str]:
         http_snapshot = config["method"] == "http_snapshot"
         source = resolve_entity(
             self.hass,
@@ -177,7 +223,6 @@ class CaptureAdapters:
             "camera",
             require_available=not http_snapshot,
         )
-        battery = selection["power"] in {"battery", "solar"}
         if not frame_schedule(selection, config):
             raise RequestError("power_policy", 422)
         key = selection["capture"]["id"]
@@ -188,26 +233,35 @@ class CaptureAdapters:
                 saved = self.repository.data["http_snapshots"].get(key)
                 if not saved:
                     raise RequestError("http_source_missing", 422)
+                protocol = saved.get("protocol", "http")
+                if protocol != "rtsp":
+                    await self.take_budget(key, selection)
+                    timeout = config["timeout"]
+                    if protocol == "http_rtsp":
+                        timeout = max(1, timeout // 2)
+                    try:
+                        jpeg = await fetch_snapshot(
+                            saved["target"], saved["recorder_frame"], timeout
+                        )
+                        if protocol == "http_rtsp":
+                            await self.hass.async_add_executor_job(jpeg_bytes, jpeg)
+                    except RequestError:
+                        if protocol == "http":
+                            raise
+                    else:
+                        return jpeg, "http_snapshot"
+
+                async def admit() -> None:
+                    await self.take_budget(key, selection)
+
+                jpeg = await self.rtsp_still(selection, config["timeout"], admit)
+                return jpeg, "ha_rtsp"
+            if config["method"] == "native":
                 await self.take_budget(key, selection)
-                return await fetch_snapshot(
-                    saved["target"], saved["recorder_frame"], config["timeout"]
-                )
+                return await self.native_still(selection, config, source), "native"
             if gateway := self.hass.data.get(APP_GATEWAY):
                 await self.take_budget(key, selection)
-                return await gateway.capture(selection, config)
-            if config["method"] == "native":
-                if (
-                    battery
-                    and get_camera_from_entity_id(
-                        self.hass, source
-                    ).use_stream_for_stills
-                ):
-                    raise RequestError("battery_stream_not_allowed", 422)
-                await self.take_budget(key, selection)
-                result = await async_get_image(
-                    self.hass, source, timeout=config["timeout"]
-                )
-                return result.content
+                return await gateway.capture(selection, config), config["method"]
             if config["method"] != "existing_script" or len(config["script"]) != 1:
                 raise RequestError("unsupported_adapter", 422)
             script = resolve_entity(self.hass, config["script"][0], "script").split(
@@ -224,8 +278,9 @@ class CaptureAdapters:
                 await self.hass.services.async_call(
                     "script", script, data, blocking=True
                 )
-                return await self.hass.async_add_executor_job(
+                jpeg = await self.hass.async_add_executor_job(
                     self.store.read_file, target
                 )
+                return jpeg, "existing_script"
             finally:
                 await self.hass.async_add_executor_job(target.unlink, True)

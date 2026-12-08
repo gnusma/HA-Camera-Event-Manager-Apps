@@ -4,11 +4,13 @@ from ipaddress import IPv4Address, IPv4Network
 from typing import Any
 
 import probatio as vol
+from yarl import URL
 
 SCHEMA_VERSION = 1
 MAX_DRAFTS = 200
 MAX_BODY = 65_536
 MAX_HTTP_SNAPSHOTS = 200
+MAX_SNAPSHOT_URL = 2048
 _LAN_NETWORKS = tuple(
     IPv4Network(cidr) for cidr in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
 )
@@ -55,11 +57,40 @@ REF = vol.Schema(
 REFS = vol.All([REF], vol.Length(max=200))
 
 
+def manual_snapshot_origin(value: str) -> dict:
+    """Extract the exact HTTP origin without normalizing the path or query."""
+    text(MAX_SNAPSHOT_URL)(value)
+    if (
+        not value.isascii()
+        or any(ord(char) <= 32 or ord(char) == 127 for char in value)
+        or "\\" in value
+        or "#" in value
+    ):
+        raise vol.Invalid("Invalid snapshot URL")
+    try:
+        url = URL(value, encoded=True)
+        if (
+            url.scheme in {"http", "https"}
+            and url.raw_host
+            and url.raw_user is None
+            and url.raw_password is None
+            and not url.raw_path.startswith("//")
+        ):
+            return {"scheme": url.scheme, "host": url.raw_host, "port": url.port}
+    except ValueError:
+        pass
+    raise vol.Invalid("Invalid snapshot URL")
+
+
 def snapshot_auth(target):
     target["host"] = snapshot_host(
         target["host"],
         confirmed_shared_network=target.get("confirmed_shared_network", False),
     )
+    if "url" in target and manual_snapshot_origin(target["url"]) != {
+        key: target[key] for key in ("scheme", "host", "port")
+    }:
+        raise vol.Invalid("The snapshot URL must match the private camera origin")
     auth = target["auth"]
     username, password = target["username"], target["password"]
     if (
@@ -83,6 +114,7 @@ HTTP_SNAPSHOT_TARGET = vol.All(
             vol.Required("auth"): vol.In(["digest", "basic", "none"]),
             vol.Required("username"): text(120),
             vol.Required("password"): text(256),
+            vol.Optional("url"): text(MAX_SNAPSHOT_URL),
         }
     ),
     snapshot_auth,
@@ -93,6 +125,7 @@ HTTP_SNAPSHOT_RECORD = vol.Schema(
         vol.Required("target"): HTTP_SNAPSHOT_TARGET,
         vol.Required("recorder_frame"): bool,
         vol.Required("verified_at"): text(40),
+        vol.Optional("protocol", default="http"): vol.In(["http", "http_rtsp", "rtsp"]),
     }
 )
 

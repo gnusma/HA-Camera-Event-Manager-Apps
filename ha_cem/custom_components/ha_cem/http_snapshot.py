@@ -1,4 +1,4 @@
-"""Dahua stills from explicit LAN targets with bounded, private requests."""
+"""HTTP stills from explicit LAN targets with bounded, private requests."""
 
 import asyncio
 import re
@@ -111,7 +111,9 @@ def dahua_candidates(catalog: dict, addresses: dict, channels: dict) -> list[dic
 
 
 def snapshot_url(target: dict, recorder_frame: bool) -> URL:
-    """Build the canonical credential-free snapshot URL."""
+    """Use a verified manual URL or build the canonical Dahua endpoint."""
+    if "url" in target:
+        return URL(target["url"], encoded=True)
     query = {"channel": str(target["channel"])}
     if recorder_frame:
         query["type"] = "1"
@@ -125,7 +127,7 @@ def snapshot_url(target: dict, recorder_frame: bool) -> URL:
 
 
 async def fetch_snapshot(target: dict, recorder_frame: bool, deadline: int) -> bytes:
-    """Fetch only the canonical path on the approved device and channel."""
+    """Fetch a JPEG from the explicitly approved endpoint."""
     url = snapshot_url(target, recorder_frame)
     auth = target["auth"]
     credentials = (target["username"], target["password"])

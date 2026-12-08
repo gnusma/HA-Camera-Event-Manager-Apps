@@ -35,10 +35,22 @@ progress. Local, mains-powered profiles can request a new still. To confirm
 additional local mains cameras, use **Cameras → Camera preview sources**.
 Other cameras can use archived frames without waking the device.
 
-Open **Cameras → Snapshot Tester** to check Dahua devices and recorder
-channels that Home Assistant already knows. The batch saves successful
-JPEG sources and shows their URLs and previews. Check the scene, then choose
-**Verified Dahua HTTP snapshot** in Quick Setup or Advanced Setup.
+Open **More → Camera Snapshots** on mobile or **Camera Snapshots** in the
+desktop sidebar to test registered Dahua cameras and recorder channels.
+For a custom JPEG endpoint, choose **Manual address or URL → Full HTTP(S)
+URL**, select the camera and choose **Test URL and save**. Enter the camera
+or recorder sign-in in the separate HTTP fields. For RTSP fallback, select
+a camera already configured with an RTSP stream in Home Assistant and check
+the fallback option. For example, use the Generic Camera integration with
+only the Stream Source URL. The tester saves verified methods and shows a
+JPEG preview and the last verification time. Check the scene, then choose
+the **Verified snapshot** source in Quick Setup or **Verified camera
+snapshots** in Advanced Setup.
+
+Use **Save the verified source and sign-in for each camera** to remember
+HTTP credentials for future captures. Clear the option for a test only.
+Select **Test saved sign-in** beside a saved camera to check its credentials
+without entering them again.
 
 **Notification Recipients** groups mobile push, email and other destinations.
 **Use in profile** selects a destination in a new disabled draft. Review

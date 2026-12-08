@@ -43,7 +43,7 @@ from .previews import CameraPreviews
 from .repository import DraftRepository, RequestError
 from .retention import Archive
 from .rules import Rule, compile_rule
-from .schema import HTTP_SNAPSHOT_TARGET, PROFILE, references
+from .schema import CAMERA, HTTP_SNAPSHOT_TARGET, PROFILE, references
 
 EVENT_UPDATED = "ha_cem_updated"
 
@@ -254,15 +254,13 @@ class Runtime:
             if profile["capture"]["method"] == "http_snapshot":
                 if not allowed_http_capture(camera):
                     errors.append(
-                        "Dahua HTTP capture requires local, always-powered cameras."
+                        "Verified snapshots require local, always-powered cameras."
                     )
                 if (
                     camera["capture"]["id"]
                     not in self.repository.data["http_snapshots"]
                 ):
-                    errors.append(
-                        "Verify an HTTP snapshot source for each capture camera."
-                    )
+                    errors.append("Verify a snapshot source for each capture camera.")
         for ref in profile["actions"] + profile["capture"]["script"]:
             if not ref["entity_id"].startswith("script."):
                 errors.append(
@@ -471,57 +469,137 @@ class Runtime:
             raise RequestError("missing_capture_offsets", 422)
 
     async def probe_http_snapshot(
-        self, camera: dict, target: dict, *, try_recorder_frame: bool
+        self,
+        camera: dict,
+        target: dict,
+        *,
+        try_recorder_frame: bool,
+        try_rtsp: bool = False,
+        save_source: bool = True,
+        recorder_frame: bool = False,
     ) -> dict:
         key = camera["id"]
         adapters = self.events.adapters
         if not key.startswith("registry:"):
             raise RequestError("http_source_requires_registry", 422)
         adapters.preview_reference(camera, require_available=False)
-        self.repository.ensure_http_source_editable(key)
+        if save_source:
+            self.repository.ensure_http_source_editable(key)
         if adapters.http_probe_lock.locked():
             raise RequestError("http_snapshot_busy", 409)
         async with adapters.http_probe_lock:
             started = monotonic()
             async with (
-                asyncio.timeout(16),
+                asyncio.timeout(22 if try_rtsp else 16),
                 adapters.camera_locks[hash(key) % len(adapters.camera_locks)],
                 adapters.workers,
             ):
+                selection = CAMERA(
+                    {
+                        "ref": camera,
+                        "capture": camera,
+                        "live": camera,
+                        "power": "mains",
+                        "connection": "local_hub",
+                    }
+                )
 
-                async def capture_variant(recorder_frame: bool) -> bytes:
+                async def check_request() -> None:
                     self.ensure_active()
                     await self.previews.check_policy(key)
-                    await adapters.take_budget(
-                        key, {"power": "mains", "connection": "local_hub"}
-                    )
+                    await adapters.take_budget(key, selection)
+
+                async def capture_variant(recorder_frame: bool) -> bytes:
+                    await check_request()
                     jpeg = await fetch_snapshot(target, recorder_frame, TEST_TIMEOUT)
                     return await self.hass.async_add_executor_job(jpeg_thumbnail, jpeg)
 
-                recorder_frame = False
+                http_error = ""
+                rtsp_result = ""
+                http_thumb = None
+                rtsp_thumb = None
                 try:
-                    thumb = await capture_variant(recorder_frame)
+                    try:
+                        http_thumb = await capture_variant(recorder_frame)
+                    except RequestError as error:
+                        if (
+                            recorder_frame
+                            or "url" in target
+                            or not try_recorder_frame
+                            or error.code not in RECORDER_FALLBACK
+                        ):
+                            raise
+                        http_thumb = await capture_variant(True)
+                        recorder_frame = True
                 except RequestError as error:
-                    if not try_recorder_frame or error.code not in RECORDER_FALLBACK:
+                    if not try_rtsp:
                         raise
-                    recorder_frame = True
-                    thumb = await capture_variant(recorder_frame)
+                    http_error = error.code
+                if try_rtsp:
+                    try:
+                        data = await adapters.rtsp_still(
+                            selection, TEST_TIMEOUT, check_request
+                        )
+                        rtsp_thumb = await self.hass.async_add_executor_job(
+                            jpeg_thumbnail, data
+                        )
+                        rtsp_result = "verified"
+                    except RequestError as error:
+                        if not http_thumb:
+                            if http_error == "http_snapshot_auth_failed":
+                                raise RequestError(http_error, 422) from None
+                            raise
+                        rtsp_result = error.code
             self.ensure_active()
             adapters.preview_reference(camera, require_available=False)
             elapsed_ms = round((monotonic() - started) * 1000)
-            verified = {
-                "target": target,
-                "recorder_frame": recorder_frame,
-                "verified_at": datetime.now(UTC).isoformat(),
-            }
-            await self.repository.set_http_source(key, verified)
+            protocol = (
+                "http_rtsp"
+                if http_thumb and rtsp_thumb
+                else "http"
+                if http_thumb
+                else "rtsp"
+            )
+            verified_at = datetime.now(UTC).isoformat()
+            if save_source:
+                await self.repository.set_http_source(
+                    key,
+                    {
+                        "target": target
+                        if http_thumb
+                        else {
+                            key: value for key, value in target.items() if key != "url"
+                        }
+                        | {"auth": "none", "username": "", "password": ""},
+                        "recorder_frame": recorder_frame,
+                        "verified_at": verified_at,
+                        "protocol": protocol,
+                    },
+                )
             return {
                 "channel": target["channel"],
                 "recorder_frame": recorder_frame,
-                "verified_at": verified["verified_at"],
+                "verified_at": verified_at,
                 "elapsed_ms": elapsed_ms,
-                "jpeg": b64encode(thumb).decode("ascii"),
+                "protocol": protocol,
+                "jpeg": b64encode(http_thumb or rtsp_thumb).decode("ascii"),
+                **({"rtsp_result": rtsp_result} if rtsp_result else {}),
+                **({"http_result": http_error} if http_error else {}),
             }
+
+    async def probe_saved_camera_signin(self, camera: dict, verified_at: str) -> dict:
+        record = self.repository.data["http_snapshots"].get(camera["id"])
+        if not record or record["target"]["auth"] == "none":
+            raise RequestError("http_source_signin_missing", 422)
+        if record["verified_at"] != verified_at:
+            raise RequestError("http_source_mapping_changed", 409)
+        return await self.probe_http_snapshot(
+            camera,
+            record["target"],
+            try_recorder_frame=False,
+            recorder_frame=record["recorder_frame"],
+            save_source=False,
+        )
 
     def http_snapshot_candidates(self) -> list[dict]:
         catalog = snapshot(self.hass)
@@ -555,8 +633,10 @@ class Runtime:
         signins = {
             (target["auth"], target["username"], target["password"])
             for item in self.repository.data["http_snapshots"].values()
+            if item.get("protocol", "http") != "rtsp"
             for target in (item["target"],)
-            if all(target[key] == value for key, value in address.items())
+            if "url" not in target
+            and all(target[key] == value for key, value in address.items())
         }
         if len(signins) == 1:
             auth, username, password = next(iter(signins))
@@ -589,17 +669,37 @@ class Runtime:
             "sources": [
                 {
                     "id": key,
-                    "url": str(
-                        snapshot_url(record["target"], record["recorder_frame"])
+                    "url": str(snapshot_url(record["target"], record["recorder_frame"]))
+                    if record.get("protocol", "http") != "rtsp"
+                    and "url" not in record["target"]
+                    else None,
+                    **(
+                        {
+                            "manual_origin": str(
+                                snapshot_url(record["target"], False).origin()
+                            )
+                        }
+                        if "url" in record["target"]
+                        else {}
                     ),
                     "channel": record["target"]["channel"],
+                    "protocol": record.get("protocol", "http"),
+                    "verified_at": record["verified_at"],
+                    "saved_signin": record["target"]["auth"] != "none",
                 }
                 for key, record in sources.items()
             ],
         }
 
     async def probe_discovered_http_snapshot(
-        self, camera: dict, expected_url: str, signin: dict, *, try_recorder_frame: bool
+        self,
+        camera: dict,
+        expected_url: str,
+        signin: dict,
+        *,
+        try_recorder_frame: bool,
+        try_rtsp: bool = False,
+        save_source: bool = True,
     ) -> dict:
         candidate = next(
             (
@@ -623,6 +723,8 @@ class Runtime:
             camera,
             target,
             try_recorder_frame=try_recorder_frame and candidate["recorder"],
+            try_rtsp=try_rtsp,
+            save_source=save_source,
         )
 
     async def remove_http_snapshot(self, key: str) -> None:
@@ -661,6 +763,7 @@ class Runtime:
                     "id": key,
                     "channel": record["target"]["channel"],
                     "verified_at": record["verified_at"],
+                    "protocol": record.get("protocol", "http"),
                 }
                 for key, record in data["http_snapshots"].items()
             ],

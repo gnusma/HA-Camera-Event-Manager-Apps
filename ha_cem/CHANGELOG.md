@@ -1,5 +1,17 @@
 # Changelog
 
+## Standalone App 0.9.14 — Camera Snapshots
+
+- Opens the snapshot tester from More views and Cameras. Tests registered
+  Dahua HTTP channels with camera or recorder credentials.
+- Accepts complete private HTTP(S) JPEG URLs for manual tests and saves
+  their exact path and query for monitoring profiles.
+- Offers test-only capture and explicit per-camera sign-in persistence.
+  Saved sign-ins can be tested again from their source cards.
+- Verifies an optional fallback through a camera configured for RTSP in
+  Home Assistant. Saves the working capture method per channel and reuses it
+  in monitoring profiles. Events record the method that supplied their JPEG.
+
 ## Standalone App 0.9.13 — Monitoring profiles
 
 - Adds a Profiles page with test, edit, duplicate and delete actions for saved
