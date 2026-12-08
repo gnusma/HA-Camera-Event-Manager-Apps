@@ -29,7 +29,7 @@ var e = globalThis, t = e.ShadowRoot && (e.ShadyCSS === void 0 || e.ShadyCSS.nat
 	let t = "";
 	for (let n of e.cssRules) t += n.cssText;
 	return a(t);
-})(e) : e, { is: l, defineProperty: u, getOwnPropertyDescriptor: d, getOwnPropertyNames: f, getOwnPropertySymbols: p, getPrototypeOf: m } = Object, h = globalThis, ee = h.trustedTypes, te = ee ? ee.emptyScript : "", ne = h.reactiveElementPolyfillSupport, g = (e, t) => e, _ = {
+})(e) : e, { is: l, defineProperty: u, getOwnPropertyDescriptor: d, getOwnPropertyNames: f, getOwnPropertySymbols: p, getPrototypeOf: m } = Object, h = globalThis, ee = h.trustedTypes, te = ee ? ee.emptyScript : "", ne = h.reactiveElementPolyfillSupport, g = (e, t) => e, re = {
 	toAttribute(e, t) {
 		switch (t) {
 			case Boolean:
@@ -58,23 +58,23 @@ var e = globalThis, t = e.ShadowRoot && (e.ShadyCSS === void 0 || e.ShadyCSS.nat
 		}
 		return n;
 	}
-}, re = (e, t) => !l(e, t), ie = {
+}, ie = (e, t) => !l(e, t), ae = {
 	attribute: !0,
 	type: String,
-	converter: _,
+	converter: re,
 	reflect: !1,
 	useDefault: !1,
-	hasChanged: re
+	hasChanged: ie
 };
 Symbol.metadata ??= Symbol("metadata"), h.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
-var v = class extends HTMLElement {
+var _ = class extends HTMLElement {
 	static addInitializer(e) {
 		this._$Ei(), (this.l ??= []).push(e);
 	}
 	static get observedAttributes() {
 		return this.finalize(), this._$Eh && [...this._$Eh.keys()];
 	}
-	static createProperty(e, t = ie) {
+	static createProperty(e, t = ae) {
 		if (t.state && (t.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(e) && ((t = Object.create(t)).wrapped = !0), this.elementProperties.set(e, t), !t.noAccessor) {
 			let n = Symbol(), r = this.getPropertyDescriptor(e, n, t);
 			r !== void 0 && u(this.prototype, e, r);
@@ -100,7 +100,7 @@ var v = class extends HTMLElement {
 		};
 	}
 	static getPropertyOptions(e) {
-		return this.elementProperties.get(e) ?? ie;
+		return this.elementProperties.get(e) ?? ae;
 	}
 	static _$Ei() {
 		if (this.hasOwnProperty(g("elementProperties"))) return;
@@ -171,14 +171,14 @@ var v = class extends HTMLElement {
 	_$ET(e, t) {
 		let n = this.constructor.elementProperties.get(e), r = this.constructor._$Eu(e, n);
 		if (r !== void 0 && !0 === n.reflect) {
-			let i = (n.converter?.toAttribute === void 0 ? _ : n.converter).toAttribute(t, n.type);
+			let i = (n.converter?.toAttribute === void 0 ? re : n.converter).toAttribute(t, n.type);
 			this._$Em = e, i == null ? this.removeAttribute(r) : this.setAttribute(r, i), this._$Em = null;
 		}
 	}
 	_$AK(e, t) {
 		let n = this.constructor, r = n._$Eh.get(e);
 		if (r !== void 0 && this._$Em !== r) {
-			let e = n.getPropertyOptions(r), i = typeof e.converter == "function" ? { fromAttribute: e.converter } : e.converter?.fromAttribute === void 0 ? _ : e.converter;
+			let e = n.getPropertyOptions(r), i = typeof e.converter == "function" ? { fromAttribute: e.converter } : e.converter?.fromAttribute === void 0 ? re : e.converter;
 			this._$Em = r;
 			let a = i.fromAttribute(t, e.type);
 			this[r] = a ?? this._$Ej?.get(r) ?? a, this._$Em = null;
@@ -187,7 +187,7 @@ var v = class extends HTMLElement {
 	requestUpdate(e, t, n, r = !1, i) {
 		if (e !== void 0) {
 			let a = this.constructor;
-			if (!1 === r && (i = this[e]), n ??= a.getPropertyOptions(e), !((n.hasChanged ?? re)(i, t) || n.useDefault && n.reflect && i === this._$Ej?.get(e) && !this.hasAttribute(a._$Eu(e, n)))) return;
+			if (!1 === r && (i = this[e]), n ??= a.getPropertyOptions(e), !((n.hasChanged ?? ie)(i, t) || n.useDefault && n.reflect && i === this._$Ej?.get(e) && !this.hasAttribute(a._$Eu(e, n)))) return;
 			this.C(e, t, n);
 		}
 		!1 === this.isUpdatePending && (this._$ES = this._$EP());
@@ -251,88 +251,88 @@ var v = class extends HTMLElement {
 	updated(e) {}
 	firstUpdated(e) {}
 };
-v.elementStyles = [], v.shadowRootOptions = { mode: "open" }, v[g("elementProperties")] = /* @__PURE__ */ new Map(), v[g("finalized")] = /* @__PURE__ */ new Map(), ne?.({ ReactiveElement: v }), (h.reactiveElementVersions ??= []).push("2.1.2");
+_.elementStyles = [], _.shadowRootOptions = { mode: "open" }, _[g("elementProperties")] = /* @__PURE__ */ new Map(), _[g("finalized")] = /* @__PURE__ */ new Map(), ne?.({ ReactiveElement: _ }), (h.reactiveElementVersions ??= []).push("2.1.2");
 // node_modules/lit-html/lit-html.js
-var ae = globalThis, oe = (e) => e, y = ae.trustedTypes, se = y ? y.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, ce = "$lit$", b = `lit$${Math.random().toFixed(9).slice(2)}$`, le = "?" + b, ue = `<${le}>`, x = document, S = () => x.createComment(""), C = (e) => e === null || typeof e != "object" && typeof e != "function", de = Array.isArray, fe = (e) => de(e) || typeof e?.[Symbol.iterator] == "function", w = "[ 	\n\f\r]", T = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, pe = /-->/g, me = />/g, E = RegExp(`>|${w}(?:([^\\s"'>=/]+)(${w}*=${w}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`, "g"), he = /'/g, ge = /"/g, _e = /^(?:script|style|textarea|title)$/i, D = ((e) => (t, ...n) => ({
+var oe = globalThis, se = (e) => e, v = oe.trustedTypes, ce = v ? v.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, le = "$lit$", y = `lit$${Math.random().toFixed(9).slice(2)}$`, ue = "?" + y, de = `<${ue}>`, b = document, x = () => b.createComment(""), S = (e) => e === null || typeof e != "object" && typeof e != "function", fe = Array.isArray, pe = (e) => fe(e) || typeof e?.[Symbol.iterator] == "function", C = "[ 	\n\f\r]", w = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, me = /-->/g, he = />/g, T = RegExp(`>|${C}(?:([^\\s"'>=/]+)(${C}*=${C}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`, "g"), ge = /'/g, _e = /"/g, ve = /^(?:script|style|textarea|title)$/i, E = ((e) => (t, ...n) => ({
 	_$litType$: e,
 	strings: t,
 	values: n
-}))(1), O = Symbol.for("lit-noChange"), k = Symbol.for("lit-nothing"), ve = /* @__PURE__ */ new WeakMap(), A = x.createTreeWalker(x, 129);
-function ye(e, t) {
-	if (!de(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
-	return se === void 0 ? t : se.createHTML(t);
+}))(1), D = Symbol.for("lit-noChange"), O = Symbol.for("lit-nothing"), ye = /* @__PURE__ */ new WeakMap(), k = b.createTreeWalker(b, 129);
+function be(e, t) {
+	if (!fe(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
+	return ce === void 0 ? t : ce.createHTML(t);
 }
-var be = (e, t) => {
-	let n = e.length - 1, r = [], i, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", o = T;
+var xe = (e, t) => {
+	let n = e.length - 1, r = [], i, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", o = w;
 	for (let t = 0; t < n; t++) {
 		let n = e[t], s, c, l = -1, u = 0;
-		for (; u < n.length && (o.lastIndex = u, c = o.exec(n), c !== null);) u = o.lastIndex, o === T ? c[1] === "!--" ? o = pe : c[1] === void 0 ? c[2] === void 0 ? c[3] !== void 0 && (o = E) : (_e.test(c[2]) && (i = RegExp("</" + c[2], "g")), o = E) : o = me : o === E ? c[0] === ">" ? (o = i ?? T, l = -1) : c[1] === void 0 ? l = -2 : (l = o.lastIndex - c[2].length, s = c[1], o = c[3] === void 0 ? E : c[3] === "\"" ? ge : he) : o === ge || o === he ? o = E : o === pe || o === me ? o = T : (o = E, i = void 0);
-		let d = o === E && e[t + 1].startsWith("/>") ? " " : "";
-		a += o === T ? n + ue : l >= 0 ? (r.push(s), n.slice(0, l) + ce + n.slice(l) + b + d) : n + b + (l === -2 ? t : d);
+		for (; u < n.length && (o.lastIndex = u, c = o.exec(n), c !== null);) u = o.lastIndex, o === w ? c[1] === "!--" ? o = me : c[1] === void 0 ? c[2] === void 0 ? c[3] !== void 0 && (o = T) : (ve.test(c[2]) && (i = RegExp("</" + c[2], "g")), o = T) : o = he : o === T ? c[0] === ">" ? (o = i ?? w, l = -1) : c[1] === void 0 ? l = -2 : (l = o.lastIndex - c[2].length, s = c[1], o = c[3] === void 0 ? T : c[3] === "\"" ? _e : ge) : o === _e || o === ge ? o = T : o === me || o === he ? o = w : (o = T, i = void 0);
+		let d = o === T && e[t + 1].startsWith("/>") ? " " : "";
+		a += o === w ? n + de : l >= 0 ? (r.push(s), n.slice(0, l) + le + n.slice(l) + y + d) : n + y + (l === -2 ? t : d);
 	}
-	return [ye(e, a + (e[n] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), r];
-}, xe = class e {
+	return [be(e, a + (e[n] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), r];
+}, Se = class e {
 	constructor({ strings: t, _$litType$: n }, r) {
 		let i;
 		this.parts = [];
-		let a = 0, o = 0, s = t.length - 1, c = this.parts, [l, u] = be(t, n);
-		if (this.el = e.createElement(l, r), A.currentNode = this.el.content, n === 2 || n === 3) {
+		let a = 0, o = 0, s = t.length - 1, c = this.parts, [l, u] = xe(t, n);
+		if (this.el = e.createElement(l, r), k.currentNode = this.el.content, n === 2 || n === 3) {
 			let e = this.el.content.firstChild;
 			e.replaceWith(...e.childNodes);
 		}
-		for (; (i = A.nextNode()) !== null && c.length < s;) {
+		for (; (i = k.nextNode()) !== null && c.length < s;) {
 			if (i.nodeType === 1) {
-				if (i.hasAttributes()) for (let e of i.getAttributeNames()) if (e.endsWith(ce)) {
-					let t = u[o++], n = i.getAttribute(e).split(b), r = /([.?@])?(.*)/.exec(t);
+				if (i.hasAttributes()) for (let e of i.getAttributeNames()) if (e.endsWith(le)) {
+					let t = u[o++], n = i.getAttribute(e).split(y), r = /([.?@])?(.*)/.exec(t);
 					c.push({
 						type: 1,
 						index: a,
 						name: r[2],
 						strings: n,
-						ctor: r[1] === "." ? Ce : r[1] === "?" ? we : r[1] === "@" ? Te : N
+						ctor: r[1] === "." ? we : r[1] === "?" ? Te : r[1] === "@" ? Ee : M
 					}), i.removeAttribute(e);
-				} else e.startsWith(b) && (c.push({
+				} else e.startsWith(y) && (c.push({
 					type: 6,
 					index: a
 				}), i.removeAttribute(e));
-				if (_e.test(i.tagName)) {
-					let e = i.textContent.split(b), t = e.length - 1;
+				if (ve.test(i.tagName)) {
+					let e = i.textContent.split(y), t = e.length - 1;
 					if (t > 0) {
-						i.textContent = y ? y.emptyScript : "";
-						for (let n = 0; n < t; n++) i.append(e[n], S()), A.nextNode(), c.push({
+						i.textContent = v ? v.emptyScript : "";
+						for (let n = 0; n < t; n++) i.append(e[n], x()), k.nextNode(), c.push({
 							type: 2,
 							index: ++a
 						});
-						i.append(e[t], S());
+						i.append(e[t], x());
 					}
 				}
 			} else if (i.nodeType === 8) {
-				if (i.data === le) c.push({
+				if (i.data === ue) c.push({
 					type: 2,
 					index: a
 				});
 				else {
 					let e = -1;
-					for (; (e = i.data.indexOf(b, e + 1)) !== -1;) c.push({
+					for (; (e = i.data.indexOf(y, e + 1)) !== -1;) c.push({
 						type: 7,
 						index: a
-					}), e += b.length - 1;
+					}), e += y.length - 1;
 				}
 			}
 			a++;
 		}
 	}
 	static createElement(e, t) {
-		let n = x.createElement("template");
+		let n = b.createElement("template");
 		return n.innerHTML = e, n;
 	}
 };
-function j(e, t, n = e, r) {
-	if (t === O) return t;
-	let i = r === void 0 ? n._$Cl : n._$Co?.[r], a = C(t) ? void 0 : t._$litDirective$;
-	return i?.constructor !== a && (i?._$AO?.(!1), a === void 0 ? i = void 0 : (i = new a(e), i._$AT(e, n, r)), r === void 0 ? n._$Cl = i : (n._$Co ??= [])[r] = i), i !== void 0 && (t = j(e, i._$AS(e, t.values), i, r)), t;
+function A(e, t, n = e, r) {
+	if (t === D) return t;
+	let i = r === void 0 ? n._$Cl : n._$Co?.[r], a = S(t) ? void 0 : t._$litDirective$;
+	return i?.constructor !== a && (i?._$AO?.(!1), a === void 0 ? i = void 0 : (i = new a(e), i._$AT(e, n, r)), r === void 0 ? n._$Cl = i : (n._$Co ??= [])[r] = i), i !== void 0 && (t = A(e, i._$AS(e, t.values), i, r)), t;
 }
-var Se = class {
+var Ce = class {
 	constructor(e, t) {
 		this._$AV = [], this._$AN = void 0, this._$AD = e, this._$AM = t;
 	}
@@ -343,28 +343,28 @@ var Se = class {
 		return this._$AM._$AU;
 	}
 	u(e) {
-		let { el: { content: t }, parts: n } = this._$AD, r = (e?.creationScope ?? x).importNode(t, !0);
-		A.currentNode = r;
-		let i = A.nextNode(), a = 0, o = 0, s = n[0];
+		let { el: { content: t }, parts: n } = this._$AD, r = (e?.creationScope ?? b).importNode(t, !0);
+		k.currentNode = r;
+		let i = k.nextNode(), a = 0, o = 0, s = n[0];
 		for (; s !== void 0;) {
 			if (a === s.index) {
 				let t;
-				s.type === 2 ? t = new M(i, i.nextSibling, this, e) : s.type === 1 ? t = new s.ctor(i, s.name, s.strings, this, e) : s.type === 6 && (t = new Ee(i, this, e)), this._$AV.push(t), s = n[++o];
+				s.type === 2 ? t = new j(i, i.nextSibling, this, e) : s.type === 1 ? t = new s.ctor(i, s.name, s.strings, this, e) : s.type === 6 && (t = new De(i, this, e)), this._$AV.push(t), s = n[++o];
 			}
-			a !== s?.index && (i = A.nextNode(), a++);
+			a !== s?.index && (i = k.nextNode(), a++);
 		}
-		return A.currentNode = x, r;
+		return k.currentNode = b, r;
 	}
 	p(e) {
 		let t = 0;
 		for (let n of this._$AV) n !== void 0 && (n.strings === void 0 ? n._$AI(e[t]) : (n._$AI(e, n, t), t += n.strings.length - 2)), t++;
 	}
-}, M = class e {
+}, j = class e {
 	get _$AU() {
 		return this._$AM?._$AU ?? this._$Cv;
 	}
 	constructor(e, t, n, r) {
-		this.type = 2, this._$AH = k, this._$AN = void 0, this._$AA = e, this._$AB = t, this._$AM = n, this.options = r, this._$Cv = r?.isConnected ?? !0;
+		this.type = 2, this._$AH = O, this._$AN = void 0, this._$AA = e, this._$AB = t, this._$AM = n, this.options = r, this._$Cv = r?.isConnected ?? !0;
 	}
 	get parentNode() {
 		let e = this._$AA.parentNode, t = this._$AM;
@@ -377,7 +377,7 @@ var Se = class {
 		return this._$AB;
 	}
 	_$AI(e, t = this) {
-		e = j(this, e, t), C(e) ? e === k || e == null || e === "" ? (this._$AH !== k && this._$AR(), this._$AH = k) : e !== this._$AH && e !== O && this._(e) : e._$litType$ === void 0 ? e.nodeType === void 0 ? fe(e) ? this.k(e) : this._(e) : this.T(e) : this.$(e);
+		e = A(this, e, t), S(e) ? e === O || e == null || e === "" ? (this._$AH !== O && this._$AR(), this._$AH = O) : e !== this._$AH && e !== D && this._(e) : e._$litType$ === void 0 ? e.nodeType === void 0 ? pe(e) ? this.k(e) : this._(e) : this.T(e) : this.$(e);
 	}
 	O(e) {
 		return this._$AA.parentNode.insertBefore(e, this._$AB);
@@ -386,36 +386,36 @@ var Se = class {
 		this._$AH !== e && (this._$AR(), this._$AH = this.O(e));
 	}
 	_(e) {
-		this._$AH !== k && C(this._$AH) ? this._$AA.nextSibling.data = e : this.T(x.createTextNode(e)), this._$AH = e;
+		this._$AH !== O && S(this._$AH) ? this._$AA.nextSibling.data = e : this.T(b.createTextNode(e)), this._$AH = e;
 	}
 	$(e) {
-		let { values: t, _$litType$: n } = e, r = typeof n == "number" ? this._$AC(e) : (n.el === void 0 && (n.el = xe.createElement(ye(n.h, n.h[0]), this.options)), n);
+		let { values: t, _$litType$: n } = e, r = typeof n == "number" ? this._$AC(e) : (n.el === void 0 && (n.el = Se.createElement(be(n.h, n.h[0]), this.options)), n);
 		if (this._$AH?._$AD === r) this._$AH.p(t);
 		else {
-			let e = new Se(r, this), n = e.u(this.options);
+			let e = new Ce(r, this), n = e.u(this.options);
 			e.p(t), this.T(n), this._$AH = e;
 		}
 	}
 	_$AC(e) {
-		let t = ve.get(e.strings);
-		return t === void 0 && ve.set(e.strings, t = new xe(e)), t;
+		let t = ye.get(e.strings);
+		return t === void 0 && ye.set(e.strings, t = new Se(e)), t;
 	}
 	k(t) {
-		de(this._$AH) || (this._$AH = [], this._$AR());
+		fe(this._$AH) || (this._$AH = [], this._$AR());
 		let n = this._$AH, r, i = 0;
-		for (let a of t) i === n.length ? n.push(r = new e(this.O(S()), this.O(S()), this, this.options)) : r = n[i], r._$AI(a), i++;
+		for (let a of t) i === n.length ? n.push(r = new e(this.O(x()), this.O(x()), this, this.options)) : r = n[i], r._$AI(a), i++;
 		i < n.length && (this._$AR(r && r._$AB.nextSibling, i), n.length = i);
 	}
 	_$AR(e = this._$AA.nextSibling, t) {
 		for (this._$AP?.(!1, !0, t); e !== this._$AB;) {
-			let t = oe(e).nextSibling;
-			oe(e).remove(), e = t;
+			let t = se(e).nextSibling;
+			se(e).remove(), e = t;
 		}
 	}
 	setConnected(e) {
 		this._$AM === void 0 && (this._$Cv = e, this._$AP?.(e));
 	}
-}, N = class {
+}, M = class {
 	get tagName() {
 		return this.element.tagName;
 	}
@@ -423,47 +423,47 @@ var Se = class {
 		return this._$AM._$AU;
 	}
 	constructor(e, t, n, r, i) {
-		this.type = 1, this._$AH = k, this._$AN = void 0, this.element = e, this.name = t, this._$AM = r, this.options = i, n.length > 2 || n[0] !== "" || n[1] !== "" ? (this._$AH = Array(n.length - 1).fill(/* @__PURE__ */ new String()), this.strings = n) : this._$AH = k;
+		this.type = 1, this._$AH = O, this._$AN = void 0, this.element = e, this.name = t, this._$AM = r, this.options = i, n.length > 2 || n[0] !== "" || n[1] !== "" ? (this._$AH = Array(n.length - 1).fill(/* @__PURE__ */ new String()), this.strings = n) : this._$AH = O;
 	}
 	_$AI(e, t = this, n, r) {
 		let i = this.strings, a = !1;
-		if (i === void 0) e = j(this, e, t, 0), a = !C(e) || e !== this._$AH && e !== O, a && (this._$AH = e);
+		if (i === void 0) e = A(this, e, t, 0), a = !S(e) || e !== this._$AH && e !== D, a && (this._$AH = e);
 		else {
 			let r = e, o, s;
-			for (e = i[0], o = 0; o < i.length - 1; o++) s = j(this, r[n + o], t, o), s === O && (s = this._$AH[o]), a ||= !C(s) || s !== this._$AH[o], s === k ? e = k : e !== k && (e += (s ?? "") + i[o + 1]), this._$AH[o] = s;
+			for (e = i[0], o = 0; o < i.length - 1; o++) s = A(this, r[n + o], t, o), s === D && (s = this._$AH[o]), a ||= !S(s) || s !== this._$AH[o], s === O ? e = O : e !== O && (e += (s ?? "") + i[o + 1]), this._$AH[o] = s;
 		}
 		a && !r && this.j(e);
 	}
 	j(e) {
-		e === k ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
+		e === O ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
 	}
-}, Ce = class extends N {
+}, we = class extends M {
 	constructor() {
 		super(...arguments), this.type = 3;
 	}
 	j(e) {
-		this.element[this.name] = e === k ? void 0 : e;
+		this.element[this.name] = e === O ? void 0 : e;
 	}
-}, we = class extends N {
+}, Te = class extends M {
 	constructor() {
 		super(...arguments), this.type = 4;
 	}
 	j(e) {
-		this.element.toggleAttribute(this.name, !!e && e !== k);
+		this.element.toggleAttribute(this.name, !!e && e !== O);
 	}
-}, Te = class extends N {
+}, Ee = class extends M {
 	constructor(e, t, n, r, i) {
 		super(e, t, n, r, i), this.type = 5;
 	}
 	_$AI(e, t = this) {
-		if ((e = j(this, e, t, 0) ?? k) === O) return;
-		let n = this._$AH, r = e === k && n !== k || e.capture !== n.capture || e.once !== n.once || e.passive !== n.passive, i = e !== k && (n === k || r);
+		if ((e = A(this, e, t, 0) ?? O) === D) return;
+		let n = this._$AH, r = e === O && n !== O || e.capture !== n.capture || e.once !== n.once || e.passive !== n.passive, i = e !== O && (n === O || r);
 		r && this.element.removeEventListener(this.name, this, n), i && this.element.addEventListener(this.name, this, e), this._$AH = e;
 	}
 	handleEvent(e) {
 		typeof this._$AH == "function" ? this._$AH.call(this.options?.host ?? this.element, e) : this._$AH.handleEvent(e);
 	}
-}, Ee = class {
+}, De = class {
 	constructor(e, t, n) {
 		this.element = e, this.type = 6, this._$AN = void 0, this._$AM = t, this.options = n;
 	}
@@ -471,33 +471,33 @@ var Se = class {
 		return this._$AM._$AU;
 	}
 	_$AI(e) {
-		j(this, e);
+		A(this, e);
 	}
-}, De = {
-	M: ce,
-	P: b,
-	A: le,
+}, Oe = {
+	M: le,
+	P: y,
+	A: ue,
 	C: 1,
-	L: be,
-	R: Se,
-	D: fe,
-	V: j,
-	I: M,
-	H: N,
-	N: we,
-	U: Te,
-	B: Ce,
-	F: Ee
+	L: xe,
+	R: Ce,
+	D: pe,
+	V: A,
+	I: j,
+	H: M,
+	N: Te,
+	U: Ee,
+	B: we,
+	F: De
 };
-(0, ae.litHtmlPolyfillSupport)?.(xe, M), (ae.litHtmlVersions ??= []).push("3.3.3");
-var Oe = (e, t, n) => {
+(0, oe.litHtmlPolyfillSupport)?.(Se, j), (oe.litHtmlVersions ??= []).push("3.3.3");
+var ke = (e, t, n) => {
 	let r = n?.renderBefore ?? t, i = r._$litPart$;
 	if (i === void 0) {
 		let e = n?.renderBefore ?? null;
-		r._$litPart$ = i = new M(t.insertBefore(S(), e), e, void 0, n ?? {});
+		r._$litPart$ = i = new j(t.insertBefore(x(), e), e, void 0, n ?? {});
 	}
 	return i._$AI(e), i;
-}, ke = globalThis, P = class extends v {
+}, Ae = globalThis, N = class extends _ {
 	constructor() {
 		super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
 	}
@@ -507,7 +507,7 @@ var Oe = (e, t, n) => {
 	}
 	update(e) {
 		let t = this.render();
-		this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = Oe(t, this.renderRoot, this.renderOptions);
+		this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = ke(t, this.renderRoot, this.renderOptions);
 	}
 	connectedCallback() {
 		super.connectedCallback(), this._$Do?.setConnected(!0);
@@ -516,12 +516,12 @@ var Oe = (e, t, n) => {
 		super.disconnectedCallback(), this._$Do?.setConnected(!1);
 	}
 	render() {
-		return O;
+		return D;
 	}
 };
-P._$litElement$ = !0, P.finalized = !0, ke.litElementHydrateSupport?.({ LitElement: P }), (0, ke.litElementPolyfillSupport)?.({ LitElement: P }), (ke.litElementVersions ??= []).push("4.2.2");
+N._$litElement$ = !0, N.finalized = !0, Ae.litElementHydrateSupport?.({ LitElement: N }), (0, Ae.litElementPolyfillSupport)?.({ LitElement: N }), (Ae.litElementVersions ??= []).push("4.2.2");
 // src/styles.ts
-var F = o`
+var P = o`
   :host { font-family: var(--paper-font-body1_-_font-family, Arial, sans-serif); color: var(--primary-text-color, #212121); }
   * { box-sizing: border-box; }
   h1, h2, h3 { font-family: inherit; } h2 { font-size: 21px; } h3 { font-size: 17px; }
@@ -551,19 +551,19 @@ var F = o`
   pre { font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 250px; overflow: auto; }
   summary { cursor: pointer; min-height: 32px; } dl { display: grid; grid-template-columns: minmax(100px, 1fr) 2fr; gap: 10px; } dd { margin: 0; overflow-wrap: anywhere; }
   @media(max-width:600px) { section, article.card, fieldset { padding: 14px; } dl { grid-template-columns: 1fr; } }
-`, Ae = /^\/api\/hassio_ingress\/[a-zA-Z0-9_-]+$/, je = /^(?:\/cameras\/snapshot-tester\/?|\/[a-z][a-z-]*(?:\/[a-f0-9]{32})?\/?)?$/;
-function I() {
+`, je = /^\/api\/hassio_ingress\/[a-zA-Z0-9_-]+$/, Me = /^(?:\/cameras\/snapshot-tester\/?|\/[a-z][a-z-]*(?:\/[a-f0-9]{32})?\/?)?$/;
+function F() {
 	let e = document.querySelector("ha-cem-panel[data-ingress]")?.dataset.ingress;
-	return e && Ae.test(e) ? e : void 0;
+	return e && je.test(e) ? e : void 0;
 }
-function L(e) {
-	let t = I();
+function I(e) {
+	let t = F();
 	return t ? `${t}${e || "/"}` : `/ha-cem${e}`;
 }
-function Me(e) {
+function Ne(e) {
 	window.parent.postMessage({ type: e }, location.origin);
 }
-function Ne(e, t) {
+function Pe(e, t) {
 	if (!/^camera\.[a-z0-9_]+$/.test(t)) return;
 	let n = new CustomEvent("hass-more-info", {
 		detail: { entityId: t },
@@ -572,8 +572,8 @@ function Ne(e, t) {
 	});
 	window.parent === window ? e.dispatchEvent(n) : window.parent.document.querySelector("home-assistant")?.dispatchEvent(n);
 }
-function Pe(e, t) {
-	if (!Ae.test(t)) return () => void 0;
+function Fe(e, t) {
+	if (!je.test(t)) return () => void 0;
 	let n = new AbortController(), r = { signal: n.signal }, i, a, o = async (e, r = "GET", i) => {
 		let a = await fetch(`${t}/${e}`, {
 			method: r,
@@ -590,7 +590,7 @@ function Pe(e, t) {
 		return a.json();
 	}, s = () => {
 		let n = location.pathname.slice(t.length).replace(/\/$/, "");
-		je.test(n) && (e.route = {
+		Me.test(n) && (e.route = {
 			prefix: t,
 			path: n
 		});
@@ -601,12 +601,12 @@ function Pe(e, t) {
 		let r = n.data.route?.path;
 		if (typeof r != "string") return;
 		let [i] = r.split("?", 1);
-		if (!je.test(i)) return;
+		if (!Me.test(i)) return;
 		let o = `${t}${i || "/"}${window.parent.location.search}`;
 		if (o === a) return;
 		let c = a === void 0;
 		a = o, (!c || i && i !== "/") && o !== location.pathname + location.search && (history.replaceState(null, "", o), s());
-	}, r), s(), window.parent !== window && Me("home-assistant/subscribe-properties"), (async () => {
+	}, r), s(), window.parent !== window && Ne("home-assistant/subscribe-properties"), (async () => {
 		let t = await o("session"), r = {
 			id: t.id,
 			is_admin: !0
@@ -636,7 +636,7 @@ function Pe(e, t) {
 	};
 }
 // src/icons.ts
-var Fe = {
+var Ie = {
 	"account-plus-outline": "M15,4A4,4 0 0,0 11,8A4,4 0 0,0 15,12A4,4 0 0,0 19,8A4,4 0 0,0 15,4M15,5.9C16.16,5.9 17.1,6.84 17.1,8C17.1,9.16 16.16,10.1 15,10.1A2.1,2.1 0 0,1 12.9,8A2.1,2.1 0 0,1 15,5.9M4,7V10H1V12H4V15H6V12H9V10H6V7H4M15,13C12.33,13 7,14.33 7,17V20H23V17C23,14.33 17.67,13 15,13M15,14.9C17.97,14.9 21.1,16.36 21.1,17V18.1H8.9V17C8.9,16.36 12,14.9 15,14.9Z",
 	"archive-outline": "M20 21H4V10H6V19H18V10H20V21M3 3H21V9H3V3M9.5 11H14.5C14.78 11 15 11.22 15 11.5V13H9V11.5C9 11.22 9.22 11 9.5 11M5 5V7H19V5H5Z",
 	"arrow-left": "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z",
@@ -698,7 +698,7 @@ var Fe = {
 	"video-outline": "M15,8V16H5V8H15M16,6H4A1,1 0 0,0 3,7V17A1,1 0 0,0 4,18H16A1,1 0 0,0 17,17V13.5L21,17.5V6.5L17,10.5V7A1,1 0 0,0 16,6Z",
 	"view-dashboard-outline": "M19,5V7H15V5H19M9,5V11H5V5H9M19,13V19H15V13H19M9,17V19H5V17H9M21,3H13V9H21V3M11,3H3V13H11V3M21,11H13V21H21V11M11,15H3V21H11V15Z",
 	wrench: "M22.7,19L13.6,9.9C14.5,7.6 14,4.9 12.1,3C10.1,1 7.1,0.6 4.7,1.7L9,6L6,9L1.6,4.7C0.4,7.1 0.9,10.1 2.9,12.1C4.8,14 7.5,14.5 9.8,13.6L18.9,22.7C19.3,23.1 19.9,23.1 20.3,22.7L22.6,20.4C23.1,20 23.1,19.3 22.7,19Z"
-}, R = (e) => I() ? D`<svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d=${Fe[e] ?? "M6.03 12.03L8.03 15.5L5.5 18.68L2 12.62L6.03 12.03M17 18V15.29C17.88 14.9 18.5 14.03 18.5 13C18.5 12.43 18.3 11.9 17.97 11.5L19.94 10.35C20.95 9.76 21.3 8.47 20.71 7.46L19.33 5.06C18.74 4.05 17.45 3.7 16.44 4.28L8.31 9C7.36 9.53 7.03 10.75 7.58 11.71L9.08 14.31C9.63 15.26 10.86 15.59 11.81 15.04L13.69 13.96C13.94 14.55 14.41 15.03 15 15.29V18C15 19.1 15.9 20 17 20H22V18H17Z"} fill="currentColor"></path></svg>` : D`<ha-icon icon=${`mdi:${e}`} aria-hidden="true"></ha-icon>`, Ie = o`
+}, L = (e) => F() ? E`<svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d=${Ie[e] ?? "M6.03 12.03L8.03 15.5L5.5 18.68L2 12.62L6.03 12.03M17 18V15.29C17.88 14.9 18.5 14.03 18.5 13C18.5 12.43 18.3 11.9 17.97 11.5L19.94 10.35C20.95 9.76 21.3 8.47 20.71 7.46L19.33 5.06C18.74 4.05 17.45 3.7 16.44 4.28L8.31 9C7.36 9.53 7.03 10.75 7.58 11.71L9.08 14.31C9.63 15.26 10.86 15.59 11.81 15.04L13.69 13.96C13.94 14.55 14.41 15.03 15 15.29V18C15 19.1 15.9 20 17 20H22V18H17Z"} fill="currentColor"></path></svg>` : E`<ha-icon icon=${`mdi:${e}`} aria-hidden="true"></ha-icon>`, Le = o`
   :host {
     display: flex;
     flex-direction: column;
@@ -806,13 +806,13 @@ var Fe = {
     .mobile-nav { display: none; }
     main { padding: 24px; }
   }
-`, z = (e) => e.kind.startsWith("email_") ? "email" : "push";
-function B(e) {
+`, R = (e) => e.kind.startsWith("email_") ? "email" : "push";
+function z(e) {
 	if (e.kind !== "mobile_app_action" || !e.name.startsWith("notify.mobile_app_")) return e.name;
 	let t = e.name.slice(18).replaceAll("_", " ").trim();
 	return t ? t[0].toUpperCase() + t.slice(1) : e.name;
 }
-var Le = () => ({
+var Re = () => ({
 	sleep: [],
 	battery: [],
 	charging: [],
@@ -821,10 +821,10 @@ var Le = () => ({
 	warning: 30,
 	critical: 15
 });
-function V(e) {
+function B(e) {
 	return e === "http_rtsp" ? "HTTP with RTSP fallback" : e === "rtsp" ? "RTSP via Home Assistant" : "HTTP";
 }
-var H = [
+var V = [
 	"General",
 	"Cameras",
 	"Related Entities",
@@ -837,32 +837,32 @@ var H = [
 	"Additional Actions",
 	"Test & Validation",
 	"Review & Activate"
-], U = [
+], H = [
 	2,
 	4,
 	8,
 	12
-], W = (e) => e.startsWith("sensor.") ? ["false", "true"] : ["off", "on"], Re = (e) => ["binary_sensor", "input_boolean"].includes(e.domain) || e.domain === "sensor" && W(e.entity_id).includes(e.state ?? "");
-function ze(e) {
+], U = (e) => e.startsWith("sensor.") ? ["false", "true"] : ["off", "on"], ze = (e) => ["binary_sensor", "input_boolean"].includes(e.domain) || e.domain === "sensor" && U(e.entity_id).includes(e.state ?? "");
+function Be(e) {
 	let t = e.triggers.items, n = t.length <= 100 && t.every((e) => {
 		if (!e.ref || e.kind !== "state" || e.duration || !/^(binary_sensor|input_boolean|sensor)\./.test(e.ref.entity_id)) return !1;
-		let t = W(e.ref.entity_id);
+		let t = U(e.ref.entity_id);
 		return t.includes(e.to_value) && (!e.from_value || t.includes(e.from_value) && e.from_value !== e.to_value);
 	});
 	return e.mode === "quick" && e.cameras.length <= 1 && e.cameras.every((e) => e.ref.id === e.capture.id && e.ref.id === e.live.id && ["unknown", "mains"].includes(e.power)) && ["native", "http_snapshot"].includes(e.capture.method) && e.triggers.mode === "ANY" && e.triggers.mapping === "all" && n && e.notifications.mode === "push" && e.notifications.recipients.length <= 1 && !e.notifications.email_recipients.length && !e.notifications.manual_targets.length && !e.conditions.start && !e.conditions.end && !e.conditions.days.length && !e.conditions.entities.length && !e.notifications.quiet.start && !e.notifications.quiet.end && !e.health.enabled && !e.actions.length;
 }
-var Be = [
+var Ve = [
 	"Custom",
 	"Single Camera Security",
 	"Entrance/Doorbell",
 	"Perimeter Group",
 	"Garage Security",
 	"Technical Monitoring"
-], G = (e) => ({
+], W = (e) => ({
 	id: e.id,
 	entity_id: e.entity_id
 });
-function Ve(e, t) {
+function He(e, t) {
 	let n = e.entities.filter((e) => t.includes(e.id)), r = new Set(n.map((e) => e.device_id).filter(Boolean)), i = e.devices.filter((e) => r.has(e.id)), a = e.entities.filter((e) => e.device_id && r.has(e.device_id)), o = [], s = new Set(n.map((e) => e.area_id).filter(Boolean)), c = new Set(n.flatMap((e) => e.labels)), l = new Set(i.flatMap((e) => e.config_entries));
 	for (let n of e.entities) {
 		if (a.some((e) => e.id === n.id) || t.includes(n.id)) continue;
@@ -877,15 +877,15 @@ function Ve(e, t) {
 		suggestions: o
 	};
 }
-function K(e, t) {
+function G(e, t) {
 	return t.frame_override ? t.frame_override : t.power === "battery" || t.power === "solar" ? 1 : e.capture.frames;
 }
 // src/camera-preview.ts
-var He = "ha-cem-previews-updated", Ue = (e) => !e.disabled && !!e.state && ![
+var Ue = "ha-cem-previews-updated", We = (e) => !e.disabled && !!e.state && ![
 	"off",
 	"unavailable",
 	"unknown"
-].includes(e.state ?? ""), We = class extends P {
+].includes(e.state ?? ""), Ge = class extends N {
 	constructor(...e) {
 		super(...e), this.blocked = !1, this.automatic = !1, this.thumbnailOnly = !1, this._jpeg = "", this._message = "", this._loading = !1, this._request = 0, this.visible = !1, this.onVisibility = () => this.schedule(0);
 	}
@@ -906,7 +906,7 @@ var He = "ha-cem-previews-updated", Ue = (e) => !e.disabled && !!e.state && ![
 		};
 	}
 	static {
-		this.styles = [F, o`
+		this.styles = [P, o`
     :host { display: block; margin-block: 4px 10px; }
     :host([thumbnail-only]) { margin: 0; }
     .still-row { display: flex; align-items: center; gap: 8px; }
@@ -926,10 +926,10 @@ var He = "ha-cem-previews-updated", Ue = (e) => !e.disabled && !!e.state && ![
 	connectedCallback() {
 		super.connectedCallback(), typeof IntersectionObserver < "u" && (this.observer = new IntersectionObserver((e) => {
 			this.visible = !!e.at(-1)?.isIntersecting, this.schedule(0);
-		}), this.observer.observe(this), document.addEventListener("visibilitychange", this.onVisibility), window.addEventListener(He, this.onVisibility));
+		}), this.observer.observe(this), document.addEventListener("visibilitychange", this.onVisibility), window.addEventListener(Ue, this.onVisibility));
 	}
 	disconnectedCallback() {
-		super.disconnectedCallback(), this.observer?.disconnect(), document.removeEventListener("visibilitychange", this.onVisibility), window.removeEventListener(He, this.onVisibility), this.visible = !1, this.reset();
+		super.disconnectedCallback(), this.observer?.disconnect(), document.removeEventListener("visibilitychange", this.onVisibility), window.removeEventListener(Ue, this.onVisibility), this.visible = !1, this.reset();
 	}
 	reset() {
 		clearTimeout(this.refreshTimer), this.refreshTimer = void 0, this._request++, this._jpeg = "", this._message = "", this._loading = !1;
@@ -940,7 +940,7 @@ var He = "ha-cem-previews-updated", Ue = (e) => !e.disabled && !!e.state && ![
 		}, e * 1e3));
 	}
 	get unavailable() {
-		return this.blocked || !Ue(this.entity);
+		return this.blocked || !We(this.entity);
 	}
 	async load(e = !1) {
 		if (!this.api || !e && this.unavailable) return;
@@ -953,7 +953,7 @@ var He = "ha-cem-previews-updated", Ue = (e) => !e.disabled && !!e.state && ![
 		this._loading = !0, e || (this._message = "Loading still…");
 		try {
 			let { jpeg: n, captured_at: r, source: i } = await this.api("camera_preview", "POST", {
-				camera: G(this.entity),
+				camera: W(this.entity),
 				...e ? { automatic: !0 } : { confirmed_local_mains: !0 }
 			});
 			if (t === this._request) {
@@ -969,31 +969,31 @@ var He = "ha-cem-previews-updated", Ue = (e) => !e.disabled && !!e.state && ![
 	}
 	render() {
 		if (!this.entity) return "";
-		let e = D`<div class="still">${this._jpeg ? D`<img width="68" height="44" src=${`data:image/jpeg;base64,${this._jpeg}`} alt=${this.thumbnailOnly ? "" : `Preview of ${this.entity.name}`}>` : this.thumbnailOnly ? R("cctv") : ""}</div>`;
-		return this.thumbnailOnly ? e : this.api ? D`<div class="still-row"><button type="button" ?disabled=${this.unavailable || this._loading} @click=${() => void this.load()}>${R("image-outline")}Preview still</button>
+		let e = E`<div class="still">${this._jpeg ? E`<img width="68" height="44" src=${`data:image/jpeg;base64,${this._jpeg}`} alt=${this.thumbnailOnly ? "" : `Preview of ${this.entity.name}`}>` : this.thumbnailOnly ? L("cctv") : ""}</div>`;
+		return this.thumbnailOnly ? e : this.api ? E`<div class="still-row"><button type="button" ?disabled=${this.unavailable || this._loading} @click=${() => void this.load()}>${L("image-outline")}Preview still</button>
       ${e}</div>
-      ${this._message ? D`<small role="status">${this._message}</small>` : ""}` : "";
+      ${this._message ? E`<small role="status">${this._message}</small>` : ""}` : "";
 	}
 };
-customElements.get("ha-cem-camera-preview") || customElements.define("ha-cem-camera-preview", We);
+customElements.get("ha-cem-camera-preview") || customElements.define("ha-cem-camera-preview", Ge);
 // src/types.ts
-function Ge(e) {
+function Ke(e) {
 	if (!e || typeof e != "object") return !1;
 	let t = e;
 	return t.schema_version === 1 && typeof t.integration_version == "string" && typeof t.milestone == "string" && t.monitoring_available === !0;
 }
 // node_modules/lit-html/directive.js
-var Ke = {
+var qe = {
 	ATTRIBUTE: 1,
 	CHILD: 2,
 	PROPERTY: 3,
 	BOOLEAN_ATTRIBUTE: 4,
 	EVENT: 5,
 	ELEMENT: 6
-}, qe = (e) => (...t) => ({
+}, Je = (e) => (...t) => ({
 	_$litDirective$: e,
 	values: t
-}), Je = class {
+}), Ye = class {
 	constructor(e) {}
 	get _$AU() {
 		return this._$AM._$AU;
@@ -1007,9 +1007,9 @@ var Ke = {
 	update(e, t) {
 		return this.render(...t);
 	}
-}, { I: Ye } = De, Xe = (e) => e, Ze = () => document.createComment(""), q = (e, t, n) => {
+}, { I: Xe } = Oe, Ze = (e) => e, Qe = () => document.createComment(""), K = (e, t, n) => {
 	let r = e._$AA.parentNode, i = t === void 0 ? e._$AB : t._$AA;
-	if (n === void 0) n = new Ye(r.insertBefore(Ze(), i), r.insertBefore(Ze(), i), e, e.options);
+	if (n === void 0) n = new Xe(r.insertBefore(Qe(), i), r.insertBefore(Qe(), i), e, e.options);
 	else {
 		let t = n._$AB.nextSibling, a = n._$AM, o = a !== e;
 		if (o) {
@@ -1019,21 +1019,21 @@ var Ke = {
 		if (t !== i || o) {
 			let e = n._$AA;
 			for (; e !== t;) {
-				let t = Xe(e).nextSibling;
-				Xe(r).insertBefore(e, i), e = t;
+				let t = Ze(e).nextSibling;
+				Ze(r).insertBefore(e, i), e = t;
 			}
 		}
 	}
 	return n;
-}, J = (e, t, n = e) => (e._$AI(t, n), e), Qe = {}, $e = (e, t = Qe) => e._$AH = t, et = (e) => e._$AH, tt = (e) => {
+}, q = (e, t, n = e) => (e._$AI(t, n), e), $e = {}, et = (e, t = $e) => e._$AH = t, tt = (e) => e._$AH, nt = (e) => {
 	e._$AR(), e._$AA.remove();
-}, nt = (e, t, n) => {
+}, rt = (e, t, n) => {
 	let r = /* @__PURE__ */ new Map();
 	for (let i = t; i <= n; i++) r.set(e[i], i);
 	return r;
-}, Y = qe(class extends Je {
+}, J = Je(class extends Ye {
 	constructor(e) {
-		if (super(e), e.type !== Ke.CHILD) throw Error("repeat() can only be used in text expressions");
+		if (super(e), e.type !== qe.CHILD) throw Error("repeat() can only be used in text expressions");
 	}
 	dt(e, t, n) {
 		let r;
@@ -1049,36 +1049,36 @@ var Ke = {
 		return this.dt(e, t, n).values;
 	}
 	update(e, [t, n, r]) {
-		let i = et(e), { values: a, keys: o } = this.dt(t, n, r);
+		let i = tt(e), { values: a, keys: o } = this.dt(t, n, r);
 		if (!Array.isArray(i)) return this.ut = o, a;
 		let s = this.ut ??= [], c = [], l, u, d = 0, f = i.length - 1, p = 0, m = a.length - 1;
 		for (; d <= f && p <= m;) if (i[d] === null) d++;
 		else if (i[f] === null) f--;
-		else if (s[d] === o[p]) c[p] = J(i[d], a[p]), d++, p++;
-		else if (s[f] === o[m]) c[m] = J(i[f], a[m]), f--, m--;
-		else if (s[d] === o[m]) c[m] = J(i[d], a[m]), q(e, c[m + 1], i[d]), d++, m--;
-		else if (s[f] === o[p]) c[p] = J(i[f], a[p]), q(e, i[d], i[f]), f--, p++;
-		else if (l === void 0 && (l = nt(o, p, m), u = nt(s, d, f)), l.has(s[d])) {
+		else if (s[d] === o[p]) c[p] = q(i[d], a[p]), d++, p++;
+		else if (s[f] === o[m]) c[m] = q(i[f], a[m]), f--, m--;
+		else if (s[d] === o[m]) c[m] = q(i[d], a[m]), K(e, c[m + 1], i[d]), d++, m--;
+		else if (s[f] === o[p]) c[p] = q(i[f], a[p]), K(e, i[d], i[f]), f--, p++;
+		else if (l === void 0 && (l = rt(o, p, m), u = rt(s, d, f)), l.has(s[d])) {
 			if (l.has(s[f])) {
 				let t = u.get(o[p]), n = t === void 0 ? null : i[t];
 				if (n === null) {
-					let t = q(e, i[d]);
-					J(t, a[p]), c[p] = t;
-				} else c[p] = J(n, a[p]), q(e, i[d], n), i[t] = null;
+					let t = K(e, i[d]);
+					q(t, a[p]), c[p] = t;
+				} else c[p] = q(n, a[p]), K(e, i[d], n), i[t] = null;
 				p++;
-			} else tt(i[f]), f--;
-		} else tt(i[d]), d++;
+			} else nt(i[f]), f--;
+		} else nt(i[d]), d++;
 		for (; p <= m;) {
-			let t = q(e, c[m + 1]);
-			J(t, a[p]), c[p++] = t;
+			let t = K(e, c[m + 1]);
+			q(t, a[p]), c[p++] = t;
 		}
 		for (; d <= f;) {
 			let e = i[d++];
-			e !== null && tt(e);
+			e !== null && nt(e);
 		}
-		return this.ut = o, $e(e, c), O;
+		return this.ut = o, et(e, c), D;
 	}
-}), rt = class extends P {
+}), it = class extends N {
 	constructor(...e) {
 		super(...e), this.rows = [], this.selected = [], this.previewBlocked = [], this.groupByDevice = !1, this.title = "Select entities", this._query = "", this._limit = 50;
 	}
@@ -1097,17 +1097,17 @@ var Ke = {
 		};
 	}
 	static {
-		this.styles = F;
+		this.styles = P;
 	}
 	render() {
 		let e = this.rows.filter((e) => `${e.name} ${e.entity_id} ${e.domain} ${e.integration}`.toLowerCase().includes(this._query.toLowerCase())), t = new Map(this.catalog?.devices.map((e) => [e.id, e.name])), n = new Map(this.catalog?.areas.map((e) => [e.id, e.name])), r = (e) => `${t.get(e.device_id) ?? "Unregistered device"} · ${e.domain}`;
-		return this.groupByDevice && e.sort((e, t) => r(e).localeCompare(r(t))), D`<label class="field">Search ${this.title.toLowerCase()}
+		return this.groupByDevice && e.sort((e, t) => r(e).localeCompare(r(t))), E`<label class="field">Search ${this.title.toLowerCase()}
       <input type="search" .value=${this._query} @input=${(e) => {
 			this._query = e.target.value, this._limit = 50;
 		}}>
     </label><p class="muted">${e.length} matches • ${this.selected.length} selected</p>
-    ${e.length ? Y(e.slice(0, this._limit), (e) => e.id, (i, a) => D`
-      ${this.groupByDevice && (!a || r(i) !== r(e[a - 1])) ? D`<h4>${r(i)}</h4>` : ""}
+    ${e.length ? J(e.slice(0, this._limit), (e) => e.id, (i, a) => E`
+      ${this.groupByDevice && (!a || r(i) !== r(e[a - 1])) ? E`<h4>${r(i)}</h4>` : ""}
       <div class="entity">
       <label class="check"><input type="checkbox" .checked=${this.selected.some((e) => e.id === i.id)}
         aria-label=${`Select ${i.entity_id}`} @change=${() => this.dispatchEvent(new CustomEvent("entity-toggle", {
@@ -1116,29 +1116,29 @@ var Ke = {
 			composed: !0
 		}))}>
         <span><strong>${i.name}</strong><br><small>${i.entity_id} • ${i.state ?? "No state"} • ${i.integration}</small>
-          ${i.domain === "camera" && this.catalog ? D`<small>${t.get(i.device_id) ?? "No registered device"} • ${n.get(i.area_id) ?? "No area"} • Capture capability unverified</small>` : ""}
-          ${i.flags.map((e) => D`<span class="badge">${e}</span>`)}
-          ${i.actionable ? D`<small>Control reference only — selecting it performs no action.</small>` : ""}
+          ${i.domain === "camera" && this.catalog ? E`<small>${t.get(i.device_id) ?? "No registered device"} • ${n.get(i.area_id) ?? "No area"} • Capture capability unverified</small>` : ""}
+          ${i.flags.map((e) => E`<span class="badge">${e}</span>`)}
+          ${i.actionable ? E`<small>Control reference only — selecting it performs no action.</small>` : ""}
         </span></label>
-      ${i.domain === "camera" && this.previewApi ? D`<ha-cem-camera-preview .entity=${i} .api=${this.previewApi} .blocked=${this.previewBlocked.includes(i.id)}
+      ${i.domain === "camera" && this.previewApi ? E`<ha-cem-camera-preview .entity=${i} .api=${this.previewApi} .blocked=${this.previewBlocked.includes(i.id)}
         .automatic=${this.previewCameras?.some((e) => e.id === i.id && e.entity_id === i.entity_id) ?? !1}></ha-cem-camera-preview>` : ""}
       <details><summary>Entity details</summary><p>${i.category || "No category"} • features ${i.supported_features} • ${i.last_updated ?? "No state timestamp"}</p>
         <pre>${JSON.stringify(i.attributes, null, 2)}</pre>
         <p class="muted">Registered domain actions (not executed or device-verified): ${i.actions.join(", ") || "None"}</p>
-      </details></div>`) : D`<p>No matching entities. Registry-only and disabled entries appear when registered; they are never enabled automatically.</p>`}
-    ${e.length > this._limit ? D`<p>Showing ${this._limit} of ${e.length} matches.</p><button @click=${() => this._limit += 50}>${R("chevron-down")}Show more entities</button>` : ""}`;
+      </details></div>`) : E`<p>No matching entities. Registry-only and disabled entries appear when registered; they are never enabled automatically.</p>`}
+    ${e.length > this._limit ? E`<p>Showing ${this._limit} of ${e.length} matches.</p><button @click=${() => this._limit += 50}>${L("chevron-down")}Show more entities</button>` : ""}`;
 	}
 };
-customElements.get("ha-cem-entity-picker") || customElements.define("ha-cem-entity-picker", rt);
+customElements.get("ha-cem-entity-picker") || customElements.define("ha-cem-entity-picker", it);
 // src/rule-replay.ts
-var it = () => ({
+var at = () => ({
 	trigger: 1,
 	at: 0,
 	before: "",
 	after: ""
-}), at = class extends P {
+}), ot = class extends N {
 	constructor(...e) {
-		super(...e), this.busy = !1, this.samples = [it()], this.overrides = {};
+		super(...e), this.busy = !1, this.samples = [at()], this.overrides = {};
 	}
 	static {
 		this.properties = {
@@ -1151,7 +1151,7 @@ var it = () => ({
 		};
 	}
 	static {
-		this.styles = F;
+		this.styles = P;
 	}
 	submit(e) {
 		e.preventDefault();
@@ -1196,56 +1196,56 @@ var it = () => ({
 		}));
 	}
 	render() {
-		return this.triggers.length ? D`<h3>Dry-run Rule</h3>
+		return this.triggers.length ? E`<h3>Dry-run Rule</h3>
       <p>Enter synthetic signals in time order. Conditions use current HA states unless you enter an override. The report lists any matching cameras and planned actions.</p>
       <form @submit=${this.submit}>
         <div class="grid"><label class="field">Start time (ISO 8601, optional)<input name="start" maxlength="40" placeholder="2026-12-03T18:00:00Z"></label>
         <label class="field">Run through second<input name="until" type="number" min="0" max="86400" value="60" required></label></div>
         ${this.samples.map((e, t) => {
 			let n = this.triggers[e.trigger - 1];
-			return D`<fieldset><legend>Signal ${t + 1}</legend><div class="grid">
+			return E`<fieldset><legend>Signal ${t + 1}</legend><div class="grid">
             <label class="field">Source trigger<select @change=${(e) => this.set(t, { trigger: Number(e.target.value) })}>
-              ${this.triggers.map((t, n) => D`<option value=${n + 1} .selected=${e.trigger === n + 1}>${n + 1}. ${t.label || t.ref?.entity_id || t.event_type || "Unconfigured"}</option>`)}</select></label>
+              ${this.triggers.map((t, n) => E`<option value=${n + 1} .selected=${e.trigger === n + 1}>${n + 1}. ${t.label || t.ref?.entity_id || t.event_type || "Unconfigured"}</option>`)}</select></label>
             <label class="field">Offset seconds<input type="number" min="0" max="86400" .value=${String(e.at)} required @change=${(e) => this.set(t, { at: Number(e.target.value) })}></label>
-            ${n?.kind === "bus" ? "" : D`
-              ${n?.kind === "event" ? "" : D`<label class="field">Before<input maxlength="255" .value=${e.before} @change=${(e) => this.set(t, { before: e.target.value })}></label>`}
+            ${n?.kind === "bus" ? "" : E`
+              ${n?.kind === "event" ? "" : E`<label class="field">Before<input maxlength="255" .value=${e.before} @change=${(e) => this.set(t, { before: e.target.value })}></label>`}
               <label class="field">${n?.kind === "event" ? "Event value" : "After"}<input maxlength="255" .value=${e.after} @change=${(e) => this.set(t, { after: e.target.value })}></label>`}
-            </div>${this.samples.length > 1 ? D`<button type="button" @click=${() => {
+            </div>${this.samples.length > 1 ? E`<button type="button" @click=${() => {
 				this.samples = this.samples.filter((e, n) => n !== t);
-			}}>${R("minus-circle-outline")}Remove signal ${t + 1}</button>` : ""}</fieldset>`;
+			}}>${L("minus-circle-outline")}Remove signal ${t + 1}</button>` : ""}</fieldset>`;
 		})}
-        ${this.conditionRefs.length ? D`<details><summary>Override condition states</summary>${this.conditionRefs.map((e) => D`<label class="field">${e.entity_id}<input maxlength="255" placeholder="Use current state" @change=${(t) => {
+        ${this.conditionRefs.length ? E`<details><summary>Override condition states</summary>${this.conditionRefs.map((e) => E`<label class="field">${e.entity_id}<input maxlength="255" placeholder="Use current state" @change=${(t) => {
 			this.overrides = {
 				...this.overrides,
 				[e.id]: t.target.value
 			};
 		}}></label>`)}</details>` : ""}
         <div class="buttons"><button type="button" ?disabled=${this.samples.length >= 16} @click=${() => {
-			this.samples = [...this.samples, it()];
-		}}>${R("plus-circle-outline")}Add signal</button>
-        <button class="primary" type="submit" ?disabled=${this.busy || this.samples.some((e) => e.trigger > this.triggers.length)}>${R("play-circle-outline")}Run dry run</button></div>
+			this.samples = [...this.samples, at()];
+		}}>${L("plus-circle-outline")}Add signal</button>
+        <button class="primary" type="submit" ?disabled=${this.busy || this.samples.some((e) => e.trigger > this.triggers.length)}>${L("play-circle-outline")}Run dry run</button></div>
       </form>
-      ${this.result ? D`<section aria-label="Dry-run results"><h3>Simulated results</h3>${this.result.results.map((e) => D`<article class="card">
+      ${this.result ? E`<section aria-label="Dry-run results"><h3>Simulated results</h3>${this.result.results.map((e) => E`<article class="card">
         <p>+${e.offset}s · <strong>${e.status.replaceAll("_", " ")}</strong></p>
-        ${e.sources?.length ? D`<p>Signals: ${e.sources.map((e) => e.label).join(", ")}</p>` : ""}
-        ${e.conditions?.length ? D`<ul>${e.conditions.map((e) => D`<li>${e.input}: ${e.result}</li>`)}</ul>` : ""}
-        ${e.planned ? D`<p>Planned capture: ${e.planned.capture} for ${e.camera_ids?.length ?? 0} camera(s). Planned destinations: ${e.planned.destinations.join(", ") || "None"}. Scripts: ${e.planned.scripts.join(", ") || "None"}.</p>` : ""}
-      </article>`)}</section>` : ""}` : D`<p>Add a trigger to run a dry run.</p>`;
+        ${e.sources?.length ? E`<p>Signals: ${e.sources.map((e) => e.label).join(", ")}</p>` : ""}
+        ${e.conditions?.length ? E`<ul>${e.conditions.map((e) => E`<li>${e.input}: ${e.result}</li>`)}</ul>` : ""}
+        ${e.planned ? E`<p>Planned capture: ${e.planned.capture} for ${e.camera_ids?.length ?? 0} camera(s). Planned destinations: ${e.planned.destinations.join(", ") || "None"}. Scripts: ${e.planned.scripts.join(", ") || "None"}.</p>` : ""}
+      </article>`)}</section>` : ""}` : E`<p>Add a trigger to run a dry run.</p>`;
 	}
 };
-customElements.get("ha-cem-rule-replay") || customElements.define("ha-cem-rule-replay", at);
+customElements.get("ha-cem-rule-replay") || customElements.define("ha-cem-rule-replay", ot);
 // src/quick-setup.ts
-var ot = [
+var st = [
 	"Camera",
 	"Sensor",
 	"Push",
 	"Review"
-], st = 30, ct = (e) => e && !e.disabled && e.state !== null && !["unknown", "unavailable"].includes(e.state), lt = class extends P {
+], ct = 30, lt = (e) => e && !e.disabled && e.state !== null && !["unknown", "unavailable"].includes(e.state), ut = class extends N {
 	constructor(...e) {
 		super(...e), this.step = 2, this.busy = !1, this.saved = !1, this.canApply = !1, this.isTemplate = !1, this.testEvent = "", this.pushResult = "", this._queries = {
 			camera: "",
 			sensor: ""
-		}, this._cameraLimit = st, this._addingTrigger = !1;
+		}, this._cameraLimit = ct, this._addingTrigger = !1;
 	}
 	static {
 		this.properties = {
@@ -1270,7 +1270,7 @@ var ot = [
 		};
 	}
 	static {
-		this.styles = [F, o`
+		this.styles = [P, o`
     :host { display: block; max-width: 760px; }
     h2 { margin: 0; }
     header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-block: 18px 12px; }
@@ -1334,21 +1334,21 @@ var ot = [
 			this._queries = {
 				...this._queries,
 				[e]: t
-			}, e === "camera" && (this._cameraLimit = st);
+			}, e === "camera" && (this._cameraLimit = ct);
 		}, s = `quick-${e}-search`;
 		return {
 			visible: t.filter((e) => e.id === n || a.has(e.id)),
-			field: D`<div class="picker-search">
+			field: E`<div class="picker-search">
         <label for=${s}>Search ${e}s</label>
         <div class="search-line">
           <input id=${s} type="search" autocomplete="off" autocapitalize="off" spellcheck="false"
             placeholder="Name or entity ID" .value=${r}
             @input=${(e) => o(e.target.value)}>
-          ${r ? D`<button type="button" aria-label=${`Clear ${e} search`} @click=${() => {
+          ${r ? E`<button type="button" aria-label=${`Clear ${e} search`} @click=${() => {
 				o(""), this.shadowRoot?.getElementById(s)?.focus();
-			}}>${R("close")}</button>` : ""}
+			}}>${L("close")}</button>` : ""}
         </div>
-        ${i.length && !a.size ? D`<small role="status">No matching ${e}s.</small>` : ""}
+        ${i.length && !a.size ? E`<small role="status">No matching ${e}s.</small>` : ""}
       </div>`
 		};
 	}
@@ -1358,7 +1358,7 @@ var ot = [
 	}
 	chooseCamera(e) {
 		this.closeCameraPicker(), this.profile.cameras[0]?.ref.id !== e?.id && this.change((t) => {
-			let n = e && G(e);
+			let n = e && W(e);
 			t.cameras = n ? [{
 				ref: n,
 				capture: n,
@@ -1369,40 +1369,40 @@ var ot = [
 				frame_override: 0,
 				request_budget: 0,
 				request_warning_percent: 80,
-				power_status: Le()
+				power_status: Re()
 			}] : [], t.primary_camera_id = n?.id ?? "", this.httpSnapshots?.some((e) => e.id === n?.id) || (t.capture.method = "native"), e && !t.name.trim() && (t.name = `${e.name} monitoring`.slice(0, 120));
 		});
 	}
 	cameraPicker(e, t) {
-		let n = e.find((e) => e.id === t?.id), r = this.entitySearch("camera", e, t?.id), i = n ? [n, ...r.visible.filter((e) => e.id !== n.id)] : r.visible, a = (e) => D`<ha-cem-camera-preview .entity=${e} .api=${this.previewApi} thumbnail-only></ha-cem-camera-preview>`, o = (e) => D`<span class="camera-caption">${e.name}<small>${e.entity_id}</small></span>`;
-		return D`<div class="camera-field">
+		let n = e.find((e) => e.id === t?.id), r = this.entitySearch("camera", e, t?.id), i = n ? [n, ...r.visible.filter((e) => e.id !== n.id)] : r.visible, a = (e) => E`<ha-cem-camera-preview .entity=${e} .api=${this.previewApi} thumbnail-only></ha-cem-camera-preview>`, o = (e) => E`<span class="camera-caption">${e.name}<small>${e.entity_id}</small></span>`;
+		return E`<div class="camera-field">
       <span class="camera-label" id="quick-camera-label">Camera</span>
       <details class="camera-picker" @keydown=${(e) => {
 			e.key === "Escape" && (e.stopPropagation(), this.closeCameraPicker());
 		}}>
         <summary aria-labelledby="quick-camera-label quick-camera-choice" id="quick-camera-choice">
-          ${n ? D`${a(n)}${o(n)}` : D`<span class="camera-caption">${t ? `Unavailable: ${t.entity_id}` : "Choose a camera"}</span>`}
-          <span class="chevron">${R("chevron-down")}</span>
+          ${n ? E`${a(n)}${o(n)}` : E`<span class="camera-caption">${t ? `Unavailable: ${t.entity_id}` : "Choose a camera"}</span>`}
+          <span class="chevron">${L("chevron-down")}</span>
         </summary>
         ${r.field}
-        ${i.length ? D`<div class="camera-choices" role="group" aria-label="Available cameras">
-          ${Y(i.slice(0, this._cameraLimit), (e) => e.id, (e) => D`
+        ${i.length ? E`<div class="camera-choices" role="group" aria-label="Available cameras">
+          ${J(i.slice(0, this._cameraLimit), (e) => e.id, (e) => E`
             <button type="button" class="camera-choice" data-camera-id=${e.id} aria-pressed=${e.id === n?.id}
               @click=${() => this.chooseCamera(e)}>${a(e)}${o(e)}</button>`)}
-          ${i.length > this._cameraLimit ? D`<button type="button" @click=${() => this._cameraLimit += st}>Show more cameras</button>` : ""}
+          ${i.length > this._cameraLimit ? E`<button type="button" @click=${() => this._cameraLimit += ct}>Show more cameras</button>` : ""}
         </div>` : ""}
-        ${t ? D`<button type="button" class="camera-clear" @click=${() => this.chooseCamera()}>Clear camera selection</button>` : ""}
+        ${t ? E`<button type="button" class="camera-clear" @click=${() => this.chooseCamera()}>Clear camera selection</button>` : ""}
       </details>
     </div>`;
 	}
 	cameraStep() {
 		let e = this.profile.cameras[0], t = this.httpSnapshots?.find((t) => t.id === e?.capture.id), n = this.catalog.entities.filter((e) => e.domain === "camera" && !e.disabled);
-		return D`<label class="field">Profile name<input maxlength="120" .value=${this.profile.name}
+		return E`<label class="field">Profile name<input maxlength="120" .value=${this.profile.name}
       @input=${(e) => this.change((t) => {
 			t.name = e.target.value;
 		})}></label>
       ${this.cameraPicker(n, e?.ref)}
-      ${e ? D`<div class="grid"><label class="field">Power source<select .value=${e.power} @change=${(e) => {
+      ${e ? E`<div class="grid"><label class="field">Power source<select .value=${e.power} @change=${(e) => {
 			let t = e.target.value;
 			this.change((e) => {
 				e.cameras[0].power = t;
@@ -1412,7 +1412,7 @@ var ot = [
 			["mains", "Always powered"],
 			["battery", "Battery"],
 			["solar", "Solar"]
-		].map(([t, n]) => D`<option value=${t} .selected=${t === e.power}>${n}</option>`)}</select></label>
+		].map(([t, n]) => E`<option value=${t} .selected=${t === e.power}>${n}</option>`)}</select></label>
         <label class="field">Connection<select .value=${e.connection} @change=${(e) => {
 			let t = e.target.value;
 			this.change((e) => {
@@ -1424,8 +1424,8 @@ var ot = [
 			["local_hub", "Local recorder or hub"],
 			["cloud", "Cloud"],
 			["hybrid", "Hybrid"]
-		].map(([t, n]) => D`<option value=${t} .selected=${t === e.connection}>${n}</option>`)}</select></label></div>
-        ${t || this.profile.capture.method === "http_snapshot" ? D`<label class="field">Snapshot source
+		].map(([t, n]) => E`<option value=${t} .selected=${t === e.connection}>${n}</option>`)}</select></label></div>
+        ${t || this.profile.capture.method === "http_snapshot" ? E`<label class="field">Snapshot source
           <select .value=${this.profile.capture.method} @change=${(e) => {
 			let t = e.target.value === "http_snapshot" ? "http_snapshot" : "native";
 			this.change((e) => {
@@ -1433,14 +1433,14 @@ var ot = [
 			});
 		}}>
             <option value="native">Home Assistant snapshot</option>
-            <option value="http_snapshot" ?disabled=${!t}>${t ? `Verified snapshot · ${V(t.protocol)} · Channel ${t.channel}` : "Verified snapshot source missing"}</option>
+            <option value="http_snapshot" ?disabled=${!t}>${t ? `Verified snapshot · ${B(t.protocol)} · Channel ${t.channel}` : "Verified snapshot source missing"}</option>
           </select></label>` : ""}
-        ${["battery", "solar"].includes(e.power) || ["cloud", "hybrid"].includes(e.connection) ? D`<p class="notice">Use Advanced Setup for a power-aware or cloud capture plan.</p>` : ""}` : ""}`;
+        ${["battery", "solar"].includes(e.power) || ["cloud", "hybrid"].includes(e.connection) ? E`<p class="notice">Use Advanced Setup for a power-aware or cloud capture plan.</p>` : ""}` : ""}`;
 	}
 	sensorField(e, t, n, r, i) {
-		let a = e?.ref, o = new Set(this.profile.triggers.items.filter((t) => t !== e).map((e) => e.ref?.id)), s = n.filter((e) => e.id === a?.id || r.has(e.id) && !o.has(e.id)), c = s.filter((e) => i && e.device_id === i), l = s.filter((e) => !i || e.device_id !== i), u = (e) => Y(e, (e) => e.id, (e) => D`
-      <option value=${e.id} .selected=${e.id === a?.id}>${e.name} · ${e.entity_id}</option>`), d = t ? `Trigger sensor ${t + 1}` : "Trigger sensor", f = W(a?.entity_id ?? "");
-		return D`<div class="trigger">
+		let a = e?.ref, o = new Set(this.profile.triggers.items.filter((t) => t !== e).map((e) => e.ref?.id)), s = n.filter((e) => e.id === a?.id || r.has(e.id) && !o.has(e.id)), c = s.filter((e) => i && e.device_id === i), l = s.filter((e) => !i || e.device_id !== i), u = (e) => J(e, (e) => e.id, (e) => E`
+      <option value=${e.id} .selected=${e.id === a?.id}>${e.name} · ${e.entity_id}</option>`), d = t ? `Trigger sensor ${t + 1}` : "Trigger sensor", f = U(a?.entity_id ?? "");
+		return E`<div class="trigger">
       <label class="field">${d}<select id=${`trigger-sensor-${t}`} aria-label=${d} .value=${a?.id ?? ""}
         @change=${(n) => {
 			let r = s.find((e) => e.id === n.target.value);
@@ -1449,9 +1449,9 @@ var ot = [
 					e && n.triggers.items.splice(t, 1);
 					return;
 				}
-				let i = G(r);
+				let i = W(r);
 				n.entities.some((e) => e.id === i.id) || n.entities.push(i);
-				let [o, s] = W(i.entity_id), c = e?.to_value === o ? o : s, l = r.domain === "sensor" ? c === s ? o : s : "";
+				let [o, s] = U(i.entity_id), c = e?.to_value === o ? o : s, l = r.domain === "sensor" ? c === s ? o : s : "";
 				n.triggers.items[t] = {
 					ref: i,
 					label: r.name.slice(0, 120),
@@ -1467,17 +1467,17 @@ var ot = [
 			});
 		}}>
         <option value="" .selected=${!a}>${a ? "Remove this trigger" : "Choose a sensor"}</option>
-        ${a && !s.some((e) => e.id === a.id) ? D`<option value=${a.id} selected>Unavailable: ${a.entity_id}</option>` : ""}
-        ${c.length ? D`<optgroup label="Same device as camera">${u(c)}</optgroup>` : ""}
-        ${l.length ? D`<optgroup label="Other sensors and helpers">${u(l)}</optgroup>` : ""}
+        ${a && !s.some((e) => e.id === a.id) ? E`<option value=${a.id} selected>Unavailable: ${a.entity_id}</option>` : ""}
+        ${c.length ? E`<optgroup label="Same device as camera">${u(c)}</optgroup>` : ""}
+        ${l.length ? E`<optgroup label="Other sensors and helpers">${u(l)}</optgroup>` : ""}
       </select></label>
-      ${e ? D`<label class="field">Changes to<select .value=${e.to_value} @change=${(e) => {
+      ${e ? E`<label class="field">Changes to<select .value=${e.to_value} @change=${(e) => {
 			let n = e.target.value;
 			this.change((e) => {
 				let r = e.triggers.items[t];
 				r.to_value = n, r.from_value === n && (r.from_value = f.find((e) => e !== n) ?? "");
 			});
-		}}>${f.map((t) => D`<option value=${t} .selected=${e.to_value === t}>${t}</option>`)}</select></label>
+		}}>${f.map((t) => E`<option value=${t} .selected=${e.to_value === t}>${t}</option>`)}</select></label>
       <details><summary>Trigger options</summary>
         <label class="field">Previous state<select .value=${e.from_value} @change=${(e) => {
 			let n = e.target.value;
@@ -1486,7 +1486,7 @@ var ot = [
 			});
 		}}>
           <option value="" .selected=${!e.from_value}>Any available state</option>
-          ${f.filter((t) => t !== e.to_value).map((t) => D`
+          ${f.filter((t) => t !== e.to_value).map((t) => E`
             <option value=${t} .selected=${e.from_value === t}>${t}</option>`)}
         </select></label>
         <label class="field">Event label<input maxlength="120" .value=${e.label ?? ""} @input=${(e) => {
@@ -1499,35 +1499,35 @@ var ot = [
     </div>`;
 	}
 	sensorStep() {
-		let e = this.profile.triggers.items, t = new Set(e.map((e) => e.ref?.id)), n = this.catalog.entities.filter((e) => !e.disabled && (Re(e) || t.has(e.id))), r = this.entitySearch("sensor", n), i = new Set(r.visible.map((e) => e.id)), a = this.catalog.entities.find((e) => e.id === this.profile.primary_camera_id)?.device_id;
-		return D`${r.field}
+		let e = this.profile.triggers.items, t = new Set(e.map((e) => e.ref?.id)), n = this.catalog.entities.filter((e) => !e.disabled && (ze(e) || t.has(e.id))), r = this.entitySearch("sensor", n), i = new Set(r.visible.map((e) => e.id)), a = this.catalog.entities.find((e) => e.id === this.profile.primary_camera_id)?.device_id;
+		return E`${r.field}
       ${e.map((e, t) => this.sensorField(e, t, n, i, a))}
       ${!e.length || this._addingTrigger ? this.sensorField(void 0, e.length, n, i, a) : ""}
-      ${e.length && e.length < 100 && !this._addingTrigger ? D`
+      ${e.length && e.length < 100 && !this._addingTrigger ? E`
         <button type="button" class="add-trigger" @click=${async () => {
 			this._addingTrigger = !0, await this.updateComplete, this.shadowRoot?.getElementById(`trigger-sensor-${e.length}`)?.focus();
-		}}>${R("playlist-plus")}Add trigger</button>` : ""}
-      ${e.length > 1 ? D`<p>Any of these triggers can start capture.</p>` : ""}`;
+		}}>${L("playlist-plus")}Add trigger</button>` : ""}
+      ${e.length > 1 ? E`<p>Any of these triggers can start capture.</p>` : ""}`;
 	}
 	pushStep() {
-		let e = this.catalog.recipients.filter((e) => e.usable && z(e) === "push"), t = this.profile.notifications.recipients[0] ?? "", n = e.some((e) => e.id === t && e.kind === "mobile_app_action"), r = this.profile.notifications.mappings.find((e) => e.destination_id === t), i = (e, n) => this.change((r) => {
+		let e = this.catalog.recipients.filter((e) => e.usable && R(e) === "push"), t = this.profile.notifications.recipients[0] ?? "", n = e.some((e) => e.id === t && e.kind === "mobile_app_action"), r = this.profile.notifications.mappings.find((e) => e.destination_id === t), i = (e, n) => this.change((r) => {
 			r.notifications.mappings = e ? [{
 				device_id: e,
 				destination_id: t,
 				platform: n
 			}] : [];
 		});
-		return D`<label class="field">Push recipient<select .value=${t} @change=${(e) => this.change((t) => {
+		return E`<label class="field">Push recipient<select .value=${t} @change=${(e) => this.change((t) => {
 			let n = e.target.value;
 			t.notifications.recipients = n ? [n] : [], t.notifications.mappings = t.notifications.mappings.filter((e) => e.destination_id === n);
 		})}><option value="" .selected=${!t}>Choose a destination</option>
-      ${t && !e.some((e) => e.id === t) ? D`<option value=${t} selected>Unavailable: ${t}</option>` : ""}
-      ${e.map((e) => D`<option value=${e.id} .selected=${e.id === t}>${B(e)}</option>`)}</select></label>
-      ${e.length ? "" : D`<p>No push destinations are available. <a href=${L("/recipients")}>Open Notification Recipients</a></p>`}
-      ${n ? D`<details class="secondary"><summary>Companion settings for Android buttons${r?.platform === "android" ? " · configured" : ""}</summary>
+      ${t && !e.some((e) => e.id === t) ? E`<option value=${t} selected>Unavailable: ${t}</option>` : ""}
+      ${e.map((e) => E`<option value=${e.id} .selected=${e.id === t}>${z(e)}</option>`)}</select></label>
+      ${e.length ? "" : E`<p>No push destinations are available. <a href=${I("/recipients")}>Open Notification Recipients</a></p>`}
+      ${n ? E`<details class="secondary"><summary>Companion settings for Android buttons${r?.platform === "android" ? " · configured" : ""}</summary>
         <label class="field">Registered device<select .value=${r?.device_id ?? ""} @change=${(e) => i(e.target.value, "unknown")}>
           <option value="" .selected=${!r}>Choose the matching Companion device</option>
-          ${this.catalog.mobile_devices.map((e) => D`<option value=${e.id} .selected=${r?.device_id === e.id}>${e.name}</option>`)}</select></label>
+          ${this.catalog.mobile_devices.map((e) => E`<option value=${e.id} .selected=${r?.device_id === e.id}>${e.name}</option>`)}</select></label>
         <label class="field">Platform<select ?disabled=${!r} .value=${r?.platform ?? "unknown"} @change=${(e) => {
 			r && i(r.device_id, e.target.value);
 		}}><option value="unknown" .selected=${!r || r.platform === "unknown"}>Choose platform</option><option value="android" .selected=${r?.platform === "android"}>Android</option><option value="ios" .selected=${r?.platform === "ios"}>iOS</option></select></label></details>` : ""}`;
@@ -1536,54 +1536,54 @@ var ot = [
 		let e = this.profile.cameras[0], t = this.profile.triggers.items.map((e) => ({
 			trigger: e,
 			source: this.catalog.entities.find((t) => t.id === e.ref?.id)
-		})), n = this.catalog.recipients.find((e) => e.id === this.profile.notifications.recipients[0] && e.usable), r = this.catalog.entities.find((t) => t.id === e?.ref.id), i = this.profile.capture.method === "http_snapshot", a = this.httpSnapshots?.find((t) => t.id === e?.capture.id), o = i ? !(!r || r.state === null || r.disabled || !a || a.protocol === "rtsp" && !ct(r)) : ct(r) && r?.state !== "off", s = !!(e && o && e.power === "mains" && ["local_direct", "local_hub"].includes(e.connection)), c = t.length > 0 && t.every(({ source: e }) => !!(e && ct(e) && W(e.entity_id).includes(e.state ?? ""))), l = !!n, u = s && c && l && !!this.profile.name.trim(), d = [...this.validation?.errors ?? [], ...this.validation?.rule_errors ?? []], f = this.ruleMode === "operate" && this.saved;
-		return D`<dl class="summary"><dt>Camera</dt><dd>${r?.name ?? "Choose a camera"}${e ? ` · ${K(this.profile, e)} frames per event` : ""}</dd>
-      ${i ? D`<dt>Snapshot source</dt><dd>${a ? V(a.protocol) : "Verified snapshot source missing"}</dd>` : ""}
-      <dt>${t.length > 1 ? "Triggers" : "Trigger"}</dt><dd>${t.length ? t.map(({ trigger: e, source: t }) => D`<div>${t?.name ?? e.ref?.entity_id} · ${e.from_value ? `${e.from_value} → ` : "to "}${e.to_value}</div>`) : "Choose a sensor"}</dd>
-      <dt>Recipient</dt><dd>${n ? B(n) : "Choose an available push destination"}</dd></dl>
-      ${this.profile.conditions.cooldown_mode === "completion" ? D`<p>One event at a time · ${this.profile.conditions.cooldown}s cooldown after completion</p>` : ""}
-      ${u ? "" : D`<ul class="notice">${!s || !this.profile.name.trim() ? D`<li>Enter a name and confirm an available local, always-powered camera.</li>` : ""}${c ? "" : D`<li>Choose at least one available trigger sensor.</li>`}${l ? "" : D`<li>Choose an available push destination.</li>`}</ul>`}
-      ${d.length ? D`<ul role="alert" class="notice error">${d.map((e) => D`<li>${e}</li>`)}</ul>` : ""}
-      ${this.validation?.warnings.length ? D`<details class="secondary"><summary>Review notes</summary><ul>${this.validation.warnings.map((e) => D`<li>${e}</li>`)}</ul></details>` : ""}
-      ${u && !this.validation ? D`<button type="button" @click=${() => this.emit("validate-draft")}>${R("check-circle-outline")}Check profile</button>` : ""}
+		})), n = this.catalog.recipients.find((e) => e.id === this.profile.notifications.recipients[0] && e.usable), r = this.catalog.entities.find((t) => t.id === e?.ref.id), i = this.profile.capture.method === "http_snapshot", a = this.httpSnapshots?.find((t) => t.id === e?.capture.id), o = i ? !(!r || r.state === null || r.disabled || !a || a.protocol === "rtsp" && !lt(r)) : lt(r) && r?.state !== "off", s = !!(e && o && e.power === "mains" && ["local_direct", "local_hub"].includes(e.connection)), c = t.length > 0 && t.every(({ source: e }) => !!(e && lt(e) && U(e.entity_id).includes(e.state ?? ""))), l = !!n, u = s && c && l && !!this.profile.name.trim(), d = [...this.validation?.errors ?? [], ...this.validation?.rule_errors ?? []], f = this.ruleMode === "operate" && this.saved;
+		return E`<dl class="summary"><dt>Camera</dt><dd>${r?.name ?? "Choose a camera"}${e ? ` · ${G(this.profile, e)} frames per event` : ""}</dd>
+      ${i ? E`<dt>Snapshot source</dt><dd>${a ? B(a.protocol) : "Verified snapshot source missing"}</dd>` : ""}
+      <dt>${t.length > 1 ? "Triggers" : "Trigger"}</dt><dd>${t.length ? t.map(({ trigger: e, source: t }) => E`<div>${t?.name ?? e.ref?.entity_id} · ${e.from_value ? `${e.from_value} → ` : "to "}${e.to_value}</div>`) : "Choose a sensor"}</dd>
+      <dt>Recipient</dt><dd>${n ? z(n) : "Choose an available push destination"}</dd></dl>
+      ${this.profile.conditions.cooldown_mode === "completion" ? E`<p>One event at a time · ${this.profile.conditions.cooldown}s cooldown after completion</p>` : ""}
+      ${u ? "" : E`<ul class="notice">${!s || !this.profile.name.trim() ? E`<li>Enter a name and confirm an available local, always-powered camera.</li>` : ""}${c ? "" : E`<li>Choose at least one available trigger sensor.</li>`}${l ? "" : E`<li>Choose an available push destination.</li>`}</ul>`}
+      ${d.length ? E`<ul role="alert" class="notice error">${d.map((e) => E`<li>${e}</li>`)}</ul>` : ""}
+      ${this.validation?.warnings.length ? E`<details class="secondary"><summary>Review notes</summary><ul>${this.validation.warnings.map((e) => E`<li>${e}</li>`)}</ul></details>` : ""}
+      ${u && !this.validation ? E`<button type="button" @click=${() => this.emit("validate-draft")}>${L("check-circle-outline")}Check profile</button>` : ""}
       <div class="checks"><h4>Test camera and push</h4><div class="buttons">
-        <button type="button" ?disabled=${!s || this.busy || this.snapshotCheck?.status === "pending"} @click=${() => this.emit("test-event", { kind: "snapshot" })}>${R("camera-outline")}Test snapshot</button>
+        <button type="button" ?disabled=${!s || this.busy || this.snapshotCheck?.status === "pending"} @click=${() => this.emit("test-event", { kind: "snapshot" })}>${L("camera-outline")}Test snapshot</button>
         <button type="button" ?disabled=${!s || !l || this.busy || this.snapshotCheck?.status === "pending"} @click=${() => this.emit("test-event", {
 			kind: "push",
 			target: n?.id
-		})}>${R("send-outline")}Send test push</button>
-        ${this.testEvent ? D`<a href=${L(`/event/${this.testEvent}`)} target="_blank" rel="noopener">Open test event</a>` : ""}</div>
-        ${this.snapshotCheck ? D`<p role="status">${this.snapshotCheck.message}</p>` : ""}${this.pushResult ? D`<p role="status">${this.pushResult}</p>` : ""}</div>
+		})}>${L("send-outline")}Send test push</button>
+        ${this.testEvent ? E`<a href=${I(`/event/${this.testEvent}`)} target="_blank" rel="noopener">Open test event</a>` : ""}</div>
+        ${this.snapshotCheck ? E`<p role="status">${this.snapshotCheck.message}</p>` : ""}${this.pushResult ? E`<p role="status">${this.pushResult}</p>` : ""}</div>
       <div class="checks"><h4>${this.isTemplate ? "Reusable template" : "Save and enable"}</h4>
-        ${this.isTemplate ? D`<p>Open Templates to create a monitoring profile from this template.</p>` : f ? D`<p role="status">Monitoring is enabled.</p>` : D`<p>${this.saved ? "Enable monitoring to start capture and delivery when the sensor changes." : "Save the disabled draft before enabling monitoring."}</p>`}
-        <div class="buttons"><button type="button" ?disabled=${this.busy || this.saved} @click=${() => this.emit("save-draft", { asTemplate: !1 })}>${R("content-save-outline")}${this.isTemplate ? "Save template" : "Save disabled draft"}</button>
-        ${!this.isTemplate && !f ? D`<button class="strong-action" type="button" ?disabled=${!u || !this.canApply || !this.validation?.activation_allowed || this.busy} @click=${() => this.emit("enable-quick-profile")}>${R("play")}Enable monitoring</button>` : ""}</div></div>`;
+        ${this.isTemplate ? E`<p>Open Templates to create a monitoring profile from this template.</p>` : f ? E`<p role="status">Monitoring is enabled.</p>` : E`<p>${this.saved ? "Enable monitoring to start capture and delivery when the sensor changes." : "Save the disabled draft before enabling monitoring."}</p>`}
+        <div class="buttons"><button type="button" ?disabled=${this.busy || this.saved} @click=${() => this.emit("save-draft", { asTemplate: !1 })}>${L("content-save-outline")}${this.isTemplate ? "Save template" : "Save disabled draft"}</button>
+        ${!this.isTemplate && !f ? E`<button class="strong-action" type="button" ?disabled=${!u || !this.canApply || !this.validation?.activation_allowed || this.busy} @click=${() => this.emit("enable-quick-profile")}>${L("play")}Enable monitoring</button>` : ""}</div></div>`;
 	}
 	render() {
-		let e = Math.max(0, U.indexOf(this.step)), t = [
+		let e = Math.max(0, H.indexOf(this.step)), t = [
 			() => this.cameraStep(),
 			() => this.sensorStep(),
 			() => this.pushStep(),
 			() => this.reviewStep()
 		];
-		return D`<header><h2>Quick Setup${this.isTemplate ? " · Template" : ""}</h2><button type="button" @click=${() => this.emit("open-advanced-setup")}>${R("cog-outline")}Advanced Setup</button></header>
-      <ol class="stages" aria-label="Setup progress">${ot.map((t, n) => D`<li aria-current=${n === e ? "step" : "false"}>${t}</li>`)}</ol>
+		return E`<header><h2>Quick Setup${this.isTemplate ? " · Template" : ""}</h2><button type="button" @click=${() => this.emit("open-advanced-setup")}>${L("cog-outline")}Advanced Setup</button></header>
+      <ol class="stages" aria-label="Setup progress">${st.map((t, n) => E`<li aria-current=${n === e ? "step" : "false"}>${t}</li>`)}</ol>
       <section><h3 tabindex="-1">${[
 			"Choose your camera",
 			"Choose what triggers capture",
 			"Choose who receives push",
 			"Review and test"
 		][e]}</h3>${t[e]()}</section>
-      <footer>${e ? D`<button type="button" @click=${() => this.emit("step-change", U[e - 1])}>${R("chevron-left")}Back</button>` : ""}
-        ${e < t.length - 1 ? D`<button type="button" class="strong-action" @click=${() => this.emit("step-change", U[e + 1])}>${R("chevron-right")}Next</button>` : ""}
-        <details><summary>More options</summary><div class="buttons">${e < t.length - 1 ? D`<button type="button" ?disabled=${this.busy} @click=${() => this.emit("save-draft", { asTemplate: !1 })}>${R("content-save-outline")}Save disabled draft</button>` : ""}
-          ${this.isTemplate ? "" : D`<button type="button" ?disabled=${this.busy} @click=${() => this.emit("save-draft", { asTemplate: !0 })}>${R("content-copy")}Save as template</button>`}
-          <button type="button" @click=${() => this.emit("cancel-wizard")}>${R("close")}Cancel</button></div></details></footer>`;
+      <footer>${e ? E`<button type="button" @click=${() => this.emit("step-change", H[e - 1])}>${L("chevron-left")}Back</button>` : ""}
+        ${e < t.length - 1 ? E`<button type="button" class="strong-action" @click=${() => this.emit("step-change", H[e + 1])}>${L("chevron-right")}Next</button>` : ""}
+        <details><summary>More options</summary><div class="buttons">${e < t.length - 1 ? E`<button type="button" ?disabled=${this.busy} @click=${() => this.emit("save-draft", { asTemplate: !1 })}>${L("content-save-outline")}Save disabled draft</button>` : ""}
+          ${this.isTemplate ? "" : E`<button type="button" ?disabled=${this.busy} @click=${() => this.emit("save-draft", { asTemplate: !0 })}>${L("content-copy")}Save as template</button>`}
+          <button type="button" @click=${() => this.emit("cancel-wizard")}>${L("close")}Cancel</button></div></details></footer>`;
 	}
 };
-customElements.get("ha-cem-quick-setup") || customElements.define("ha-cem-quick-setup", lt);
+customElements.get("ha-cem-quick-setup") || customElements.define("ha-cem-quick-setup", ut);
 // src/wizard.ts
-var ut = [
+var dt = [
 	"text-box-outline",
 	"cctv",
 	"link-variant",
@@ -1596,11 +1596,11 @@ var ut = [
 	"gesture-tap-button",
 	"check-circle-outline",
 	"clipboard-check-outline"
-], dt = [
+], ft = [
 	["Snapshot", "image-outline"],
 	["Archive", "archive-outline"],
 	["Live View", "video-outline"]
-], ft = class extends P {
+], pt = class extends N {
 	constructor(...e) {
 		super(...e), this._storageBusy = !1, this._storageResult = "", this.replayBusy = !1, this.canApply = !1, this.quickSetup = !1, this.saved = !1, this.pushResult = "", this.testEvent = "", this.step = 1, this.busy = !1, this.isTemplate = !1;
 	}
@@ -1633,7 +1633,7 @@ var ut = [
 		};
 	}
 	static {
-		this.styles = [F, o`
+		this.styles = [P, o`
     :host { display: block; container-type: inline-size; }
     .step-buttons { display: none; }
     nav button { font-size: 13px; }
@@ -1671,7 +1671,7 @@ var ut = [
 		});
 	}
 	input(e, t, n = "text", r = 0, i = 1e5) {
-		return D`<label class="field">${e}<input type=${n} min=${r} max=${i} maxlength=${[
+		return E`<label class="field">${e}<input type=${n} min=${r} max=${i} maxlength=${[
 			"name",
 			"site",
 			"group"
@@ -1682,14 +1682,14 @@ var ut = [
 		}}></label>`;
 	}
 	select(e, t, n, r) {
-		return D`<label class="field">${e}<select .value=${String(this.get(t))} @change=${(e) => this.set(t, e.target.value)}>
-      ${n.map((e, n) => D`<option value=${e} .selected=${this.get(t) === e}>${r?.[n] ?? e.replaceAll("_", " ")}</option>`)}</select></label>`;
+		return E`<label class="field">${e}<select .value=${String(this.get(t))} @change=${(e) => this.set(t, e.target.value)}>
+      ${n.map((e, n) => E`<option value=${e} .selected=${this.get(t) === e}>${r?.[n] ?? e.replaceAll("_", " ")}</option>`)}</select></label>`;
 	}
 	check(e, t) {
-		return D`<label class="check"><input type="checkbox" .checked=${!!this.get(t)} @change=${(e) => this.set(t, e.target.checked)}>${e}</label>`;
+		return E`<label class="check"><input type="checkbox" .checked=${!!this.get(t)} @change=${(e) => this.set(t, e.target.checked)}>${e}</label>`;
 	}
 	advanced(e, t) {
-		return this.profile.mode === "advanced" ? t : D`<details><summary>${e}</summary>${t}</details>`;
+		return this.profile.mode === "advanced" ? t : E`<details><summary>${e}</summary>${t}</details>`;
 	}
 	picker(e, t, n, r, i = !1, a = !1) {
 		let o = a ? this.profile.cameras.filter((e) => ["battery", "solar"].includes(e.power) || ["cloud", "hybrid"].includes(e.connection)).flatMap((e) => [
@@ -1697,33 +1697,33 @@ var ut = [
 			e.capture.id,
 			e.live.id
 		]) : [];
-		return D`<ha-cem-entity-picker .title=${e} .rows=${t} .selected=${n} .catalog=${this.catalog} .groupByDevice=${i}
+		return E`<ha-cem-entity-picker .title=${e} .rows=${t} .selected=${n} .catalog=${this.catalog} .groupByDevice=${i}
       .previewApi=${a ? this.api : void 0} .previewBlocked=${o} .previewCameras=${this.previewCameras}
       @entity-toggle=${(e) => {
 			e.stopPropagation();
 			let t = e.detail;
-			r(n.some((e) => e.id === t.id) ? n.filter((e) => e.id !== t.id) : [...n, G(t)]);
+			r(n.some((e) => e.id === t.id) ? n.filter((e) => e.id !== t.id) : [...n, W(t)]);
 		}}></ha-cem-entity-picker>`;
 	}
 	recipientChoices(e, t, n) {
-		let r = this.get(t), i = this.catalog.recipients.filter((e) => e.usable && (!n || z(e) === n)).sort((e, t) => B(e).localeCompare(B(t))), a = r.filter((e) => !i.some((t) => t.id === e));
-		return D`<fieldset><legend>${e}</legend>${i.length ? i.map((e) => D`
+		let r = this.get(t), i = this.catalog.recipients.filter((e) => e.usable && (!n || R(e) === n)).sort((e, t) => z(e).localeCompare(z(t))), a = r.filter((e) => !i.some((t) => t.id === e));
+		return E`<fieldset><legend>${e}</legend>${i.length ? i.map((e) => E`
       <label class="check"><input type="checkbox" .checked=${r.includes(e.id)} @change=${() => this.set(t, r.includes(e.id) ? r.filter((t) => t !== e.id) : [...r, e.id])}>
-        ${B(e)}</label>`) : D`<p>No destinations available for this channel.</p>`}
-      ${a.length ? D`<p class="muted">Review saved destinations that are now unavailable for this channel.</p>${a.map((e) => D`
+        ${z(e)}</label>`) : E`<p>No destinations available for this channel.</p>`}
+      ${a.length ? E`<p class="muted">Review saved destinations that are now unavailable for this channel.</p>${a.map((e) => E`
         <label class="check"><input type="checkbox" .checked=${!0} @change=${() => this.set(t, r.filter((t) => t !== e))}>
           ${this.destinationName(e)}</label>`)}` : ""}</fieldset>`;
 	}
 	destinationName(e) {
 		let t = this.catalog.recipients.find((t) => t.id === e);
-		return t ? B(t) : e;
+		return t ? z(t) : e;
 	}
 	name(e) {
 		return this.catalog.entities.find((t) => t.id === e)?.name ?? e;
 	}
 	resourcePicker(e) {
 		let t = this.library?.filter((t) => t.kind === e) ?? [];
-		return !t.length || this.libraryEditing ? "" : D`<label class="field">Use saved ${e} configuration<select @change=${(e) => {
+		return !t.length || this.libraryEditing ? "" : E`<label class="field">Use saved ${e} configuration<select @change=${(e) => {
 			let n = e.target, r = t.find((e) => e.id === n.value);
 			r && this.changeProfile((e) => {
 				r.kind === "camera" ? (e.cameras = [...e.cameras.filter((e) => e.ref.id !== r.value.ref.id), {
@@ -1737,10 +1737,10 @@ var ut = [
 					revision: r.revision
 				});
 			}), n.value = "";
-		}}><option value="">Choose configuration</option>${t.map((e) => D`<option value=${e.id}>${e.name} · revision ${e.revision}</option>`)}</select></label>`;
+		}}><option value="">Choose configuration</option>${t.map((e) => E`<option value=${e.id}>${e.name} · revision ${e.revision}</option>`)}</select></label>`;
 	}
 	saveResource(e, t = 0) {
-		return this.libraryEditing && this.libraryEditing.kind !== e ? "" : D`<form class="row" @submit=${(n) => {
+		return this.libraryEditing && this.libraryEditing.kind !== e ? "" : E`<form class="row" @submit=${(n) => {
 			n.preventDefault();
 			let r = String(new FormData(n.target).get("name") ?? "").trim();
 			if (!r) return;
@@ -1756,21 +1756,21 @@ var ut = [
 			this.event("save-resource", i);
 		}}>
       <label class="field">Reusable ${e} name<input name="name" maxlength="120" required .value=${this.libraryEditing?.name ?? ""}></label>
-      <button ?disabled=${this.busy} type="submit">${R("content-save-outline")}${this.libraryEditing ? "Update" : "Save reusable"} ${e}</button>
+      <button ?disabled=${this.busy} type="submit">${L("content-save-outline")}${this.libraryEditing ? "Update" : "Save reusable"} ${e}</button>
     </form>`;
 	}
 	general() {
-		return D`${this.input("Profile name", "name")}
+		return E`${this.input("Profile name", "name")}
       <label class="field">Description<textarea maxlength="2000" .value=${this.profile.description} @change=${(e) => this.set("description", e.target.value)}></textarea></label>
       <div class="grid">${this.select("Setup mode", "mode", ["quick", "advanced"], ["Quick Setup", "Advanced Setup"])}
-        ${this.select("Preset", "preset", Be)}${this.input("Site / location", "site")}${this.input("Group name (optional)", "group")}</div>
+        ${this.select("Preset", "preset", Ve)}${this.input("Site / location", "site")}${this.input("Group name (optional)", "group")}</div>
       <label class="field">Area<select .value=${this.profile.area_id} @change=${(e) => this.set("area_id", e.target.value)}>
-        <option value="" .selected=${!this.profile.area_id}>No area</option>${this.catalog.areas.map((e) => D`<option value=${e.id} .selected=${this.profile.area_id === e.id}>${e.name}</option>`)}</select></label>
+        <option value="" .selected=${!this.profile.area_id}>No area</option>${this.catalog.areas.map((e) => E`<option value=${e.id} .selected=${this.profile.area_id === e.id}>${e.name}</option>`)}</select></label>
       <p>Quick Setup starts with the defaults and groups optional fields. Advanced Setup shows those fields directly. Both save disabled drafts. Presets label the intended use.</p>`;
 	}
 	cameras() {
 		let e = this.catalog.entities.filter((e) => e.domain === "camera");
-		return D`<p>Select one or more cameras. Streams and channels remain distinct even when they share an NVR device.</p>
+		return E`<p>Select one or more cameras. Streams and channels remain distinct even when they share an NVR device.</p>
       ${this.resourcePicker("camera")}
       ${this.picker("Cameras", e, this.profile.cameras.map((e) => e.ref), (e) => this.changeProfile((t) => {
 			t.cameras = e.map((e) => t.cameras.find((t) => t.ref.id === e.id) ?? {
@@ -1783,15 +1783,15 @@ var ut = [
 				frame_override: 0,
 				request_budget: 0,
 				request_warning_percent: 80,
-				power_status: Le()
+				power_status: Re()
 			}), t.cameras.some((e) => e.ref.id === t.primary_camera_id) || (t.primary_camera_id = t.cameras[0]?.ref.id ?? "");
 		}), !1, !0)}
-      ${this.profile.cameras.map((t, n) => D`<fieldset><legend>${this.name(t.ref.id)}</legend>
+      ${this.profile.cameras.map((t, n) => E`<fieldset><legend>${this.name(t.ref.id)}</legend>
         <label class="check"><input type="radio" name="primary-camera" .checked=${this.profile.primary_camera_id === t.ref.id} @change=${() => this.set("primary_camera_id", t.ref.id)}>Primary camera</label>
-        <div class="grid">${["capture", "live"].map((r) => D`<label class="field">${r === "capture" ? "Capture entity" : "Live-view entity"}<select .value=${t[r].id} @change=${(t) => {
+        <div class="grid">${["capture", "live"].map((r) => E`<label class="field">${r === "capture" ? "Capture entity" : "Live-view entity"}<select .value=${t[r].id} @change=${(t) => {
 			let i = e.find((e) => e.id === t.target.value);
-			i && this.set(`cameras.${n}.${r}`, G(i));
-		}}>${e.some((e) => e.id === t[r].id) ? "" : D`<option value=${t[r].id} selected>Missing: ${t[r].entity_id}</option>`}${e.map((e) => D`<option value=${e.id} .selected=${t[r].id === e.id}>${e.name} — ${e.entity_id}</option>`)}</select></label>`)}
+			i && this.set(`cameras.${n}.${r}`, W(i));
+		}}>${e.some((e) => e.id === t[r].id) ? "" : E`<option value=${t[r].id} selected>Missing: ${t[r].entity_id}</option>`}${e.map((e) => E`<option value=${e.id} .selected=${t[r].id === e.id}>${e.name} — ${e.entity_id}</option>`)}</select></label>`)}
           ${this.select("Power source", `cameras.${n}.power`, [
 			"unknown",
 			"mains",
@@ -1807,27 +1807,27 @@ var ut = [
 		])}
           ${this.input("Frame override (0 = power-aware default)", `cameras.${n}.frame_override`, "number", 0, 10)}</div>
         ${this.check("Permit event-time wake-up", `cameras.${n}.wake_allowed`)}
-        <p class="muted">Planned frames: ${K(this.profile, t)}. Capture behavior depends on the selected camera integration.</p>
+        <p class="muted">Planned frames: ${G(this.profile, t)}. Capture behavior depends on the selected camera integration.</p>
         <button @click=${() => this.changeProfile((e) => {
 			e.cameras.splice(n, 1), e.primary_camera_id === t.ref.id && (e.primary_camera_id = e.cameras[0]?.ref.id ?? "");
-		})}>${R("minus-circle-outline")}Remove camera reference</button>
+		})}>${L("minus-circle-outline")}Remove camera reference</button>
         ${this.saveResource("camera", n)}
       </fieldset>`)}`;
 	}
 	related() {
-		let e = Ve(this.catalog, this.profile.cameras.map((e) => e.ref.id)), t = (e) => this.set("entities", e);
-		return D`<h3>All same-device entities</h3><p>Every registered domain is included. Selecting a control only stores a reference; it does not operate or enable it.</p>
+		let e = He(this.catalog, this.profile.cameras.map((e) => e.ref.id)), t = (e) => this.set("entities", e);
+		return E`<h3>All same-device entities</h3><p>Every registered domain is included. Selecting a control only stores a reference; it does not operate or enable it.</p>
       ${this.picker("Same-device entities", e.same, this.profile.entities, t, !0)}
       <h3>Related-device suggestions — separate provenance</h3>
-      ${e.suggestions.length ? e.suggestions.map(({ entity: e, provenance: n }) => D`<label class="check"><input type="checkbox" .checked=${this.profile.entities.some((t) => t.id === e.id)} @change=${() => t(this.profile.entities.some((t) => t.id === e.id) ? this.profile.entities.filter((t) => t.id !== e.id) : [...this.profile.entities, G(e)])}>
-        <span>${e.name} <small>${e.entity_id}</small><br>${n.join("; ")} — suggestion, not a same-device match</span></label>`) : D`<p>No related-device suggestions.</p>`}
+      ${e.suggestions.length ? e.suggestions.map(({ entity: e, provenance: n }) => E`<label class="check"><input type="checkbox" .checked=${this.profile.entities.some((t) => t.id === e.id)} @change=${() => t(this.profile.entities.some((t) => t.id === e.id) ? this.profile.entities.filter((t) => t.id !== e.id) : [...this.profile.entities, W(e)])}>
+        <span>${e.name} <small>${e.entity_id}</small><br>${n.join("; ")} — suggestion, not a same-device match</span></label>`) : E`<p>No related-device suggestions.</p>`}
       <h3>Arbitrary external entities / sensors</h3>
       ${this.picker("External entities", this.catalog.entities, this.profile.entities, t)}
-      <h3>Selected references (including missing entities)</h3>${this.profile.entities.map((e) => D`<p>${this.name(e.id)} — ${e.entity_id} <button @click=${() => t(this.profile.entities.filter((t) => t.id !== e.id))}>${R("minus-circle-outline")}Remove reference</button></p>`)}`;
+      <h3>Selected references (including missing entities)</h3>${this.profile.entities.map((e) => E`<p>${this.name(e.id)} — ${e.entity_id} <button @click=${() => t(this.profile.entities.filter((t) => t.id !== e.id))}>${L("minus-circle-outline")}Remove reference</button></p>`)}`;
 	}
 	triggers() {
 		let e = this.catalog.entities.filter((e) => this.profile.entities.some((t) => t.id === e.id));
-		return D`<p>ANY accepts any matching signal. ALL requires each configured trigger to match within the correlation window. Conditions are checked when the signals qualify.</p>
+		return E`<p>ANY accepts any matching signal. ALL requires each configured trigger to match within the correlation window. Conditions are checked when the signals qualify.</p>
       <div class="grid">${this.select("Event combination", "triggers.mode", ["ANY", "ALL"])}${this.input("Correlation window (seconds)", "triggers.window", "number", 1, 3600)}
         ${this.select("Trigger-to-camera mapping", "triggers.mapping", [
 			"all",
@@ -1838,10 +1838,10 @@ var ut = [
 			"Cameras on the same device",
 			"Explicit camera mapping"
 		])}</div>
-      ${e.length ? D`<label class="field">Add selected trigger entity<select aria-label="Add trigger entity" .value=${""} @change=${(t) => {
+      ${e.length ? E`<label class="field">Add selected trigger entity<select aria-label="Add trigger entity" .value=${""} @change=${(t) => {
 			let n = e.find((e) => e.id === t.target.value);
 			n && this.changeProfile((e) => e.triggers.items.push({
-				ref: G(n),
+				ref: W(n),
 				kind: "state",
 				from_value: "",
 				to_value: "",
@@ -1851,7 +1851,7 @@ var ut = [
 				threshold: "",
 				comparison: "above"
 			})), t.target.value = "";
-		}}><option value="">Choose an entity</option>${e.map((e) => D`<option value=${e.id}>${e.entity_id}</option>`)}</select></label>` : D`<p>Select trigger references in Related Entities first. Empty trigger plans may still be saved as disabled drafts.</p>`}
+		}}><option value="">Choose an entity</option>${e.map((e) => E`<option value=${e.id}>${e.entity_id}</option>`)}</select></label>` : E`<p>Select trigger references in Related Entities first. Empty trigger plans may still be saved as disabled drafts.</p>`}
       <button @click=${() => this.changeProfile((e) => e.triggers.items.push({
 			kind: "bus",
 			event_type: "",
@@ -1862,8 +1862,8 @@ var ut = [
 			camera_ids: [],
 			threshold: "",
 			comparison: "above"
-		}))}>${R("plus-circle-outline")}Add event-bus trigger</button>
-      ${this.profile.triggers.items.map((e, t) => D`<fieldset><legend>${e.ref?.entity_id ?? "Event bus"}</legend><div class="grid">
+		}))}>${L("plus-circle-outline")}Add event-bus trigger</button>
+      ${this.profile.triggers.items.map((e, t) => E`<fieldset><legend>${e.ref?.entity_id ?? "Event bus"}</legend><div class="grid">
         ${e.ref ? this.select("Trigger type", `triggers.items.${t}.kind`, [
 			"state",
 			"numeric",
@@ -1883,14 +1883,14 @@ var ut = [
 			"attribute",
 			"numeric"
 		].includes(e.kind) ? this.input("Duration (seconds)", `triggers.items.${t}.duration`, "number", 0, 86400) : ""}
-        ${e.kind === "numeric" ? D`${this.input("Numeric threshold", `triggers.items.${t}.threshold`)}${this.select("Comparison", `triggers.items.${t}.comparison`, ["above", "below"])}` : ""}</div>
-        ${this.profile.triggers.mapping === "explicit" ? this.profile.cameras.map((n) => D`<label class="check"><input type="checkbox" .checked=${e.camera_ids.includes(n.ref.id)} @change=${() => this.set(`triggers.items.${t}.camera_ids`, e.camera_ids.includes(n.ref.id) ? e.camera_ids.filter((e) => e !== n.ref.id) : [...e.camera_ids, n.ref.id])}>${this.name(n.ref.id)}</label>`) : ""}
-        <button @click=${() => this.changeProfile((e) => e.triggers.items.splice(t, 1))}>${R("minus-circle-outline")}Remove trigger plan</button></fieldset>`)}`;
+        ${e.kind === "numeric" ? E`${this.input("Numeric threshold", `triggers.items.${t}.threshold`)}${this.select("Comparison", `triggers.items.${t}.comparison`, ["above", "below"])}` : ""}</div>
+        ${this.profile.triggers.mapping === "explicit" ? this.profile.cameras.map((n) => E`<label class="check"><input type="checkbox" .checked=${e.camera_ids.includes(n.ref.id)} @change=${() => this.set(`triggers.items.${t}.camera_ids`, e.camera_ids.includes(n.ref.id) ? e.camera_ids.filter((e) => e !== n.ref.id) : [...e.camera_ids, n.ref.id])}>${this.name(n.ref.id)}</label>`) : ""}
+        <button @click=${() => this.changeProfile((e) => e.triggers.items.splice(t, 1))}>${L("minus-circle-outline")}Remove trigger plan</button></fieldset>`)}`;
 	}
 	conditions() {
 		let e = this.profile.conditions.cooldown_mode === "completion";
-		return D`<p>AND/OR combines state conditions separately from event-time correlation. The schedule uses your Home Assistant time zone.</p>
-      ${this.advanced("Optional condition settings", D`<div class="grid">${this.select("Condition combination", "conditions.operator", ["AND", "OR"])}${this.input("Start time (optional)", "conditions.start", "time")}${this.input("End time (optional)", "conditions.end", "time")}
+		return E`<p>AND/OR combines state conditions separately from event-time correlation. The schedule uses your Home Assistant time zone.</p>
+      ${this.advanced("Optional condition settings", E`<div class="grid">${this.select("Condition combination", "conditions.operator", ["AND", "OR"])}${this.input("Start time (optional)", "conditions.start", "time")}${this.input("End time (optional)", "conditions.end", "time")}
       ${this.input("Debounce (seconds)", "conditions.debounce", "number", 0, 3600)}
       ${this.select("Cooldown starts", "conditions.cooldown_mode", ["trigger", "completion"], ["At trigger", "After event · one event at a time"])}
       ${this.input("Rule cooldown (seconds)", "conditions.cooldown", "number", 0, 86400)}
@@ -1904,10 +1904,10 @@ var ut = [
 			"Fri",
 			"Sat",
 			"Sun"
-		].map((e, t) => D`<label class="check"><input type="checkbox" .checked=${this.profile.conditions.days.includes(t)} @change=${() => this.set("conditions.days", this.profile.conditions.days.includes(t) ? this.profile.conditions.days.filter((e) => e !== t) : [...this.profile.conditions.days, t])}>${e}</label>`)}</div>
+		].map((e, t) => E`<label class="check"><input type="checkbox" .checked=${this.profile.conditions.days.includes(t)} @change=${() => this.set("conditions.days", this.profile.conditions.days.includes(t) ? this.profile.conditions.days.filter((e) => e !== t) : [...this.profile.conditions.days, t])}>${e}</label>`)}</div>
       ${this.picker("Alarm, presence or helper conditions", this.catalog.entities, this.profile.conditions.entities, (e) => this.set("conditions.entities", e))}
       ${this.input("Default required condition state", "conditions.state")}
-      ${this.profile.conditions.entities.map((e) => D`<label class="field">State override for ${this.name(e.id)}
+      ${this.profile.conditions.entities.map((e) => E`<label class="field">State override for ${this.name(e.id)}
         <input maxlength="255" .value=${this.profile.conditions.states?.[e.id] ?? ""} placeholder="Use default condition state" @change=${(t) => {
 			let n = t.target.value, r = { ...this.profile.conditions.states };
 			n ? r[e.id] = n : delete r[e.id], this.set("conditions.states", r);
@@ -1923,34 +1923,34 @@ var ut = [
 			"Existing HA script",
 			"Other adapter — unsupported"
 		];
-		return (this.httpSnapshots || this.profile.capture.method === "http_snapshot") && (e.splice(1, 0, "http_snapshot"), t.splice(1, 0, "Verified camera snapshots")), D`<p class="notice">Power policy applies to tests. Unknown power and battery or solar cameras without wake permission skip capture.</p>
-      ${this.advanced("Optional capture settings", D`<div class="grid">${this.select("Capture adapter", "capture.method", e, t)}
+		return (this.httpSnapshots || this.profile.capture.method === "http_snapshot") && (e.splice(1, 0, "http_snapshot"), t.splice(1, 0, "Verified camera snapshots")), E`<p class="notice">Power policy applies to tests. Unknown power and battery or solar cameras without wake permission skip capture.</p>
+      ${this.advanced("Optional capture settings", E`<div class="grid">${this.select("Capture adapter", "capture.method", e, t)}
         ${this.input("Mains frame count", "capture.frames", "number", 1, 10)}${this.input("Capture timeout (seconds)", "capture.timeout", "number", 1, 120)}${this.input("Retries", "capture.retries", "number", 0, 3)}
         ${this.select("Primary image", "capture.image", ["last_valid", "first_valid"])}</div>
       <label class="field">Mains offsets from event start (comma-separated seconds)<input .value=${this.profile.capture.offsets.join(", ")} @change=${(e) => {
 			let t = e.target.value.split(",").map((e) => Number(e.trim()));
 			t.length > 10 || t.some((e) => !Number.isInteger(e) || e < 0 || e > 300) ? (e.target.setCustomValidity("Use 1–10 integer offsets between 0 and 300 seconds"), e.target.reportValidity()) : (e.target.setCustomValidity(""), this.set("capture.offsets", t));
 		}}></label>${this.check("Plan parallel group capture (subject to future worker limits)", "capture.parallel")}
-      ${this.profile.capture.method === "existing_script" ? D`
+      ${this.profile.capture.method === "existing_script" ? E`
         ${this.picker("Existing capture script", this.catalog.entities.filter((e) => e.domain === "script"), this.profile.capture.script, (e) => this.set("capture.script", e.slice(-1)))}
         ${this.input("Script filename field", "capture.script_filename_field")}
         ${this.input("Script camera entity field (optional)", "capture.script_camera_field")}
         <p>The existing script receives a new private filename and can use its own approved camera configuration.</p>` : ""}`)}
-      ${this.profile.capture.method === "http_snapshot" ? D`<p>Each capture camera needs a source saved in
-        <a href=${L("/camera-snapshots")} target="_blank" rel="noopener">Camera Snapshots</a>.
+      ${this.profile.capture.method === "http_snapshot" ? E`<p>Each capture camera needs a source saved in
+        <a href=${I("/camera-snapshots")} target="_blank" rel="noopener">Camera Snapshots</a>.
         Set each camera to always powered and locally connected.</p>` : ""}
       <p>Default mains offsets: +1, +3, +6 seconds. Battery/solar plans use their own event-driven frame policy, not these idle schedules.</p>
       ${this.captureTest()}`;
 	}
 	captureTest() {
 		let e = this.profile.cameras.find((e) => e.ref.id === this.profile.primary_camera_id);
-		return D`<div class="buttons"><button ?disabled=${!(e?.power === "mains" || ["battery", "solar"].includes(e?.power ?? "") && e?.wake_allowed) || this.profile.capture.method === "unsupported" || this.busy} @click=${() => this.event("test-event", { kind: "snapshot" })}>${R("camera-outline")}Test snapshot</button>
-      ${this.testEvent ? D`<a class="action" href=${L(`/event/${this.testEvent}`)} target="_blank" rel="noopener">${R("image-outline")}Open test event</a>` : ""}</div>`;
+		return E`<div class="buttons"><button ?disabled=${!(e?.power === "mains" || ["battery", "solar"].includes(e?.power ?? "") && e?.wake_allowed) || this.profile.capture.method === "unsupported" || this.busy} @click=${() => this.event("test-event", { kind: "snapshot" })}>${L("camera-outline")}Test snapshot</button>
+      ${this.testEvent ? E`<a class="action" href=${I(`/event/${this.testEvent}`)} target="_blank" rel="noopener">${L("image-outline")}Open test event</a>` : ""}</div>`;
 	}
 	notificationTest(e) {
-		let t = this.profile.notifications, n = e === "push" ? t.recipients : t.email_recipients, r = this.catalog.recipients.filter((t) => t.usable && z(t) === e && n.includes(t.id));
-		return r.length ? !this.testEvent && !this.profile.cameras.some((e) => e.ref.id === this.profile.primary_camera_id) ? D`<div class="row"><p>Choose a primary camera before sending a test ${e === "push" ? "notification" : "email"}.</p>
-        <button type="button" @click=${() => this.event("step-change", 2)}>${R("camera-outline")}Choose a camera</button></div>` : D`<form class="row" @submit=${(t) => {
+		let t = this.profile.notifications, n = e === "push" ? t.recipients : t.email_recipients, r = this.catalog.recipients.filter((t) => t.usable && R(t) === e && n.includes(t.id));
+		return r.length ? !this.testEvent && !this.profile.cameras.some((e) => e.ref.id === this.profile.primary_camera_id) ? E`<div class="row"><p>Choose a primary camera before sending a test ${e === "push" ? "notification" : "email"}.</p>
+        <button type="button" @click=${() => this.event("step-change", 2)}>${L("camera-outline")}Choose a camera</button></div>` : E`<form class="row" @submit=${(t) => {
 			t.preventDefault();
 			let n = new FormData(t.target).get("target");
 			typeof n == "string" && this.event("test-event", {
@@ -1958,18 +1958,18 @@ var ut = [
 				target: n
 			});
 		}}><label class="field">Test ${e} destination<select name="target" required>
-      ${r.map((e) => D`<option value=${e.id}>${B(e)}</option>`)}</select></label>
-      <button type="submit" ?disabled=${this.busy}>${R("send-outline")}Test ${e}</button></form>` : "";
+      ${r.map((e) => E`<option value=${e.id}>${z(e)}</option>`)}</select></label>
+      <button type="submit" ?disabled=${this.busy}>${L("send-outline")}Test ${e}</button></form>` : "";
 	}
 	storage() {
-		let e = this.profile.cameras.reduce((e, t) => e + K(this.profile, t), 0), t = this.profile.storage.retention_days || 30, n = e * this.profile.storage.average_jpeg_kb * this.profile.storage.events_per_day * t / 1024;
-		return D`${this.select("Managed storage root", "storage.root_id", ["managed_default"], ["Private managed archive"])}
+		let e = this.profile.cameras.reduce((e, t) => e + G(this.profile, t), 0), t = this.profile.storage.retention_days || 30, n = e * this.profile.storage.average_jpeg_kb * this.profile.storage.events_per_day * t / 1024;
+		return E`${this.select("Managed storage root", "storage.root_id", ["managed_default"], ["Private managed archive"])}
       <div class="grid">${this.input("Retention (days)", "storage.retention_days", "number", 0, 3650)}${this.input("Average JPEG size (KB, estimate)", "storage.average_jpeg_kb", "number", 1, 2e4)}
         ${this.input("Estimated events per day", "storage.events_per_day", "number", 0, 1e5)}${this.input("Quota plan (MB, 0 = unset)", "storage.quota_mb", "number", 0, 1e7)}</div>
       <p>Set retention to 0 to inherit the archive policy. Estimated use over ${t} days is ${Math.round(n).toLocaleString("en")} MB.</p>
-      <button ?disabled=${!this.api || this._storageBusy} @click=${() => void this.verifyStorage()}>${R("harddisk")}Test managed storage</button>
-      ${this._storageResult ? D`<p role="status">${this._storageResult}</p>` : ""}
-      <p><a href=${L("/storage")} target="_blank" rel="noopener">Open storage and cleanup preview in a new tab</a></p>`;
+      <button ?disabled=${!this.api || this._storageBusy} @click=${() => void this.verifyStorage()}>${L("harddisk")}Test managed storage</button>
+      ${this._storageResult ? E`<p role="status">${this._storageResult}</p>` : ""}
+      <p><a href=${I("/storage")} target="_blank" rel="noopener">Open storage and cleanup preview in a new tab</a></p>`;
 	}
 	async verifyStorage() {
 		if (this.api && !this._storageBusy) {
@@ -1985,8 +1985,8 @@ var ut = [
 		}
 	}
 	notifications() {
-		let e = this.profile.notifications, t = !!I();
-		return D`<p class="muted">${t ? "Set up SMTP in the App’s Configuration tab for email attachments." : "Email attachments require a TLS-enabled SMTP recipient."} Verify receipt after sending a test.</p>
+		let e = this.profile.notifications, t = !!F();
+		return E`<p class="muted">${t ? "Set up SMTP in the App’s Configuration tab for email attachments." : "Email attachments require a TLS-enabled SMTP recipient."} Verify receipt after sending a test.</p>
       ${this.resourcePicker("recipient")}
       ${this.select("Notification plan", "notifications.mode", [
 			"push",
@@ -2006,20 +2006,20 @@ var ut = [
 				device_id: n,
 				platform: r
 			}] : []]);
-			return D`<details><summary>Companion mapping for ${this.destinationName(t)}${n ? " · configured" : " · optional for text, required for Android actions"}</summary>
-          <label class="field">Registered device<select .value=${n?.device_id ?? ""} @change=${(e) => r(e.target.value, n?.platform ?? "unknown")}><option value="" .selected=${!n}>Unmapped / unknown</option>${this.catalog.mobile_devices.map((e) => D`<option value=${e.id} .selected=${n?.device_id === e.id}>${e.name}</option>`)}</select></label>
+			return E`<details><summary>Companion mapping for ${this.destinationName(t)}${n ? " · configured" : " · optional for text, required for Android actions"}</summary>
+          <label class="field">Registered device<select .value=${n?.device_id ?? ""} @change=${(e) => r(e.target.value, n?.platform ?? "unknown")}><option value="" .selected=${!n}>Unmapped / unknown</option>${this.catalog.mobile_devices.map((e) => E`<option value=${e.id} .selected=${n?.device_id === e.id}>${e.name}</option>`)}</select></label>
           <label class="field">Platform<select ?disabled=${!n} .value=${n?.platform ?? "unknown"} @change=${(e) => r(n?.device_id ?? "", e.target.value)}>${[
 				"unknown",
 				"android",
 				"ios",
 				"other"
-			].map((e) => D`<option .selected=${(n?.platform ?? "unknown") === e}>${e}</option>`)}</select></label></details>`;
+			].map((e) => E`<option .selected=${(n?.platform ?? "unknown") === e}>${e}</option>`)}</select></label></details>`;
 		})}
       <label class="field">Manual notify action references (comma-separated, staged only)<input .value=${e.manual_targets.join(", ")} @change=${(e) => this.set("notifications.manual_targets", e.target.value.split(",").map((e) => e.trim()).filter(Boolean))}></label>
       ${this.recipientChoices("Email destinations", "notifications.email_recipients", "email")}
       ${this.notificationTest("push")}${this.notificationTest("email")}
       ${this.windowFields("Security quiet hours", "notifications.quiet")}
-      ${[.../* @__PURE__ */ new Set([...e.recipients, ...e.email_recipients])].map((t) => D`
+      ${[.../* @__PURE__ */ new Set([...e.recipients, ...e.email_recipients])].map((t) => E`
         <label class="check"><input type="checkbox" .checked=${e.quiet_exempt.includes(t)} @change=${(n) => this.set("notifications.quiet_exempt", n.target.checked ? [...e.quiet_exempt, t] : e.quiet_exempt.filter((e) => e !== t))}>Allow ${this.catalog.recipients.find((e) => e.id === t)?.name ?? "selected destination"} during security quiet hours</label>`)}
       <div class="grid">${this.select("Email images", "notifications.email_attachments", [
 			"all",
@@ -2039,16 +2039,16 @@ var ut = [
 			"site",
 			"global"
 		])}</div>
-      <a href=${L("/pauses")}>Open Pause Timers configuration</a>
+      <a href=${I("/pauses")}>Open Pause Timers configuration</a>
       <h3>Notification preview</h3>${this.input("Title template", "notifications.title")}
       ${this.input("Message template", "notifications.message")}${this.select("Group delivery", "notifications.delivery", ["group", "per_camera"])}${this.check("Send a progressive push update when the first frame is saved", "notifications.progressive")}
       ${this.select("Notification tag policy", "notifications.tag_mode", ["event", "camera"], ["Keep each event separate", "Replace the latest notification for this scope"])}
-      <div class="preview"><strong>${e.title}</strong><p>${e.message}</p><p>${t ? "Snapshot opens the saved frame after Home Assistant sign-in." : "Inline preview uses the saved event frame."}</p><div class="row">${dt.map(([e, t]) => D`<button disabled>${R(t)}${e}</button>`)}</div><p>Default: Security channel · high priority · TTL 0 · final last-valid frame</p></div>
+      <div class="preview"><strong>${e.title}</strong><p>${e.message}</p><p>${t ? "Snapshot opens the saved frame after Home Assistant sign-in." : "Inline preview uses the saved event frame."}</p><div class="row">${ft.map(([e, t]) => E`<button disabled>${L(t)}${e}</button>`)}</div><p>Default: Security channel · high priority · TTL 0 · final last-valid frame</p></div>
       <div class="buttons"><button @click=${() => this.changeProfile((e) => {
 			e.notifications.title = "{camera_name} - {event_name}", e.notifications.message = "{event_name} | {actual_saved_count} snapshots saved | {local_time}", e.notifications.progressive = !1;
-		})}>${R("restore")}Reset notification text</button>
+		})}>${L("restore")}Reset notification text</button>
       </div>
-      ${this.testEvent ? D`<p>Notification tests can attach frames from the <a href=${L(`/event/${this.testEvent}`)} target="_blank" rel="noopener">last test event</a>.</p>` : ""}
+      ${this.testEvent ? E`<p>Notification tests can attach frames from the <a href=${I(`/event/${this.testEvent}`)} target="_blank" rel="noopener">last test event</a>.</p>` : ""}
       ${this.saveResource("recipient")}`;
 	}
 	health() {
@@ -2058,7 +2058,7 @@ var ut = [
 			["charging", "Charging sensor (On means charging)"],
 			["solar", "Solar power or energy sensor"]
 		];
-		return D`<p>Passive health uses existing HA states after the profile is committed. Operating rules can send technical alerts with a separate opt-in.</p>
+		return E`<p>Passive health uses existing HA states after the profile is committed. Operating rules can send technical alerts with a separate opt-in.</p>
       ${this.check("Enable passive health monitoring", "health.enabled")}${this.input("Offline threshold (seconds)", "health.offline_seconds", "number", 30, 86400)}
       ${this.check("Send technical health alerts", "health.alerts")}${this.check("Send recovery notifications", "health.recovery")}
       ${this.check("Alert when battery crosses a warning or critical level", "health.battery_alerts")}
@@ -2068,15 +2068,15 @@ var ut = [
       ${this.picker("Provider connectivity sensors", e, this.profile.health.providers, (e) => this.set("health.providers", e))}
       ${this.profile.cameras.map((r, i) => {
 			let a = `cameras.${i}.power_status`;
-			return D`<fieldset><legend>${this.name(r.ref.id)} power and requests</legend>
+			return E`<fieldset><legend>${this.name(r.ref.id)} power and requests</legend>
           <div class="grid">${n.map(([n, i]) => {
 				let o = n === "sleep" || n === "charging" ? e : t, s = r.power_status[n][0];
-				return D`<label class="field">${i}<select @change=${(e) => {
+				return E`<label class="field">${i}<select @change=${(e) => {
 					let t = o.find((t) => t.id === e.target.value);
-					this.set(`${a}.${n}`, t ? [G(t)] : []);
+					this.set(`${a}.${n}`, t ? [W(t)] : []);
 				}}><option value="" .selected=${!s}>None</option>
-              ${s && !o.some((e) => e.id === s.id) ? D`<option value=${s.id} selected>Missing: ${s.entity_id}</option>` : ""}
-              ${o.map((e) => D`<option value=${e.id} .selected=${e.id === s?.id}>${e.name}</option>`)}
+              ${s && !o.some((e) => e.id === s.id) ? E`<option value=${s.id} selected>Missing: ${s.entity_id}</option>` : ""}
+              ${o.map((e) => E`<option value=${e.id} .selected=${e.id === s?.id}>${e.name}</option>`)}
             </select></label>`;
 			})}${this.input("Data stale after (seconds)", `${a}.stale_seconds`, "number", 60, 604800)}
           ${this.input("Battery warning (%)", `${a}.warning`, "number", 1, 100)}
@@ -2087,29 +2087,29 @@ var ut = [
       ${this.recipientChoices("Technical health recipients", "health.recipients")}`;
 	}
 	windowFields(e, t) {
-		return D`<fieldset><legend>${e} (HA local time)</legend>
+		return E`<fieldset><legend>${e} (HA local time)</legend>
       <div class="grid">${this.input("Start", `${t}.start`, "time")}${this.input("End", `${t}.end`, "time")}</div>
     </fieldset>`;
 	}
 	actions() {
-		return D`<p class="notice">Additional actions are staged references only. No script, light, siren, PTZ or arbitrary service is dispatched. Disruptive controls will require later explicit validation.</p>
+		return E`<p class="notice">Additional actions are staged references only. No script, light, siren, PTZ or arbitrary service is dispatched. Disruptive controls will require later explicit validation.</p>
       ${this.picker("Existing scripts", this.catalog.entities.filter((e) => e.domain === "script"), this.profile.actions, (e) => this.set("actions", e))}`;
 	}
 	validationView() {
-		return D`<button class="primary" @click=${() => this.event("validate-draft")}>${R("check-circle-outline")}Validate draft references</button>
+		return E`<button class="primary" @click=${() => this.event("validate-draft")}>${L("check-circle-outline")}Validate draft references</button>
       <p>Checks live registry references and staged configuration only. Failed checks never activate anything and do not prevent saving a disabled draft.</p>
-      ${this.validation ? D`<h3>${this.validation.valid_for_review ? "References ready for review" : "Review needs attention"}</h3>
-        ${this.validation.errors.length || this.validation.rule_errors?.length ? D`<ul role="alert">${[...this.validation.errors, ...this.validation.rule_errors ?? []].map((e) => D`<li>${e}</li>`)}</ul>` : ""}
-        <ul>${this.validation.warnings.map((e) => D`<li>${e}</li>`)}</ul>
-        <dl>${Object.entries(this.validation.checks).map(([e, t]) => D`<dt>${e.replaceAll("_", " ")}</dt><dd>${t.replaceAll("_", " ")}</dd>`)}</dl>` : D`<p>Validation has not run for these edits.</p>`}
-      ${this.step === 11 ? D`${this.captureTest()}${this.notificationTest("push")}${this.notificationTest("email")}` : ""}
-      ${this.step === 11 ? D`<ha-cem-rule-replay .triggers=${this.profile.triggers.items} .conditionRefs=${this.profile.conditions.entities} .result=${this.replay} .busy=${this.replayBusy}></ha-cem-rule-replay>` : ""}`;
+      ${this.validation ? E`<h3>${this.validation.valid_for_review ? "References ready for review" : "Review needs attention"}</h3>
+        ${this.validation.errors.length || this.validation.rule_errors?.length ? E`<ul role="alert">${[...this.validation.errors, ...this.validation.rule_errors ?? []].map((e) => E`<li>${e}</li>`)}</ul>` : ""}
+        <ul>${this.validation.warnings.map((e) => E`<li>${e}</li>`)}</ul>
+        <dl>${Object.entries(this.validation.checks).map(([e, t]) => E`<dt>${e.replaceAll("_", " ")}</dt><dd>${t.replaceAll("_", " ")}</dd>`)}</dl>` : E`<p>Validation has not run for these edits.</p>`}
+      ${this.step === 11 ? E`${this.captureTest()}${this.notificationTest("push")}${this.notificationTest("email")}` : ""}
+      ${this.step === 11 ? E`<ha-cem-rule-replay .triggers=${this.profile.triggers.items} .conditionRefs=${this.profile.conditions.entities} .result=${this.replay} .busy=${this.replayBusy}></ha-cem-rule-replay>` : ""}`;
 	}
 	review() {
 		let e = this.profile, t = this.baseline ? Object.keys(e).filter((t) => JSON.stringify(e[t]) !== JSON.stringify(this.baseline[t])) : [];
-		return D`<h3>${e.name || "Untitled disabled draft"}</h3>
+		return E`<h3>${e.name || "Untitled disabled draft"}</h3>
       <dl><dt>Mode / preset</dt><dd>${e.mode} • ${e.preset}</dd><dt>Group / site</dt><dd>${e.group || "None"} / ${e.site || "None"}</dd>
-        <dt>Camera plan</dt><dd>${e.cameras.map((t) => D`<p>${this.name(t.ref.id)}: capture ${t.capture.entity_id}, live ${t.live.entity_id}; ${t.power}/${t.connection}; ${K(e, t)} planned frame(s).</p>`)}</dd>
+        <dt>Camera plan</dt><dd>${e.cameras.map((t) => E`<p>${this.name(t.ref.id)}: capture ${t.capture.entity_id}, live ${t.live.entity_id}; ${t.power}/${t.connection}; ${G(e, t)} planned frame(s).</p>`)}</dd>
         <dt>Selected trigger/sensor references</dt><dd>${e.entities.map((e) => e.entity_id).join(", ") || "None"}</dd>
         <dt>Trigger mapping</dt><dd>${e.triggers.mode} / ${e.triggers.mapping}, ${e.triggers.window}s window. ${e.triggers.items.map((e) => `${e.ref?.entity_id || e.event_type || "Unconfigured event"}: ${e.from_value} → ${e.to_value}`).join("; ") || "No trigger plan"}</dd>
         <dt>Conditions</dt><dd>${e.conditions.operator}, cooldown ${e.conditions.cooldown}s, unavailable inputs: ${e.conditions.unavailable}</dd>
@@ -2117,24 +2117,24 @@ var ut = [
         <dt>Notifications</dt><dd>${e.notifications.mode}; ${e.notifications.recipients.length} push and ${e.notifications.email_recipients.length} email references</dd>
         <dt>Pause default</dt><dd>${e.notifications.pause_hours} hours, ${e.notifications.pause_channel}, ${e.notifications.pause_scope} scope (runtime unavailable)</dd>
         <dt>Effective state</dt><dd>Disabled draft — no active monitoring or notifications</dd>
-      </dl>${t.length ? D`<p>Changed since saved: ${t.join(", ")}. Saving increments the revision; stale revisions are rejected.</p>` : ""}
-      ${this.validationView()}<button ?disabled=${!this.canApply || !this.validation?.activation_allowed || this.busy} @click=${() => this.event("commit-rule")}>${R("check-bold")}Commit saved draft as evaluation rule</button>
+      </dl>${t.length ? E`<p>Changed since saved: ${t.join(", ")}. Saving increments the revision; stale revisions are rejected.</p>` : ""}
+      ${this.validationView()}<button ?disabled=${!this.canApply || !this.validation?.activation_allowed || this.busy} @click=${() => this.event("commit-rule")}>${L("check-bold")}Commit saved draft as evaluation rule</button>
       <p>Save your changes before committing. Enable passive evaluation from Rules.</p>`;
 	}
 	render() {
-		return !this.profile || !this.catalog ? D`<p role="status">Loading Wizard…</p>` : this.quickSetup ? D`<ha-cem-quick-setup .profile=${this.profile} .catalog=${this.catalog} .step=${this.step}
+		return !this.profile || !this.catalog ? E`<p role="status">Loading Wizard…</p>` : this.quickSetup ? E`<ha-cem-quick-setup .profile=${this.profile} .catalog=${this.catalog} .step=${this.step}
       .cameraDefaults=${this.cameraDefaults} .httpSnapshots=${this.httpSnapshots} .previewApi=${this.api} .validation=${this.validation} .busy=${this.busy} .saved=${this.saved} .canApply=${this.canApply}
-      .isTemplate=${this.isTemplate} .ruleMode=${this.ruleMode} .testEvent=${this.testEvent} .snapshotCheck=${this.snapshotCheck} .pushResult=${this.pushResult}></ha-cem-quick-setup>` : D`<h2 tabindex="-1">Monitoring Profile Wizard${this.isTemplate ? " — Template" : ""}</h2>
+      .isTemplate=${this.isTemplate} .ruleMode=${this.ruleMode} .testEvent=${this.testEvent} .snapshotCheck=${this.snapshotCheck} .pushResult=${this.pushResult}></ha-cem-quick-setup>` : E`<h2 tabindex="-1">Monitoring Profile Wizard${this.isTemplate ? " — Template" : ""}</h2>
       <p class="notice">A draft can be tested explicitly. Capture and delivery from live signals require a separate confirmation in Rules.</p>
       <nav aria-label="Wizard steps">
         <label class="field step-select">Wizard step
           <select @change=${(e) => this.event("step-change", Number(e.target.value))}>
-            ${H.map((e, t) => D`<option value=${t + 1} .selected=${this.step === t + 1}>${t + 1} of ${H.length} · ${e}</option>`)}
+            ${V.map((e, t) => E`<option value=${t + 1} .selected=${this.step === t + 1}>${t + 1} of ${V.length} · ${e}</option>`)}
           </select>
         </label>
-        <div class="step-buttons">${H.map((e, t) => D`<button aria-current=${this.step === t + 1 ? "step" : "false"} @click=${() => this.event("step-change", t + 1)}>${R(ut[t])}${t + 1}. ${e}</button>`)}</div>
+        <div class="step-buttons">${V.map((e, t) => E`<button aria-current=${this.step === t + 1 ? "step" : "false"} @click=${() => this.event("step-change", t + 1)}>${L(dt[t])}${t + 1}. ${e}</button>`)}</div>
       </nav>
-      <section aria-label=${H[this.step - 1]}><h3>Step ${this.step}: ${H[this.step - 1]}</h3>${[
+      <section aria-label=${V[this.step - 1]}><h3>Step ${this.step}: ${V[this.step - 1]}</h3>${[
 			() => this.general(),
 			() => this.cameras(),
 			() => this.related(),
@@ -2148,28 +2148,28 @@ var ut = [
 			() => this.validationView(),
 			() => this.review()
 		][this.step - 1]()}</section>
-      <footer><button ?disabled=${this.step === 1} @click=${() => this.event("step-change", this.step - 1)}>${R("chevron-left")}Back</button><button ?disabled=${this.step === 12} @click=${() => this.event("step-change", this.step + 1)}>${R("chevron-right")}Next</button>
-        ${this.libraryEditing ? "" : D`<button class="primary" ?disabled=${this.busy} @click=${() => this.save(!1)}>${R("content-save-outline")}Save disabled draft</button><button ?disabled=${this.busy} @click=${() => this.save(!0)}>${R("content-copy")}Save as template</button>`}
-        <button @click=${() => this.event("cancel-wizard")}>${R("close")}Cancel without changes</button></footer>`;
+      <footer><button ?disabled=${this.step === 1} @click=${() => this.event("step-change", this.step - 1)}>${L("chevron-left")}Back</button><button ?disabled=${this.step === 12} @click=${() => this.event("step-change", this.step + 1)}>${L("chevron-right")}Next</button>
+        ${this.libraryEditing ? "" : E`<button class="primary" ?disabled=${this.busy} @click=${() => this.save(!1)}>${L("content-save-outline")}Save disabled draft</button><button ?disabled=${this.busy} @click=${() => this.save(!0)}>${L("content-copy")}Save as template</button>`}
+        <button @click=${() => this.event("cancel-wizard")}>${L("close")}Cancel without changes</button></footer>`;
 	}
 	save(e) {
 		let t = [...this.shadowRoot.querySelectorAll("input, textarea, select")].find((e) => !e.closest("form") && !e.checkValidity());
 		t ? t.reportValidity() : this.event("save-draft", { asTemplate: e });
 	}
 };
-customElements.get("ha-cem-wizard") || customElements.define("ha-cem-wizard", ft);
+customElements.get("ha-cem-wizard") || customElements.define("ha-cem-wizard", pt);
 // node_modules/lit-html/directives/keyed.js
-var pt = qe(class extends Je {
+var mt = Je(class extends Ye {
 	constructor() {
-		super(...arguments), this.key = k;
+		super(...arguments), this.key = O;
 	}
 	render(e, t) {
 		return this.key = e, t;
 	}
 	update(e, [t, n]) {
-		return t !== this.key && ($e(e), this.key = t), n;
+		return t !== this.key && (et(e), this.key = t), n;
 	}
-}), mt = class extends P {
+}), ht = class extends N {
 	constructor(...e) {
 		super(...e), this.path = "", this._src = "";
 	}
@@ -2202,12 +2202,12 @@ var pt = qe(class extends Je {
 		} catch {}
 	}
 	render() {
-		return this._src ? D`<img src=${this._src} alt="Event thumbnail">` : "";
+		return this._src ? E`<img src=${this._src} alt="Event thumbnail">` : "";
 	}
 };
-customElements.get("ha-cem-frame-thumb") || customElements.define("ha-cem-frame-thumb", mt);
+customElements.get("ha-cem-frame-thumb") || customElements.define("ha-cem-frame-thumb", ht);
 // src/event-view.ts
-var ht = class extends P {
+var gt = class extends N {
 	constructor(...e) {
 		super(...e), this.eventId = "", this.ruleId = "", this.generation = 0, this._selected = "", this._jpeg = "", this._error = "", this._next = null, this._saving = !1, this._saved = "", this._loading = !1, this._annotationKey = 0, this.filters = new URLSearchParams(), this.loadSeq = 0, this.frameSeq = 0;
 	}
@@ -2231,7 +2231,7 @@ var ht = class extends P {
 		};
 	}
 	static {
-		this.styles = F;
+		this.styles = P;
 	}
 	updated(e) {
 		if (e.has("eventId") || e.has("ruleId")) {
@@ -2297,11 +2297,11 @@ var ht = class extends P {
 		}
 	}
 	filtersView() {
-		let e = this._choices, t = (e, t, n) => D`
+		let e = this._choices, t = (e, t, n) => E`
       <label class="field">${t}<select name=${e}><option value="">All</option>
-        ${n.map(([t, n]) => D`<option value=${t} ?selected=${this.filters.get(e) === t}>${n}</option>`)}
+        ${n.map(([t, n]) => E`<option value=${t} ?selected=${this.filters.get(e) === t}>${n}</option>`)}
       </select></label>`, n = [["true", "Yes"], ["false", "No"]];
-		return D`<form @submit=${this.filter}>
+		return E`<form @submit=${this.filter}>
       <div class="grid">
         <label class="field">From date<input name="from" type="date"></label>
         <label class="field">Before date<input name="before" type="date"></label>
@@ -2318,11 +2318,11 @@ var ht = class extends P {
 		].map((e) => [e, e.replaceAll("_", " ")]))}
         ${t("reviewed", "Reviewed", n)}${t("protected", "Protected", n)}${t("favorite", "Favorite", n)}
       </div>
-      <button type="submit" ?disabled=${this._loading}>${R("filter-outline")}Apply filters</button>
+      <button type="submit" ?disabled=${this._loading}>${L("filter-outline")}Apply filters</button>
     </form>`;
 	}
 	annotationForm(e) {
-		return D`<form @submit=${this.save} @input=${() => {
+		return E`<form @submit=${this.save} @input=${() => {
 			this.editRevision ??= e.revision;
 		}}>
       <h3>Event details</h3>
@@ -2333,12 +2333,12 @@ var ht = class extends P {
         <label class="field">Tags (comma-separated, up to 12 of 32 characters)<input name="tags" maxlength="396" .value=${e.tags.join(", ")}></label>
         <label class="field">Notes<textarea name="notes" maxlength="2000" .value=${e.notes}></textarea></label>
         <label class="field">Retention override in days (0 inherits)<input name="retention_days" type="number" min="0" max="3650" required .value=${String(e.retention_days)}></label>
-        <button type="submit">${R("content-save-outline")}Save event details</button>
+        <button type="submit">${L("content-save-outline")}Save event details</button>
         <button type="button" @click=${() => {
 			this.editRevision = void 0, this._saved = "", this._annotationKey++, this.load();
-		}}>${R("refresh")}Reload event details</button>
+		}}>${L("refresh")}Reload event details</button>
       </fieldset>
-      ${this._saved ? D`<p role="status">${this._saved}</p>` : ""}
+      ${this._saved ? E`<p role="status">${this._saved}</p>` : ""}
     </form>`;
 	}
 	async choose(e) {
@@ -2352,39 +2352,39 @@ var ht = class extends P {
 		}
 	}
 	render() {
-		let e = this._error ? D`<p class="notice error" role="alert">${this._error}</p>` : "";
-		if (!this.eventId) return D`<h2>Events</h2>${this.ruleId ? D`<p>Showing this profile's events. <a href=${L("/events")}>View all events</a></p>` : ""}
-      ${this._choices ? D`<p>${this._choices.count} events · ${this._choices.unreviewed} unreviewed · ${this._choices.protected} protected</p>` : ""}
+		let e = this._error ? E`<p class="notice error" role="alert">${this._error}</p>` : "";
+		if (!this.eventId) return E`<h2>Events</h2>${this.ruleId ? E`<p>Showing this profile's events. <a href=${I("/events")}>View all events</a></p>` : ""}
+      ${this._choices ? E`<p>${this._choices.count} events · ${this._choices.unreviewed} unreviewed · ${this._choices.protected} protected</p>` : ""}
       ${this.filtersView()}
-      ${e}${this._rows ? this._rows.length ? Y(this._rows, (e) => e.id, (e) => D`<article class="card">
-        <h3><a href=${L(`/event/${e.id}`)}>${e.label}</a></h3>
+      ${e}${this._rows ? this._rows.length ? J(this._rows, (e) => e.id, (e) => E`<article class="card">
+        <h3><a href=${I(`/event/${e.id}`)}>${e.label}</a></h3>
         <p>${e.name}${e.site ? ` · ${e.site}` : ""} · ${new Date(e.created_at).toLocaleString("en")} · ${e.status.replaceAll("_", " ")}${e.test ? " · Test" : ""}</p>
         <p>${e.reviewed ? "Reviewed" : "Unreviewed"}${e.favorite ? " · Favorite" : ""}${e.protected ? " · Protected" : ""}</p>
-        ${e.thumbnail_ids.length ? D`<a aria-label=${`Open ${e.label} frames`} href=${L(`/event/${e.id}`)} style="display:flex;gap:4px">
-          ${e.thumbnail_ids.map((t) => D`<ha-cem-frame-thumb .api=${this.api} .path=${`events/${e.id}/frames/${t}?thumb=1&format=json`}></ha-cem-frame-thumb>`)}
+        ${e.thumbnail_ids.length ? E`<a aria-label=${`Open ${e.label} frames`} href=${I(`/event/${e.id}`)} style="display:flex;gap:4px">
+          ${e.thumbnail_ids.map((t) => E`<ha-cem-frame-thumb .api=${this.api} .path=${`events/${e.id}/frames/${t}?thumb=1&format=json`}></ha-cem-frame-thumb>`)}
         </a>` : ""}
-      </article>`) : D`<p>No events in this view.</p>` : this._error ? "" : D`<p role="status">Loading events…</p>`}
-      ${this._next ? D`<button ?disabled=${this._loading} @click=${() => void this.load(this._next)}>${R("chevron-down")}Show more events</button>` : ""}`;
+      </article>`) : E`<p>No events in this view.</p>` : this._error ? "" : E`<p role="status">Loading events…</p>`}
+      ${this._next ? E`<button ?disabled=${this._loading} @click=${() => void this.load(this._next)}>${L("chevron-down")}Show more events</button>` : ""}`;
 		let t = this._event;
-		if (!t) return D`<h2>Event details</h2>${e}${this._error ? "" : D`<p role="status">Loading event…</p>`}`;
+		if (!t) return E`<h2>Event details</h2>${e}${this._error ? "" : E`<p role="status">Loading event…</p>`}`;
 		let n = t.frames.find((e) => e.id === this._selected);
-		return D`<h2>${t.label}</h2><p>${t.name} · ${new Date(t.created_at).toLocaleString("en")} · ${t.status.replaceAll("_", " ")}${t.test ? " · Test" : ""}</p>
-      <a href=${L(t.rule_id ? `/events/${t.rule_id}` : "/events")}>Open event archive</a>
-      ${e}${this._jpeg && n ? D`<img style="display:block;max-width:100%;max-height:70vh;margin-block:16px" src=${this._jpeg} alt=${`Saved frame ${n.sequence}`}> ` : t.status === "capturing" ? D`<p role="status">Capturing event frames…</p>` : t.frames.length ? "" : D`<p>No verified frames were saved.</p>`}
-      <div class="buttons">${t.frames.map((e) => D`<button aria-pressed=${String(e.id === this._selected)} @click=${() => void this.choose(e)}>${R("image-outline")}
+		return E`<h2>${t.label}</h2><p>${t.name} · ${new Date(t.created_at).toLocaleString("en")} · ${t.status.replaceAll("_", " ")}${t.test ? " · Test" : ""}</p>
+      <a href=${I(t.rule_id ? `/events/${t.rule_id}` : "/events")}>Open event archive</a>
+      ${e}${this._jpeg && n ? E`<img style="display:block;max-width:100%;max-height:70vh;margin-block:16px" src=${this._jpeg} alt=${`Saved frame ${n.sequence}`}> ` : t.status === "capturing" ? E`<p role="status">Capturing event frames…</p>` : t.frames.length ? "" : E`<p>No verified frames were saved.</p>`}
+      <div class="buttons">${t.frames.map((e) => E`<button aria-pressed=${String(e.id === this._selected)} @click=${() => void this.choose(e)}>${L("image-outline")}
         ${t.cameras.find((t) => t.id === e.camera_id)?.name ?? "Camera"} · Frame ${e.sequence}</button>`)}</div>
-      ${t.cameras.map((e) => D`<article class="card"><h3>${e.name}</h3>
+      ${t.cameras.map((e) => E`<article class="card"><h3>${e.name}</h3>
         <p>${t.frames.filter((t) => t.camera_id === e.id).length} / ${e.requested} planned frames saved.</p>
-        ${e.errors.length ? D`<p>${e.errors.map((e) => e.replaceAll("_", " ")).join(", ")}</p>` : ""}
-        <button @click=${() => Ne(this, e.live_entity)}>${R("video-outline")}Open Live View</button>
+        ${e.errors.length ? E`<p>${e.errors.map((e) => e.replaceAll("_", " ")).join(", ")}</p>` : ""}
+        <button @click=${() => Pe(this, e.live_entity)}>${L("video-outline")}Open Live View</button>
       </article>`)}
-      ${pt(`${t.id}:${t.metadata.revision}:${this._annotationKey}`, this.annotationForm(t.metadata))}
-      <h3>Notification attempts</h3>${t.attempts.length ? D`<ul>${t.attempts.map((e) => D`<li>${e.channel} · ${e.outcome.replaceAll("_", " ")}</li>`)}</ul>` : D`<p>No delivery attempts recorded.</p>`}`;
+      ${mt(`${t.id}:${t.metadata.revision}:${this._annotationKey}`, this.annotationForm(t.metadata))}
+      <h3>Notification attempts</h3>${t.attempts.length ? E`<ul>${t.attempts.map((e) => E`<li>${e.channel} · ${e.outcome.replaceAll("_", " ")}</li>`)}</ul>` : E`<p>No delivery attempts recorded.</p>`}`;
 	}
 };
-customElements.get("ha-cem-event-view") || customElements.define("ha-cem-event-view", ht);
+customElements.get("ha-cem-event-view") || customElements.define("ha-cem-event-view", gt);
 // src/storage-view.ts
-function X(e) {
+function Y(e) {
 	let t = [
 		[1024 ** 3, "GiB"],
 		[1024 ** 2, "MiB"],
@@ -2393,7 +2393,7 @@ function X(e) {
 	], [n, r] = t.find(([t]) => e >= t) ?? t[3];
 	return `${(e / n).toLocaleString("en", { maximumFractionDigits: 2 })} ${r}`;
 }
-var gt = class extends P {
+var _t = class extends N {
 	constructor(...e) {
 		super(...e), this.discoveredCameras = [], this._image = "", this._busy = !1, this._error = "", this._message = "", this._cameras = [];
 	}
@@ -2412,7 +2412,7 @@ var gt = class extends P {
 		};
 	}
 	static {
-		this.styles = F;
+		this.styles = P;
 	}
 	get cameras() {
 		let e = new Map(this._cameras.map((e) => [e.id, e]));
@@ -2497,13 +2497,13 @@ var gt = class extends P {
 	}
 	render() {
 		let e = this._status, t = e?.values, n = this._busy, r = this.cameras;
-		return D`<h2>Storage and Retention</h2>
-      <button ?disabled=${n} @click=${() => void this.refresh()}>${R("refresh")}Refresh storage</button>
-      ${this._error ? D`<p class="notice error" role="alert">${this._error}</p>` : ""}
-      ${this._message ? D`<p class="notice" role="status">${this._message}</p>` : ""}
-      ${e && t ? D`<section><h3>Private managed archive</h3>
-        <p>${e.events} events · ${e.frames} frames · ${X(e.used_bytes)} indexed · ${X(e.free_bytes)} free of ${X(e.total_bytes)}</p>
-        ${e.low_space || e.quota_reached ? D`<p role="alert">New frames may be blocked by the space reserve or quota.</p>` : ""}
+		return E`<h2>Storage and Retention</h2>
+      <button ?disabled=${n} @click=${() => void this.refresh()}>${L("refresh")}Refresh storage</button>
+      ${this._error ? E`<p class="notice error" role="alert">${this._error}</p>` : ""}
+      ${this._message ? E`<p class="notice" role="status">${this._message}</p>` : ""}
+      ${e && t ? E`<section><h3>Private managed archive</h3>
+        <p>${e.events} events · ${e.frames} frames · ${Y(e.used_bytes)} indexed · ${Y(e.free_bytes)} free of ${Y(e.total_bytes)}</p>
+        ${e.low_space || e.quota_reached ? E`<p role="alert">New frames may be blocked by the space reserve or quota.</p>` : ""}
         <form @submit=${this.save}>
           <div class="grid">
             <label class="field">Fallback retention days<input name="retention_days" type="number" min="1" max="3650" required .value=${String(t.retention_days)}></label>
@@ -2511,36 +2511,36 @@ var gt = class extends P {
             <label class="field">Minimum free space (MiB)<input name="min_free_mb" type="number" min="0" max="100000" required .value=${String(t.min_free_mb)}></label>
           </div>
           <label class="check"><input name="automatic" type="checkbox" .checked=${t.automatic}>Run eligible cleanup daily at 03:30</label>
-          ${r.length ? D`<details><summary>Per-camera retention</summary>
+          ${r.length ? E`<details><summary>Per-camera retention</summary>
             <p>Zero inherits the profile or fallback. A grouped event uses the longest camera period unless it has an event override.</p>
-            ${r.map((e) => D`<label class="field">${e.name} retention days
+            ${r.map((e) => E`<label class="field">${e.name} retention days
               <input name=${`camera_${e.id}`} type="number" min="0" max="3650" .value=${String(t.camera_days[e.id] ?? 0)}></label>`)}
           </details>` : ""}
-          <button ?disabled=${n} type="submit">${R("content-save-outline")}Save archive policy</button>
+          <button ?disabled=${n} type="submit">${L("content-save-outline")}Save archive policy</button>
         </form></section>` : ""}
-      <section><h3>Retention preview</h3><button ?disabled=${n} @click=${() => this.cleanup("preview")}>${R("eye-outline")}Preview cleanup</button>
-        ${this._preview ? D`<p role="status">${this._preview.candidates.length} eligible event(s) · ${X(this._preview.candidates.reduce((e, t) => e + t.bytes, 0))}</p>
-          ${this._preview.more ? D`<p>This batch shows the first 100 eligible events.</p>` : ""}
-          <ul>${this._preview.candidates.map((e) => D`<li><a href=${L(`/event/${e.id}`)}>${e.label}</a> · ${new Date(e.created_at).toLocaleString("en")} · ${e.files} frames</li>`)}</ul>
-          <button ?disabled=${n || !this._preview.candidates.length} @click=${() => this.cleanup("execute")}>${R("delete-sweep-outline")}Clean up previewed events</button>` : ""}
-        ${e?.runs.some((e) => !e.finished_at) ? D`<button ?disabled=${n} @click=${() => this.cleanup("retry")}>${R("restart")}Retry pending cleanup</button>` : ""}
-        ${e?.runs.length ? D`<h4>Recent cleanup runs</h4>
-          <ul>${e.runs.map((e) => D`<li>${new Date(e.created_at).toLocaleString("en")} · ${Object.entries(e.outcomes).map(([e, t]) => `${e.replaceAll("_", " ")}: ${t.events} events, ${t.files} frames, ${X(t.bytes)}`).join(" · ") || "No eligible events"}</li>`)}</ul>` : ""}
+      <section><h3>Retention preview</h3><button ?disabled=${n} @click=${() => this.cleanup("preview")}>${L("eye-outline")}Preview cleanup</button>
+        ${this._preview ? E`<p role="status">${this._preview.candidates.length} eligible event(s) · ${Y(this._preview.candidates.reduce((e, t) => e + t.bytes, 0))}</p>
+          ${this._preview.more ? E`<p>This batch shows the first 100 eligible events.</p>` : ""}
+          <ul>${this._preview.candidates.map((e) => E`<li><a href=${I(`/event/${e.id}`)}>${e.label}</a> · ${new Date(e.created_at).toLocaleString("en")} · ${e.files} frames</li>`)}</ul>
+          <button ?disabled=${n || !this._preview.candidates.length} @click=${() => this.cleanup("execute")}>${L("delete-sweep-outline")}Clean up previewed events</button>` : ""}
+        ${e?.runs.some((e) => !e.finished_at) ? E`<button ?disabled=${n} @click=${() => this.cleanup("retry")}>${L("restart")}Retry pending cleanup</button>` : ""}
+        ${e?.runs.length ? E`<h4>Recent cleanup runs</h4>
+          <ul>${e.runs.map((e) => E`<li>${new Date(e.created_at).toLocaleString("en")} · ${Object.entries(e.outcomes).map(([e, t]) => `${e.replaceAll("_", " ")}: ${t.events} events, ${t.files} frames, ${Y(t.bytes)}`).join(" · ") || "No eligible events"}</li>`)}</ul>` : ""}
       </section>
       <section><h3>Read-only legacy preview</h3><p>Preview archived snapshot files from the Home Assistant local media area.</p>
         <form class="row" @submit=${this.legacy}><label class="field">Legacy root<select name="root"><option value="local">Local media</option><option value="camera_events">Local media / camera_events</option></select></label>
-          <button ?disabled=${n} type="submit">${R("folder-image")}Preview legacy files</button></form>
-        ${this._image ? D`<img src=${this._image} alt="Read-only legacy frame" style="max-width:100%">` : ""}
-        ${this._legacy ? D`${this._legacy.truncated ? D`<p>Preview limit reached.</p>` : ""}
-          ${this._legacy.groups.length ? this._legacy.groups.map((e) => D`<article class="card"><h4>${e.name}</h4>
+          <button ?disabled=${n} type="submit">${L("folder-image")}Preview legacy files</button></form>
+        ${this._image ? E`<img src=${this._image} alt="Read-only legacy frame" style="max-width:100%">` : ""}
+        ${this._legacy ? E`${this._legacy.truncated ? E`<p>Preview limit reached.</p>` : ""}
+          ${this._legacy.groups.length ? this._legacy.groups.map((e) => E`<article class="card"><h4>${e.name}</h4>
             <p>${e.local_timestamp.replace("T", " ")} · Unknown detection · ${e.frames.length}/3 frames${e.duplicates ? ` · ${e.duplicates} duplicates skipped` : ""}</p>
-            <div class="buttons">${e.frames.map((e) => D`<button ?disabled=${n} @click=${() => this.showLegacy(e.id)}>${R("image-outline")}Preview frame ${e.sequence}</button>`)}</div></article>`) : D`<p>No matching legacy files.</p>`}` : ""}
+            <div class="buttons">${e.frames.map((e) => E`<button ?disabled=${n} @click=${() => this.showLegacy(e.id)}>${L("image-outline")}Preview frame ${e.sequence}</button>`)}</div></article>`) : E`<p>No matching legacy files.</p>`}` : ""}
       </section>`;
 	}
 };
-customElements.get("ha-cem-storage-view") || customElements.define("ha-cem-storage-view", gt);
+customElements.get("ha-cem-storage-view") || customElements.define("ha-cem-storage-view", _t);
 // src/pause-view.ts
-var _t = [
+var vt = [
 	15,
 	30,
 	60,
@@ -2549,7 +2549,7 @@ var _t = [
 	480,
 	720,
 	1440
-], vt = class extends P {
+], yt = class extends N {
 	constructor(...e) {
 		super(...e), this.generation = 0, this.hours = 4, this._time = Date.now(), this._selected = "global:", this._channel = "both", this._minutes = 240, this._error = "", this._busy = !1, this.clockOffset = 0, this.request = 0, this.expiredRefresh = !1;
 	}
@@ -2570,7 +2570,7 @@ var _t = [
 		};
 	}
 	static {
-		this.styles = F;
+		this.styles = P;
 	}
 	connectedCallback() {
 		super.connectedCallback(), this.timer = setInterval(() => {
@@ -2638,14 +2638,14 @@ var _t = [
 	}
 	render() {
 		let e = this._rows?.options.find((e) => `${e.scope}:${e.id}` === this._selected), t = this.catalog?.entities.find((t) => t.id === e?.id), n = t?.device_id ? this.catalog.entities.filter((e) => e.device_id === t.device_id) : [], r = n.find((e) => e.attributes.device_class === "motion"), i = n.find((e) => e.attributes.device_class === "battery");
-		return D`<h2>Security Pause Timers</h2>
+		return E`<h2>Security Pause Timers</h2>
       <p>Notification pauses keep detection, capture and event storage running. Each applicable pause is enforced independently.</p>
-      ${this._error ? D`<p class="notice error" role="alert">${this._error}</p>` : ""}
-      ${this._rows ? D`<section><div class="grid">
+      ${this._error ? E`<p class="notice error" role="alert">${this._error}</p>` : ""}
+      ${this._rows ? E`<section><div class="grid">
         <label class="field">Pause scope<select @change=${(e) => {
 			this._selected = e.target.value;
 		}}>
-          ${this._rows.options.map((e) => D`<option value=${`${e.scope}:${e.id}`} .selected=${this._selected === `${e.scope}:${e.id}`}>${e.scope} · ${e.label}</option>`)}</select></label>
+          ${this._rows.options.map((e) => E`<option value=${`${e.scope}:${e.id}`} .selected=${this._selected === `${e.scope}:${e.id}`}>${e.scope} · ${e.label}</option>`)}</select></label>
         <label class="field">Channels<select @change=${(e) => {
 			this._channel = e.target.value;
 		}}>
@@ -2655,29 +2655,29 @@ var _t = [
 			["email", "Email only"],
 			["health", "Technical health alerts"],
 			["capture", "Advanced: pause event capture"]
-		].map(([e, t]) => D`<option value=${e} .selected=${this._channel === e}>${t}</option>`)}</select></label>
+		].map(([e, t]) => E`<option value=${e} .selected=${this._channel === e}>${t}</option>`)}</select></label>
         <label class="field">Duration preset<select @change=${(e) => {
 			e.target.value && (this._minutes = Number(e.target.value));
 		}}>
-          <option value="" .selected=${!_t.includes(this._minutes)}>Custom duration</option>
-          ${_t.map((e) => D`<option value=${e} .selected=${this._minutes === e}>${e < 60 ? `${e} minutes` : `${e / 60} hours`}</option>`)}</select></label>
+          <option value="" .selected=${!vt.includes(this._minutes)}>Custom duration</option>
+          ${vt.map((e) => E`<option value=${e} .selected=${this._minutes === e}>${e < 60 ? `${e} minutes` : `${e / 60} hours`}</option>`)}</select></label>
         <label class="field">Duration (minutes)<input type="number" min="1" max="10080" .value=${String(this._minutes)} @change=${(e) => {
 			this._minutes = Number(e.target.value);
 		}}></label>
-        </div>${t ? D`<p>State: ${t.state ?? "Unavailable"} · Motion: ${r?.state ?? "Not provided"} · Battery: ${i?.state ?? "Not provided"}</p>` : ""}
-        <div class="buttons"><button ?disabled=${this._busy} @click=${() => void this.change("pause")}>${R("pause")}Pause</button>
-          <button ?disabled=${this._busy} @click=${() => void this.change("disable")}>${R("pause-octagon-outline")}Disable indefinitely</button></div>
+        </div>${t ? E`<p>State: ${t.state ?? "Unavailable"} · Motion: ${r?.state ?? "Not provided"} · Battery: ${i?.state ?? "Not provided"}</p>` : ""}
+        <div class="buttons"><button ?disabled=${this._busy} @click=${() => void this.change("pause")}>${L("pause")}Pause</button>
+          <button ?disabled=${this._busy} @click=${() => void this.change("disable")}>${L("pause-octagon-outline")}Disable indefinitely</button></div>
       </section>
-      <h3>Active pauses</h3>${this._rows.pauses.length ? this._rows.pauses.map((e) => D`<article class="card">
+      <h3>Active pauses</h3>${this._rows.pauses.length ? this._rows.pauses.map((e) => E`<article class="card">
         <h4>${e.scope} · ${this.label(e.scope, e.scope_id)}</h4><p>${e.channel} · ${this.remaining(e)}</p>
-        <div class="buttons"><button ?disabled=${this._busy || !e.expires_at} @click=${() => void this.change("extend", e)}>${R("timer-edit-outline")}Change duration from now</button>
-        <button ?disabled=${this._busy} @click=${() => void this.change("resume", e)}>${R("play")}Resume now</button></div>
-      </article>`) : D`<p>Notifications ON · No active pause</p>`}` : D`<p role="status">Loading pauses…</p>`}`;
+        <div class="buttons"><button ?disabled=${this._busy || !e.expires_at} @click=${() => void this.change("extend", e)}>${L("timer-edit-outline")}Change duration from now</button>
+        <button ?disabled=${this._busy} @click=${() => void this.change("resume", e)}>${L("play")}Resume now</button></div>
+      </article>`) : E`<p>Notifications ON · No active pause</p>`}` : E`<p role="status">Loading pauses…</p>`}`;
 	}
 };
-customElements.get("ha-cem-pause-view") || customElements.define("ha-cem-pause-view", vt);
+customElements.get("ha-cem-pause-view") || customElements.define("ha-cem-pause-view", yt);
 // src/health-view.ts
-var Z = (e) => e ? new Date(e).toLocaleString("en") : "No report", yt = class extends P {
+var X = (e) => e ? new Date(e).toLocaleString("en") : "No report", bt = class extends N {
 	constructor(...e) {
 		super(...e), this.recipients = [], this.generation = 0, this._site = new URLSearchParams(location.search).get("site") ?? "", this._error = "", this._message = "", this._busy = !1, this.loadSequence = 0;
 	}
@@ -2694,7 +2694,7 @@ var Z = (e) => e ? new Date(e).toLocaleString("en") : "No report", yt = class ex
 		};
 	}
 	static {
-		this.styles = F;
+		this.styles = P;
 	}
 	connectedCallback() {
 		super.connectedCallback(), this.timer = setInterval(() => void this.load(), 3e4);
@@ -2733,61 +2733,61 @@ var Z = (e) => e ? new Date(e).toLocaleString("en") : "No report", yt = class ex
 		}
 	}
 	telemetry(e, t) {
-		return e ? D`${t ? t[+!!e.value] : `${e.value}${e.unit ? ` ${e.unit}` : ""}`}
-      · ${Z(e.reported_at)}${e.stale ? " · Stale" : ""}` : "No report";
+		return e ? E`${t ? t[+!!e.value] : `${e.value}${e.unit ? ` ${e.unit}` : ""}`}
+      · ${X(e.reported_at)}${e.stale ? " · Stale" : ""}` : "No report";
 	}
 	camera(e) {
 		let t = e.limit ?? 0, n = e.requests ?? 0, r = Math.ceil(t * (e.request_warning_percent ?? 80) / 100);
-		return D`<dl>
+		return E`<dl>
       <dt>Power and connection</dt><dd>${e.power} · ${e.connection?.replaceAll("_", " ")}</dd>
       <dt>Sleep signal</dt><dd>${this.telemetry(e.sleep, ["Awake", "Sleeping"])}</dd>
       <dt>Battery</dt><dd>${this.telemetry(e.battery)}${e.battery?.level && !e.battery.stale ? ` · ${e.battery.level}` : ""}</dd>
-      ${e.battery_change_per_day === void 0 ? "" : D`<dt>Battery trend</dt><dd>${e.battery_change_per_day} percentage points/day across ${e.battery_samples} samples</dd>`}
-      ${e.battery_gain_per_day === void 0 ? "" : D`<dt>Estimated daily recharge</dt><dd>${e.battery_gain_per_day} percentage points/day from observed increases</dd>`}
+      ${e.battery_change_per_day === void 0 ? "" : E`<dt>Battery trend</dt><dd>${e.battery_change_per_day} percentage points/day across ${e.battery_samples} samples</dd>`}
+      ${e.battery_gain_per_day === void 0 ? "" : E`<dt>Estimated daily recharge</dt><dd>${e.battery_gain_per_day} percentage points/day from observed increases</dd>`}
       <dt>Charging</dt><dd>${this.telemetry(e.charging, ["Discharging or idle", "Charging"])}</dd>
       <dt>Solar</dt><dd>${this.telemetry(e.solar)}</dd>
       <dt>HA-CEM capture requests in the past hour</dt><dd>${n}${t ? ` / ${t}` : " · No configured limit"}
         ${t && n >= t ? " · Budget exhausted" : t && n >= r ? " · Near budget" : ""}</dd>
-    </dl>${e.battery_history?.length ? D`<details><summary>Recent battery reports</summary><ul>${e.battery_history.map((e) => D`<li>${(/* @__PURE__ */ new Date(e.at * 1e3)).toLocaleString("en")} · ${e.percent}%</li>`)}</ul></details>` : ""}`;
+    </dl>${e.battery_history?.length ? E`<details><summary>Recent battery reports</summary><ul>${e.battery_history.map((e) => E`<li>${(/* @__PURE__ */ new Date(e.at * 1e3)).toLocaleString("en")} · ${e.percent}%</li>`)}</ul></details>` : ""}`;
 	}
 	render() {
 		let e = this._data;
-		return D`<h2>Health</h2>
+		return E`<h2>Health</h2>
       <p>Channel status uses HA availability. Host and provider sensors report their own connectivity.</p>
       <div class="row"><label class="field">Site<select @change=${(e) => {
 			this._site = e.target.value;
 		}}>
         <option value="">All sites</option>
-        ${[.../* @__PURE__ */ new Set([...e?.sites ?? [], this._site])].filter(Boolean).map((e) => D`<option value=${e} .selected=${e === this._site}>${e}</option>`)}
-      </select></label><button @click=${() => void this.load()}>${R("refresh")}Refresh health</button><a href=${L("/pauses")}>Mute health alerts in Pause Timers</a></div>
-      ${this._error ? D`<p role="alert">${this._error}</p>` : e ? "" : D`<p role="status">Loading health…</p>`}
-      ${this._message ? D`<p role="status">${this._message}</p>` : ""}
-      ${e?.limited ? D`<p role="alert">The configured monitoring limit has been reached.</p>` : ""}
-      ${e?.rows.length === 0 ? D`<p>No monitored entities for this selection. Enable passive health in a committed profile.</p>` : ""}
-      ${e?.rows.map((e) => D`<article class="card">
+        ${[.../* @__PURE__ */ new Set([...e?.sites ?? [], this._site])].filter(Boolean).map((e) => E`<option value=${e} .selected=${e === this._site}>${e}</option>`)}
+      </select></label><button @click=${() => void this.load()}>${L("refresh")}Refresh health</button><a href=${I("/pauses")}>Mute health alerts in Pause Timers</a></div>
+      ${this._error ? E`<p role="alert">${this._error}</p>` : e ? "" : E`<p role="status">Loading health…</p>`}
+      ${this._message ? E`<p role="status">${this._message}</p>` : ""}
+      ${e?.limited ? E`<p role="alert">The configured monitoring limit has been reached.</p>` : ""}
+      ${e?.rows.length === 0 ? E`<p>No monitored entities for this selection. Enable passive health in a committed profile.</p>` : ""}
+      ${e?.rows.map((e) => E`<article class="card">
         <h3>${e.name}</h3>
         <p>${e.kind} · <strong>${e.status}</strong> · ${e.profile}${e.site ? ` · ${e.site}` : ""}
           ${e.muted ? " · Alerts muted" : e.quiet ? " · Quiet hours" : ""}</p>
-        <p>Last HA report ${Z(e.reported_at)} · Last available ${Z(e.last_good)}</p>
+        <p>Last HA report ${X(e.reported_at)} · Last available ${X(e.last_good)}</p>
         <p>${e.reason}</p>
-        ${e.offline_since === null ? "" : D`<p>Unavailable since ${(/* @__PURE__ */ new Date(e.offline_since * 1e3)).toLocaleString("en")}</p>`}
+        ${e.offline_since === null ? "" : E`<p>Unavailable since ${(/* @__PURE__ */ new Date(e.offline_since * 1e3)).toLocaleString("en")}</p>`}
         ${e.kind === "channel" ? this.camera(e) : ""}
       </article>`)}
-      ${e?.incidents.length ? D`<section><h3>Recent incidents</h3><ul>${e.incidents.map((t) => D`<li>
-        ${e.rows.find((e) => e.key === t.track)?.name} · ${Z(t.opened_at)}
-        · ${t.recovered_at ? `Recovered ${Z(t.recovered_at)}` : "Open"}
+      ${e?.incidents.length ? E`<section><h3>Recent incidents</h3><ul>${e.incidents.map((t) => E`<li>
+        ${e.rows.find((e) => e.key === t.track)?.name} · ${X(t.opened_at)}
+        · ${t.recovered_at ? `Recovered ${X(t.recovered_at)}` : "Open"}
       </li>`)}</ul></section>` : ""}
-      ${e?.targets.length ? D`<section><h3>Test a health notification</h3>${e.targets.map((e) => D`
+      ${e?.targets.length ? E`<section><h3>Test a health notification</h3>${e.targets.map((e) => E`
         <form class="row" @submit=${(t) => void this.test(t, e.id)}>
           <label class="field">${e.name}<select name="recipient" required>
-            ${e.recipients.map((e) => D`<option value=${e}>${this.recipients.find((t) => t.id === e)?.name ?? "Configured destination"}</option>`)}
-          </select></label><button type="submit" ?disabled=${this._busy}>${R("send-outline")}Send health test</button>
+            ${e.recipients.map((e) => E`<option value=${e}>${this.recipients.find((t) => t.id === e)?.name ?? "Configured destination"}</option>`)}
+          </select></label><button type="submit" ?disabled=${this._busy}>${L("send-outline")}Send health test</button>
         </form>`)}</section>` : ""}`;
 	}
 };
-customElements.get("ha-cem-health-view") || customElements.define("ha-cem-health-view", yt);
+customElements.get("ha-cem-health-view") || customElements.define("ha-cem-health-view", bt);
 // src/recipient-view.ts
-var bt = [
+var xt = [
 	[
 		"mobile",
 		"Mobile push",
@@ -2804,10 +2804,10 @@ var bt = [
 		"bell-outline"
 	]
 ];
-function xt(e) {
-	return e.kind === "mobile_app_action" ? "mobile" : z(e) === "email" ? "email" : "other";
+function St(e) {
+	return e.kind === "mobile_app_action" ? "mobile" : R(e) === "email" ? "email" : "other";
 }
-var St = class extends P {
+var Ct = class extends N {
 	constructor(...e) {
 		super(...e), this.standalone = !1, this._query = "", this._showIds = !1;
 	}
@@ -2820,7 +2820,7 @@ var St = class extends P {
 		};
 	}
 	static {
-		this.styles = [F, o`
+		this.styles = [P, o`
     :host { display: block; container-type: inline-size; }
     .tools { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 18px; margin-block: 12px; }
     .tools .field { flex: 1 1 210px; margin: 0; max-width: 460px; }
@@ -2854,22 +2854,22 @@ var St = class extends P {
 		return e === "mobile" ? "No Companion App push destination is available." : e === "email" ? this.standalone ? "Set up SMTP in the App’s Configuration tab." : "Set up a TLS-enabled SMTP recipient in Home Assistant." : "No other supported notification destinations.";
 	}
 	destination(e) {
-		let t = B(e);
-		return D`<li><span><strong>${t}</strong>${this._showIds ? D`<small><code>${this.reference(e)}</code></small>` : ""}</span>
+		let t = z(e);
+		return E`<li><span><strong>${t}</strong>${this._showIds ? E`<small><code>${this.reference(e)}</code></small>` : ""}</span>
       <button type="button" aria-label=${`Use ${t} in a profile`} @click=${() => this.dispatchEvent(new CustomEvent("recipient-select", {
 			detail: e.id,
 			bubbles: !0,
 			composed: !0
-		}))}>${R("playlist-plus")}Use in profile</button></li>`;
+		}))}>${L("playlist-plus")}Use in profile</button></li>`;
 	}
 	render() {
-		let e = this._query.trim().toLowerCase(), t = (t) => t.toLowerCase().includes(e), n = this.catalog.recipients.filter((n) => !e || t(`${B(n)} ${this.reference(n)}`)).sort((e, t) => B(e).localeCompare(B(t))), r = n.filter((e) => !e.usable), i = this.catalog.mobile_devices.filter((e) => t(`${e.name} ${e.manufacturer} ${e.model}`)).sort((e, t) => e.name.localeCompare(t.name)), a = bt.map(([e, t, r]) => ({
+		let e = this._query.trim().toLowerCase(), t = (t) => t.toLowerCase().includes(e), n = this.catalog.recipients.filter((n) => !e || t(`${z(n)} ${this.reference(n)}`)).sort((e, t) => z(e).localeCompare(z(t))), r = n.filter((e) => !e.usable), i = this.catalog.mobile_devices.filter((e) => t(`${e.name} ${e.manufacturer} ${e.model}`)).sort((e, t) => e.name.localeCompare(t.name)), a = xt.map(([e, t, r]) => ({
 			key: e,
 			title: t,
 			symbol: r,
-			available: n.filter((t) => t.usable && xt(t) === e)
+			available: n.filter((t) => t.usable && St(t) === e)
 		})).filter(({ available: t }) => !e || t.length);
-		return D`<h2>Notification Recipients</h2>
+		return E`<h2>Notification Recipients</h2>
       <div class="tools"><label class="field">Search recipients<input type="search" .value=${this._query}
         @input=${(e) => {
 			this._query = e.target.value;
@@ -2878,21 +2878,21 @@ var St = class extends P {
           @change=${(e) => {
 			this._showIds = e.target.checked;
 		}}>Show identifiers</label></div>
-      ${e && !n.length && !i.length ? D`<p role="status">No recipients or registered devices match the search.</p>` : ""}
-      <div class="destinations">${a.map(({ key: e, title: t, symbol: n, available: r }) => D`
-        <section class="group" aria-labelledby=${e}><h3 id=${e}>${R(n)}${t}</h3>
-          ${r.length ? D`<ul class="rows" role="list">${Y(r, (e) => e.id, (e) => this.destination(e))}</ul>` : D`<p class="muted">${this.empty(e)}</p>`}</section>`)}</div>
-      ${r.length ? D`<details class="secondary"><summary>${R("chevron-right")}Unavailable destinations (${r.length})</summary>
-        <ul class="rows" role="list">${r.map((e) => D`<li><span><strong>${B(e)}</strong>
-          <small>${bt.find(([t]) => t === xt(e))?.[1]}${e.kind === "email_action" ? " · Requires a configured SMTP recipient" : ""}</small>${this._showIds ? D`<small><code>${this.reference(e)}</code></small>` : ""}</span></li>`)}</ul></details>` : ""}
-      ${i.length ? D`<details class="secondary"><summary>${R("chevron-right")}Registered Companion devices (${i.length})</summary>
-        <p class="muted">Confirm device mappings in the profile Wizard.</p><ul class="rows" role="list">${i.map((e) => D`<li><span><strong>${e.name}</strong>${e.manufacturer || e.model ? D`<small>${[e.manufacturer, e.model].filter(Boolean).join(" ")}</small>` : ""}</span></li>`)}</ul></details>` : ""}
+      ${e && !n.length && !i.length ? E`<p role="status">No recipients or registered devices match the search.</p>` : ""}
+      <div class="destinations">${a.map(({ key: e, title: t, symbol: n, available: r }) => E`
+        <section class="group" aria-labelledby=${e}><h3 id=${e}>${L(n)}${t}</h3>
+          ${r.length ? E`<ul class="rows" role="list">${J(r, (e) => e.id, (e) => this.destination(e))}</ul>` : E`<p class="muted">${this.empty(e)}</p>`}</section>`)}</div>
+      ${r.length ? E`<details class="secondary"><summary>${L("chevron-right")}Unavailable destinations (${r.length})</summary>
+        <ul class="rows" role="list">${r.map((e) => E`<li><span><strong>${z(e)}</strong>
+          <small>${xt.find(([t]) => t === St(e))?.[1]}${e.kind === "email_action" ? " · Requires a configured SMTP recipient" : ""}</small>${this._showIds ? E`<small><code>${this.reference(e)}</code></small>` : ""}</span></li>`)}</ul></details>` : ""}
+      ${i.length ? E`<details class="secondary"><summary>${L("chevron-right")}Registered Companion devices (${i.length})</summary>
+        <p class="muted">Confirm device mappings in the profile Wizard.</p><ul class="rows" role="list">${i.map((e) => E`<li><span><strong>${e.name}</strong>${e.manufacturer || e.model ? E`<small>${[e.manufacturer, e.model].filter(Boolean).join(" ")}</small>` : ""}</span></li>`)}</ul></details>` : ""}
       <p class="integration-link"><a href="/config/integrations" target=${this.standalone ? "_top" : "_self"}>Manage Home Assistant integrations</a></p>`;
 	}
 };
-customElements.get("ha-cem-recipient-view") || customElements.define("ha-cem-recipient-view", St);
+customElements.get("ha-cem-recipient-view") || customElements.define("ha-cem-recipient-view", Ct);
 // src/http-snapshot-tester.ts
-var Ct = 32, Q = {
+var wt = 32, Z = {
 	invalid_jpeg: "The endpoint did not return a valid JPEG.",
 	image_dimensions: "The JPEG exceeds the supported dimensions.",
 	http_snapshot_auth_failed: "The camera rejected the login or lacks snapshot permission.",
@@ -2919,21 +2919,21 @@ var Ct = 32, Q = {
 	rtsp_snapshot_unavailable: "Home Assistant could not read the configured stream.",
 	request_failed: "The test request failed. Check the address and the Home Assistant session."
 };
-function wt(e) {
-	if (!["saved", "verified"].includes(e.result)) return Q[e.result] ?? "Snapshot test failed.";
-	let t = `${V(e.protocol)} ${e.result} · ${e.elapsed_ms} ms${e.recorder_frame ? " · recorder frame" : ""}`;
-	return e.http_result ? `${t} · HTTP: ${Q[e.http_result] ?? "Test failed."}` : e.rtsp_result && e.rtsp_result !== "verified" ? `${t} · RTSP: ${Q[e.rtsp_result] ?? "Test failed."}` : t;
+function Tt(e) {
+	if (!["saved", "verified"].includes(e.result)) return Z[e.result] ?? "Snapshot test failed.";
+	let t = `${B(e.protocol)} ${e.result} · ${e.elapsed_ms} ms${e.recorder_frame ? " · recorder frame" : ""}`;
+	return e.http_result ? `${t} · HTTP: ${Z[e.http_result] ?? "Test failed."}` : e.rtsp_result && e.rtsp_result !== "verified" ? `${t} · RTSP: ${Z[e.rtsp_result] ?? "Test failed."}` : t;
 }
-function Tt(e, t) {
-	return D`<label class="check"><input type="checkbox" .checked=${e}
+function Et(e, t) {
+	return E`<label class="check"><input type="checkbox" .checked=${e}
     @change=${(e) => t(e.target.checked)}>
     Save the verified source and sign-in for each camera</label>`;
 }
-function Et() {
-	return D`<label class="check"><input name="rtsp" type="checkbox">
+function Dt() {
+	return E`<label class="check"><input name="rtsp" type="checkbox">
     Verify RTSP fallback for cameras configured with an RTSP stream in Home Assistant</label>`;
 }
-var Dt = class extends P {
+var Ot = class extends N {
 	constructor(...e) {
 		super(...e), this.cameras = [], this.sources = [], this.showManual = !1, this._mappings = [{
 			camera: "",
@@ -2946,6 +2946,8 @@ var Dt = class extends P {
 			sources: { attribute: !1 },
 			api: { attribute: !1 },
 			showManual: { type: Boolean },
+			selectedCamera: { attribute: !1 },
+			hint: { attribute: !1 },
 			_mappings: { state: !0 },
 			_scheme: { state: !0 },
 			_auth: { state: !0 },
@@ -2959,19 +2961,26 @@ var Dt = class extends P {
 		};
 	}
 	static {
-		this.styles = [F, o`
+		this.styles = [P, o`
     :host { display: block; }
     summary { font-weight: 650; }
     details { margin-block: 12px; }
     form { margin-top: 12px; }
     .mapping { display: grid; grid-template-columns: minmax(0, 1fr) 8rem auto; align-items: end; gap: 8px; }
     .mapping .field { margin-block: 5px 0; }
+    .camera-settings { margin: 0 0 12px; }
     .result { margin-block: 5px 12px; }
     .result img { width: 76px; height: 48px; object-fit: contain; border-radius: 4px; background: var(--secondary-background-color, #eee); }
     progress { width: min(100%, 220px); accent-color: var(--primary-color, #007fa8); }
     .saved { justify-content: space-between; overflow-wrap: anywhere; }
     @media (max-width: 500px) { .mapping { grid-template-columns: minmax(0, 1fr) auto; } .mapping label:first-child { grid-column: 1 / -1; } }
   `];
+	}
+	willUpdate(e) {
+		this.selectedCamera && e.has("selectedCamera") && e.get("selectedCamera")?.id !== this.selectedCamera.id && (this._mappings = [{
+			camera: this.selectedCamera.id,
+			channel: this.sources[0]?.channel ?? this.hint?.channel ?? 1
+		}], this._scheme = this.hint?.scheme ?? "http", this._port = this.hint?.port ?? 80, this._useUrl = !this.hint || !!this.sources[0]?.manual_origin);
 	}
 	get mappings() {
 		return this._useUrl ? this._mappings.slice(0, 1) : this._mappings;
@@ -3027,7 +3036,7 @@ var Dt = class extends P {
 						try_recorder_frame: t.has("recorder")
 					}, l = await this.api("camera_http_snapshot", "POST", {
 						...c,
-						camera: G(o),
+						camera: W(o),
 						confirmed_local_mains: !0,
 						try_rtsp: t.has("rtsp"),
 						save_source: this._saveSource
@@ -3060,7 +3069,7 @@ var Dt = class extends P {
 		try {
 			let r = await this.api("camera_http_snapshot", "POST", {
 				operation: "test_saved_signin",
-				camera: G(t),
+				camera: W(t),
 				verified_at: e.verified_at,
 				confirmed_local_mains: !0
 			});
@@ -3088,7 +3097,7 @@ var Dt = class extends P {
 					operation: "remove",
 					id: e.id
 				});
-				t === "removed" ? this.notify() : this._error = Q[t] ?? "The saved source could not be removed.";
+				t === "removed" ? this.notify() : this._error = Z[t] ?? "The saved source could not be removed.";
 			} catch {
 				this._error = "The saved source could not be removed.";
 			} finally {
@@ -3097,21 +3106,20 @@ var Dt = class extends P {
 		}
 	}
 	render() {
-		let e = this.cameras.filter((e) => e.id.startsWith("registry:") && !e.disabled), t = this._results.length, n = this._results.filter((e) => e.result === "saved").length, r = this._results.filter((e) => e.result === "verified").length;
-		return D`<details ?open=${this.showManual}><summary>Manual address or URL</summary>
+		let e = this.cameras.filter((e) => e.id.startsWith("registry:") && !e.disabled), t = this._results.length, n = this._results.filter((e) => e.result === "saved").length, r = this._results.filter((e) => e.result === "verified").length, i = E`
       <form @submit=${(e) => {
 			e.preventDefault(), this.run(e.currentTarget);
 		}}>
-        <fieldset ?disabled=${this._busy}><legend>Camera or recorder</legend>
+        <fieldset class="camera-settings" ?disabled=${this._busy}><legend>${this.selectedCamera ? this.sources.length ? "Edit source or sign-in" : "Snapshot settings" : "Camera or recorder"}</legend>
           <label class="field">Endpoint format<select .value=${this._useUrl ? "url" : "channel"} @change=${(e) => {
 			this._useUrl = e.target.value === "url", !this._useUrl && this._scheme === "http" && this._auth === "basic" && (this._auth = "digest"), this._results = [], this._error = "";
 		}}><option value="channel">Dahua address and channel</option><option value="url">Full HTTP(S) URL</option></select></label>
-          ${this._useUrl ? D`<label class="field">Snapshot URL
+          ${this._useUrl ? E`<label class="field">Snapshot URL
             <input name="endpoint" type="url" required maxlength="2048" autocomplete="off" spellcheck="false">
           </label><p class="muted">Use the camera's private IPv4 address and enter any username and password separately.</p>` : ""}
           <div class="grid">
-            ${this._useUrl ? "" : D`
-            <label class="field">Private IPv4 address<input name="host" required maxlength="15" inputmode="decimal" autocomplete="off"></label>
+            ${this._useUrl ? "" : E`
+            <label class="field">Private IPv4 address<input name="host" required maxlength="15" inputmode="decimal" autocomplete="off" .value=${this.hint?.host ?? ""}></label>
             <label class="field">Protocol<select .value=${this._scheme} @change=${(e) => {
 			this._scheme = e.target.value, this._port = this._scheme === "https" ? 443 : 80, this._scheme === "http" && this._auth === "basic" && (this._auth = "digest");
 		}}><option value="http">HTTP</option><option value="https">HTTPS</option></select></label>
@@ -3119,77 +3127,85 @@ var Dt = class extends P {
               @input=${(e) => this._port = Number(e.target.value)}></label>`}
             <label class="field">Authentication<select .value=${this._auth} @change=${(e) => this._auth = e.target.value}>
               <option value="digest">Digest</option><option value="none">None</option>
-              ${this._useUrl || this._scheme === "https" ? D`<option value="basic">Basic over HTTPS</option>` : ""}</select></label>
-            ${this._auth === "none" ? "" : D`
+              ${this._useUrl || this._scheme === "https" ? E`<option value="basic">Basic over HTTPS</option>` : ""}</select></label>
+            ${this._auth === "none" ? "" : E`
               <label class="field">Snapshot user<input name="username" required maxlength="120" autocomplete="off"></label>
               <label class="field">Snapshot password<input name="password" type="password" required maxlength="256" autocomplete="new-password"></label>`}
           </div>
-          ${this._useUrl ? "" : D`<label class="check"><input name="recorder" type="checkbox">Allow recorder frame fallback when the standard JPEG request fails</label>`}
-          ${Et()}
+          ${this._useUrl ? "" : E`<label class="check"><input name="recorder" type="checkbox">Allow recorder frame fallback when the standard JPEG request fails</label>`}
+          ${Dt()}
           <label class="check"><input name="private-vpn" type="checkbox">This shared-range address belongs to my private camera network (100.64.0.0/10)</label>
-          ${this._useUrl ? "" : D`<h3>Camera channels</h3>`}
+          ${!this.selectedCamera && !this._useUrl ? E`<h3>Camera channels</h3>` : ""}
           ${this.mappings.map((t, n) => {
 			let r = this._results[n];
-			return D`
-              <div class="mapping">
-                <label class="field">Home Assistant camera<select required .value=${t.camera}
+			return E`
+              <div class=${this.selectedCamera ? "" : "mapping"}>
+                ${this.selectedCamera ? "" : E`<label class="field">Home Assistant camera<select required .value=${t.camera}
                   @change=${(e) => this.changeMapping(n, { camera: e.target.value })}>
                   <option value="" .selected=${!t.camera}>Choose a camera</option>
-                  ${e.map((e) => D`<option value=${e.id} .selected=${e.id === t.camera}>${e.name} · ${e.entity_id}</option>`)}</select></label>
+                  ${e.map((e) => E`<option value=${e.id} .selected=${e.id === t.camera}>${e.name} · ${e.entity_id}</option>`)}</select></label>`}
                 <label class="field">${this._useUrl ? "Channel label" : "Channel"}<input type="number" required min="1" max="256" .value=${String(t.channel)}
                   @input=${(e) => this.changeMapping(n, { channel: Number(e.target.value) })}></label>
-                ${this._useUrl ? "" : D`<button type="button" aria-label=${`Remove mapping ${n + 1}`} ?disabled=${this._mappings.length === 1}
+                ${this.selectedCamera || this._useUrl ? "" : E`<button type="button" aria-label=${`Remove mapping ${n + 1}`} ?disabled=${this._mappings.length === 1}
                   @click=${() => {
 				this._mappings = this._mappings.filter((e, t) => t !== n), this._results = [];
-			}}>${R("close")}</button>`}
+			}}>${L("close")}</button>`}
               </div>
-              ${r ? D`<div class="row result">
-                ${r.jpeg ? D`<img alt="JPEG from the tested channel" src=${`data:image/jpeg;base64,${r.jpeg}`}>` : ""}
-                <span>${wt(r)}</span></div>` : ""}
+              ${r ? E`<div class="row result">
+                ${r.jpeg ? E`<img alt="JPEG from the tested channel" src=${`data:image/jpeg;base64,${r.jpeg}`}>` : ""}
+                <span>${Tt(r)}</span></div>` : ""}
             `;
 		})}
-          ${this._useUrl ? "" : D`<p><button type="button" ?disabled=${this._mappings.length >= Ct} @click=${() => {
+          ${this.selectedCamera || this._useUrl ? "" : E`<p><button type="button" ?disabled=${this._mappings.length >= wt} @click=${() => {
 			let e = Math.min(256, this._mappings.at(-1).channel + 1);
 			this._mappings = [...this._mappings, {
 				camera: "",
 				channel: e
 			}], this._results = [];
-		}}>${R("playlist-plus")}Add camera channel</button></p>`}
-          <label class="check"><input type="checkbox" required>These devices are locally connected and always powered.</label>
-          ${Tt(this._saveSource, (e) => {
+		}}>${L("playlist-plus")}Add camera channel</button></p>`}
+          <label class="check"><input type="checkbox" required>${this.selectedCamera ? "This camera is locally connected and always powered." : "These devices are locally connected and always powered."}</label>
+          ${Et(this._saveSource, (e) => {
 			this._saveSource = e;
 		})}
-          <button type="submit" class="primary" ?disabled=${!e.length}>${R("camera-outline")}${this._useUrl ? "Test URL" : "Test channels"}${this._saveSource ? " and save" : ""}</button>
+          <button type="submit" class="primary" ?disabled=${!e.length}>${L("camera-outline")}${this._useUrl ? "Test URL" : this.selectedCamera ? "Test snapshot" : "Test channels"}${this._saveSource ? " and save" : ""}</button>
         </fieldset>
       </form>
-      ${this._busy || t ? D`<div class="row" role="status"><progress aria-label="Snapshot test progress" max=${this.mappings.length} value=${t}></progress>
+      ${this._busy || t ? E`<div class="row" role="status"><progress aria-label="Snapshot test progress" max=${this.mappings.length} value=${t}></progress>
         <span>${t} of ${this.mappings.length} checked · ${r ? `${r} verified` : `${n} saved`}</span></div>` : ""}
-      ${this._error ? D`<p class="notice error" role="alert">${this._error}</p>` : ""}
-      ${n ? D`<p>Check that each preview shows the intended camera before selecting the source in a profile.</p>` : ""}
-      </details>
-      ${this.sources.length ? D`<h3>Saved snapshot sources</h3>${this.sources.map((t) => {
-			let n = e.find((e) => e.id === t.id), r = this._savedTest?.id === t.id && this._savedTest.verifiedAt === t.verified_at ? this._savedTest : void 0, i = r?.result;
-			return D`
+      ${this._error ? E`<p class="notice error" role="alert">${this._error}</p>` : ""}
+      ${n ? E`<p>Check that the preview shows the intended camera before using the source in a profile.</p>` : ""}`;
+		return E`
+      ${this.sources.length ? E`<h3>${this.selectedCamera ? "Saved source" : "Saved snapshot sources"}</h3>${this.sources.map((t) => {
+			let n = e.find((e) => e.id === t.id && e.state !== null), r = this._savedTest?.id === t.id && this._savedTest.verifiedAt === t.verified_at ? this._savedTest : void 0, i = r?.result;
+			return E`
         <article class="entity">
           <div class="row saved">
-            <span>${n?.name ?? "Missing camera"} · Channel ${t.channel} · ${V(t.protocol)}</span>
+            <span>${this.selectedCamera ? "" : `${n?.name ?? "Missing camera"} · `}Channel ${t.channel} · ${B(t.protocol)}</span>
             <div class="buttons">
-              ${t.saved_signin && n ? D`<button type="button" ?disabled=${this._busy} @click=${() => void this.testSavedSignin(t, n)}>${R("camera-outline")}Test saved sign-in</button>` : ""}
-              <button type="button" ?disabled=${this._busy} @click=${() => void this.removeSource(t)}>${R("delete-outline")}Remove source</button>
+              ${t.saved_signin && n ? E`<button type="button" ?disabled=${this._busy} @click=${() => void this.testSavedSignin(t, n)}>${L("camera-outline")}Test saved sign-in</button>` : ""}
+              <button type="button" ?disabled=${this._busy} @click=${() => void this.removeSource(t)}>${L("delete-outline")}Remove source</button>
             </div>
           </div>
-          ${t.url ? D`<label class="field">HTTP snapshot URL<input readonly .value=${t.url} @click=${(e) => e.currentTarget.select()}></label>` : ""}
-          ${t.manual_origin ? D`<p>Manual URL · ${t.manual_origin}</p>` : ""}
+          ${t.url ? E`<label class="field">HTTP snapshot URL<input readonly .value=${t.url} @click=${(e) => e.currentTarget.select()}></label>` : ""}
+          ${t.manual_origin ? E`<p>Manual URL · ${t.manual_origin}</p>` : ""}
           <p>Last verified · <time datetime=${t.verified_at}>${new Date(t.verified_at).toLocaleString("en")}</time>${t.saved_signin ? " · Sign-in saved" : ""}</p>
-          <div class="row result" role="status">${i?.jpeg ? D`<img alt="JPEG from the saved source" src=${`data:image/jpeg;base64,${i.jpeg}`}>` : ""}
-            ${i ? wt(i) : r ? "Testing saved sign-in…" : ""}</div>
+          <div class="row result" role="status">${i?.jpeg ? E`<img alt="JPEG from the saved source" src=${`data:image/jpeg;base64,${i.jpeg}`}>` : ""}
+            ${i ? Tt(i) : r ? "Testing saved sign-in…" : ""}</div>
         </article>`;
-		})}` : ""}`;
+		})}` : ""}
+      ${this.selectedCamera ? i : E`<details ?open=${this.showManual}><summary>Manual address or URL</summary>${i}</details>`}`;
 	}
 };
-customElements.define("ha-cem-http-snapshot-tester", Dt);
+customElements.define("ha-cem-http-snapshot-tester", Ot);
 // src/http-snapshot-discovery.ts
-function Ot(e) {
+var Q = 40;
+function kt(e) {
+	return e.disabled ? "Disabled in Home Assistant" : e.id.startsWith("registry:") ? e.state === null ? "No active Home Assistant state" : e.state === "unavailable" || e.state === "unknown" ? "Unavailable in Home Assistant" : e.flags?.includes("orphaned") ? "Orphaned Home Assistant entity" : "" : "Entity registry entry required to save a source";
+}
+function At(e) {
+	return !e.disabled && e.state !== null && e.id.startsWith("registry:");
+}
+function jt(e) {
 	let t = /* @__PURE__ */ new Map();
 	for (let n of e) {
 		if (n.saved || !n.endpoint || !n.address) continue;
@@ -3202,9 +3218,12 @@ function Ot(e) {
 	}
 	return t;
 }
-var kt = class extends P {
+var Mt = class extends N {
 	constructor(...e) {
-		super(...e), this.cameras = [], this.sources = [], this._auth = {}, this._working = !1, this._saveSource = !0, this._total = 0, this._results = [], this._error = "";
+		super(...e), this.cameras = [], this.sources = [], this._auth = {}, this._working = !1, this._saveSource = !0, this._total = 0, this._results = [], this._error = "", this._query = "", this._sourceFilter = "all", this._limit = Q, this._selected = "", this._batchReady = !1, this.cameraApi = async (e, t, n) => {
+			let r = await this.api(e, t, n);
+			return t === "POST" && "result" in r && (r.result === "saved" || r.result === "removed") && this.sourceChanges(), r;
+		};
 	}
 	static {
 		this.properties = {
@@ -3217,13 +3236,42 @@ var kt = class extends P {
 			_results: { state: !0 },
 			_total: { state: !0 },
 			_error: { state: !0 },
-			_saveSource: { state: !0 }
+			_saveSource: { state: !0 },
+			_query: { state: !0 },
+			_sourceFilter: { state: !0 },
+			_limit: { state: !0 },
+			_selected: { state: !0 },
+			_batchReady: { state: !0 }
 		};
 	}
 	static {
-		this.styles = [F, o`
+		this.styles = [P, o`
     :host { display: block; }
     summary { font-weight: 650; overflow-wrap: anywhere; }
+    .filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, 220px); gap: 12px; align-items: end; margin-top: 12px; }
+    .filters .field { margin: 0; }
+    .camera-list { list-style: none; margin-block: 12px; padding: 0; }
+    .camera { border: 1px solid var(--divider-color, #ddd); border-radius: var(--ha-card-border-radius, 12px);
+      background: var(--card-background-color, white); margin-block: 8px; }
+    .camera-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, 220px) 160px;
+      gap: 12px; align-items: center; padding: 12px 14px; }
+    .identity { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+    .identity > :first-child { flex: none; margin-top: 2px; color: var(--secondary-text-color, #666); }
+    .identity h3 { margin: 0; overflow-wrap: anywhere; font-size: 15px; }
+    .identity small, .status small { display: block; overflow-wrap: anywhere; margin-block-start: 2px; }
+    .status { font-size: 14px; }
+    .status .badge { margin: 0; }
+    .editor { padding: 0 14px 14px; min-width: 0; }
+    .batch { margin-block: 18px; }
+    @media (max-width: 620px) {
+      .filters { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+      .camera-row { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; }
+      .identity { grid-column: 1 / -1; }
+    }
+    @media (max-width: 370px) {
+      .filters { grid-template-columns: 1fr; }
+      .camera-row button { padding-inline: 9px; }
+    }
     .channels { margin-block: 4px 12px; }
     .result img { width: 76px; height: 48px; object-fit: contain; border-radius: 4px; }
     progress { width: min(100%, 220px); accent-color: var(--primary-color, #007fa8); }
@@ -3241,10 +3289,10 @@ var kt = class extends P {
 		}
 	}
 	sourceChanges() {
-		this.dispatchEvent(new Event("http-sources-changed", {
+		this.isConnected && (this.dispatchEvent(new Event("http-sources-changed", {
 			bubbles: !0,
 			composed: !0
-		})), this.load();
+		})), this.load());
 	}
 	auth(e, t) {
 		return this._auth[e] ?? (t.cameras[0].saved_signin ? "saved" : "digest");
@@ -3303,62 +3351,117 @@ var kt = class extends P {
 			this._working = !1, this._results.some(({ result: e }) => e.result === "saved") && this.sourceChanges();
 		}
 	}
+	cameraList() {
+		let e = new Map((this._plan?.sources ?? this.sources).map((e) => [e.id, e])), t = new Map((this._plan?.cameras ?? []).map((e) => [e.camera.id, e])), n = this._query.trim().toLowerCase(), r = [...this.cameras].sort((e, t) => e.name.localeCompare(t.name) || e.entity_id.localeCompare(t.entity_id)), i = r.filter((t) => {
+			let r = e.has(t.id);
+			return this._sourceFilter === "saved" && !r || this._sourceFilter === "unsaved" && (r || !At(t)) ? !1 : `${t.name} ${t.entity_id}`.toLowerCase().includes(n);
+		}), a = r.filter((t) => e.has(t.id)).length;
+		return E`
+      <div class="filters">
+        <label class="field">Search cameras<input type="search" placeholder="Name or entity ID" .value=${this._query}
+          @input=${(e) => {
+			this._query = e.target.value, this._limit = Q;
+		}}></label>
+        <label class="field">Source status<select aria-label="Filter by snapshot source" .value=${this._sourceFilter}
+          @change=${(e) => {
+			this._sourceFilter = e.target.value, this._limit = Q;
+		}}>
+          <option value="all">All cameras</option><option value="saved">Saved source</option><option value="unsaved">Needs setup</option>
+        </select></label>
+      </div>
+      <p class="muted" role="status">${r.length} cameras · ${a} with a saved source${i.length === r.length ? "" : ` · ${i.length} matching`}</p>
+      ${i.length ? E`<ul class="camera-list">${J(i.slice(0, this._limit), (e) => e.id, (n) => {
+			let r = e.get(n.id), i = t.get(n.id), a = i?.address && i.channel ? {
+				...i.address,
+				channel: i.channel
+			} : void 0, o = kt(n), s = At(n), c = s && this._selected === n.id;
+			return E`<li class="camera">
+          <div class="camera-row">
+            <div class="identity">${L("cctv")}<div><h3>${n.name}</h3><small>${n.entity_id}</small>
+              ${o ? E`<small>${o}</small>` : ""}</div></div>
+            <div class="status">
+              <span class="badge">${r ? "Source saved" : s ? a ? "Address found" : "Needs setup" : "Setup unavailable"}</span>
+              ${r ? E`<small>${B(r.protocol)}${r.saved_signin ? " · Sign-in saved" : ""}</small>` : ""}
+            </div>
+            ${s ? E`<button type="button" class="primary" aria-expanded=${String(c)}
+              aria-label=${`${c ? "Close" : r ? "Manage" : "Set up"} snapshot source for ${n.name}`}
+              @click=${() => {
+				this._selected = c ? "" : n.id;
+			}}>${L(c ? "close" : "camera-outline")}
+              ${c ? "Close" : r ? "Manage source" : "Set up source"}</button>` : ""}
+          </div>
+          ${c ? E`<div class="editor"><ha-cem-http-snapshot-tester .api=${this.cameraApi}
+            .cameras=${[n]} .selectedCamera=${n} .hint=${a} .sources=${r ? [r] : []}
+            @http-sources-changed=${(e) => e.stopPropagation()}></ha-cem-http-snapshot-tester></div>` : ""}
+        </li>`;
+		})}</ul>` : E`<p>${r.length ? "No cameras match your filters." : "No cameras are available in Home Assistant discovery."}</p>`}
+      ${i.length > this._limit ? E`<button type="button" @click=${() => {
+			this._limit += Q;
+		}}>${L("chevron-down")}Show more cameras (${i.length - this._limit} remaining)</button>` : ""}`;
+	}
 	render() {
-		let e = this._plan, t = Ot(e?.cameras ?? []), n = e?.cameras.filter((e) => !e.saved && !e.endpoint) ?? [], r = this._results.filter(({ result: e }) => e.result === "saved").length, i = this._results.filter(({ result: e }) => e.result === "verified").length;
-		return D`
-      <p>Test an HTTP snapshot with the camera or recorder sign-in. For RTSP fallback, use a camera already configured with an RTSP stream in Home Assistant and enable the fallback checkbox. Successful sources are available in monitoring profiles.</p>
-      ${e ? "" : D`<p role="status">${this._error || "Loading known cameras…"}</p>`}
-      ${this._error ? D`<button type="button" @click=${() => void this.load()}>${R("refresh")}Reload camera addresses</button>` : ""}
-      ${e && !t.size ? D`<p>${e.cameras.some((e) => e.saved) ? "No unsaved endpoints are ready to test." : "No known Dahua addresses and channels are ready to test."}</p>` : ""}
-      ${t.size ? D`
+		let e = this._plan, t = jt(e?.cameras ?? []), n = e?.cameras.filter((e) => !e.saved && !e.endpoint) ?? [], r = this._results.filter(({ result: e }) => e.result === "saved").length, i = this._results.filter(({ result: e }) => e.result === "verified").length, a = new Set(this.cameras.filter(At).map((e) => e.id)), o = (e?.sources ?? this.sources).filter((e) => !a.has(e.id));
+		return E`
+      ${this.cameraList()}
+      ${this._error ? E`<div class="row"><p role="status">${this._error}</p><button type="button" @click=${() => void this.load()}>${L("refresh")}Retry</button></div>` : ""}
+      <details class="batch" @toggle=${(e) => {
+			e.currentTarget.open && (this._batchReady = !0);
+		}}><summary>Batch setup</summary>
+      ${this._batchReady ? E`
+      <p>Test several cameras or recorder channels with a shared sign-in.</p>
+      ${e ? "" : E`<p role="status">${this._error || "Loading known cameras…"}</p>`}
+      ${e && !t.size ? E`<p>${e.cameras.some((e) => e.saved) ? "No unsaved endpoints are ready to test." : "No known Dahua addresses and channels are ready to test."}</p>` : ""}
+      ${t.size ? E`
         <form @submit=${(e) => {
 			e.preventDefault(), this.run(e.currentTarget, t);
 		}}>
           <fieldset ?disabled=${this._working}><legend>Discovered devices</legend>
             ${[...t].map(([e, n]) => {
 			let r = this.auth(e, n), i = n.cameras[0].saved_signin;
-			return D`<details class="entity" ?open=${t.size === 1}>
+			return E`<details class="entity" ?open=${t.size === 1}>
                 <summary>${n.label} · ${n.address.host}:${n.address.port} · ${n.cameras.length} cameras</summary>
-                <ul class="channels">${n.cameras.map((e) => D`<li>${e.name} · Channel ${e.channel}</li>`)}</ul>
+                <ul class="channels">${n.cameras.map((e) => E`<li>${e.name} · Channel ${e.channel}</li>`)}</ul>
                 <div class="grid"><label class="field">Authentication<select .value=${r} @change=${(t) => {
 				this._auth = {
 					...this._auth,
 					[e]: t.target.value
 				};
 			}}>
-                  ${i ? D`<option value="saved" .selected=${r === "saved"}>Use saved sign-in</option>` : ""}
+                  ${i ? E`<option value="saved" .selected=${r === "saved"}>Use saved sign-in</option>` : ""}
                   <option value="digest" .selected=${r === "digest"}>Digest</option>
-                  ${n.address.scheme === "https" ? D`<option value="basic" .selected=${r === "basic"}>Basic over HTTPS</option>` : ""}
+                  ${n.address.scheme === "https" ? E`<option value="basic" .selected=${r === "basic"}>Basic over HTTPS</option>` : ""}
                   <option value="none" .selected=${r === "none"}>None</option></select></label>
-                  ${r === "digest" || r === "basic" ? D`
+                  ${r === "digest" || r === "basic" ? E`
                     <label class="field">Snapshot user<input name=${`${e}/username`} autocomplete="off" maxlength="120"></label>
                     <label class="field">Snapshot password<input name=${`${e}/password`} type="password" autocomplete="new-password" maxlength="256"></label>` : ""}
                 </div></details>`;
 		})}
             <label class="check"><input name="recorder" type="checkbox" checked>Try a recorder frame when the standard JPEG request fails</label>
-            ${Et()}
+            ${Dt()}
             <label class="check"><input type="checkbox" required>These devices are locally connected and always powered.</label>
-            ${Tt(this._saveSource, (e) => {
+            ${Et(this._saveSource, (e) => {
 			this._saveSource = e;
 		})}
-            <button type="submit" class="primary">${R("camera-outline")}Test discovered cameras</button>
+            <button type="submit" class="primary">${L("camera-outline")}Test discovered cameras</button>
           </fieldset>
         </form>` : ""}
-      ${this._total ? D`<div class="row" role="status"><progress aria-label="Snapshot test progress" max=${this._total} value=${this._results.length}></progress>
+      ${this._total ? E`<div class="row" role="status"><progress aria-label="Snapshot test progress" max=${this._total} value=${this._results.length}></progress>
         <span>${this._results.length} of ${this._total} processed · ${i ? `${i} verified` : `${r} saved`}</span></div>` : ""}
-      ${this._results.map(({ camera: e, result: t }) => D`<div class="entity row result">
-        ${t.jpeg ? D`<img alt="JPEG from the tested channel" src=${`data:image/jpeg;base64,${t.jpeg}`}>` : ""}
-        <span>${e.name} · Channel ${e.channel} · ${wt(t)}</span></div>`)}
-      ${n.length ? D`<details><summary>Needs an address or channel (${n.length})</summary>
-        <ul>${n.map((e) => D`<li>${e.name} · ${e.address ? "Channel unknown" : "Private IPv4 address unavailable"}</li>`)}</ul></details>` : ""}
+      ${this._results.map(({ camera: e, result: t }) => E`<div class="entity row result">
+        ${t.jpeg ? E`<img alt="JPEG from the tested channel" src=${`data:image/jpeg;base64,${t.jpeg}`}>` : ""}
+        <span>${e.name} · Channel ${e.channel} · ${Tt(t)}</span></div>`)}
+      ${n.length ? E`<details><summary>Needs an address or channel (${n.length})</summary>
+        <ul>${n.map((e) => E`<li>${e.name} · ${e.address ? "Channel unknown" : "Private IPv4 address unavailable"}</li>`)}</ul></details>` : ""}
       <ha-cem-http-snapshot-tester .api=${this.api} .cameras=${this.cameras}
-        .sources=${e?.sources ?? this.sources} .showManual=${!(!e || t.size)}
+        .sources=${o} .showManual=${!(!e || t.size)}
         @http-sources-changed=${(e) => {
 			e.stopPropagation(), this.sourceChanges();
-		}}></ha-cem-http-snapshot-tester>`;
+		}}></ha-cem-http-snapshot-tester>
+      ` : ""}
+      </details>`;
 	}
 };
-customElements.define("ha-cem-http-snapshot-discovery", kt);
+customElements.define("ha-cem-http-snapshot-discovery", Mt);
 // src/ha-cem-panel.ts
 var $ = [
 	[
@@ -3381,7 +3484,7 @@ var $ = [
 		"Rules",
 		"source-branch"
 	]
-], At = [
+], Nt = [
 	["Monitoring", [
 		...$,
 		[
@@ -3451,7 +3554,7 @@ var $ = [
 		"Settings",
 		"cog-outline"
 	]]]
-], jt = class extends P {
+], Pt = class extends N {
 	constructor(...e) {
 		super(...e), this.narrow = !1, this.route = {
 			prefix: "/ha-cem",
@@ -3507,10 +3610,10 @@ var $ = [
 		};
 	}
 	static {
-		this.styles = [F, Ie];
+		this.styles = [P, Le];
 	}
 	connectedCallback() {
-		super.connectedCallback(), window.addEventListener("beforeunload", this.onBeforeUnload), this.dataset.ingress && (this.ingressCleanup = Pe(this, this.dataset.ingress)), this.syncSession();
+		super.connectedCallback(), window.addEventListener("beforeunload", this.onBeforeUnload), this.dataset.ingress && (this.ingressCleanup = Fe(this, this.dataset.ingress)), this.syncSession();
 	}
 	disconnectedCallback() {
 		super.disconnectedCallback(), window.removeEventListener("beforeunload", this.onBeforeUnload), this.ingressCleanup?.(), this.ingressCleanup = void 0, this._unsubscribe?.(), this._unsubscribe = void 0, this._refreshTimer && clearTimeout(this._refreshTimer), clearTimeout(this._previewTimer), this.clearTest(), this.clearProfileTest(), this._previewRequest++, this._requestId++, this._formEpoch++, this._sessionKey = "";
@@ -3564,7 +3667,7 @@ var $ = [
 		let t = ++this._requestId, n = this.dataset.ingress ? "Camera Event Manager is waiting for Home Assistant. Check the App log or refresh discovery." : "Camera Event Manager did not respond. Check its setup in Settings → Devices & services, then refresh discovery.";
 		try {
 			let e = await this.hass.callApi("GET", "ha_cem/status");
-			if (n = "The integration returned an unsupported API response. If you just updated it, restart Home Assistant and reopen this panel.", !Ge(e)) throw Error("Unsupported status schema");
+			if (n = "The integration returned an unsupported API response. If you just updated it, restart Home Assistant and reopen this panel.", !Ke(e)) throw Error("Unsupported status schema");
 			!this._previewBatch && e.preview_batch && this.showPreviewBatch(e.preview_batch), n = "Camera discovery data could not be loaded. Refresh discovery to retry.";
 			let [r, i, a, o, s] = await Promise.all([
 				this.api("discovery?limit=200"),
@@ -3587,7 +3690,7 @@ var $ = [
 		}
 	}
 	showPreviewBatch(e) {
-		this._previewBatch && e.revision !== this._previewBatch.revision && window.dispatchEvent(new Event(He)), this._previewBatch = e, clearTimeout(this._previewTimer), this._previewTimer = setTimeout(() => void this.refreshPreviewBatch(), e.running ? 1e3 : 15e3);
+		this._previewBatch && e.revision !== this._previewBatch.revision && window.dispatchEvent(new Event(Ue)), this._previewBatch = e, clearTimeout(this._previewTimer), this._previewTimer = setTimeout(() => void this.refreshPreviewBatch(), e.running ? 1e3 : 15e3);
 	}
 	async refreshPreviewBatch(e = !1) {
 		if (!this._previewBatch) return;
@@ -3606,7 +3709,7 @@ var $ = [
 	}
 	navigate(e) {
 		if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.button !== 0) return;
-		let t = e.composedPath().find((e) => e instanceof HTMLAnchorElement), n = I() || "/ha-cem";
+		let t = e.composedPath().find((e) => e instanceof HTMLAnchorElement), n = F() || "/ha-cem";
 		if (!t || t.origin !== location.origin || t.hash || t.hasAttribute("download") || t.target && t.target !== "_self" || t.pathname !== n && !t.pathname.startsWith(`${n}/`) || t.pathname === location.pathname && t.search !== location.search) return;
 		e.preventDefault();
 		let r = t.pathname.slice(n.length).replace(/\/$/, "") + t.search;
@@ -3616,7 +3719,7 @@ var $ = [
 		if (e === this.route.path.replace(/\/$/, "") + location.search) return;
 		this._internalRoute = !0;
 		let n = t ? history.state : { from: location.pathname + location.search + location.hash };
-		history[t ? "replaceState" : "pushState"](n, "", L(e)), window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: t } }));
+		history[t ? "replaceState" : "pushState"](n, "", I(e)), window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: t } }));
 	}
 	goBack() {
 		if ((this._dirty || this._settingsDirty) && !window.confirm("Discard unsaved changes?")) return;
@@ -3624,7 +3727,7 @@ var $ = [
 			this.go("/cameras");
 			return;
 		}
-		let e = I(), t = history.state?.from;
+		let e = F(), t = history.state?.from;
 		if (typeof t == "string" && /^\/(?![\\/])/.test(t) && (!e || t.startsWith(`${e}/`))) history.back();
 		else if (e) {
 			let e = this.route.path.split("/")[1];
@@ -3639,17 +3742,17 @@ var $ = [
 		t && this._draft?.id !== t && this._openingId !== t ? await this.openDraft(t) : !t && !this._profile && this.newDraft();
 	}
 	newDraft(e = [], t = "", n = !0) {
-		this._defaults && this._catalog && (!this._dirty && !this._settingsDirty || window.confirm("Discard unsaved changes?")) && (this._settingsDirty = !1, this._formEpoch++, this._editRevision++, this._profile = structuredClone(this._defaults), this._draft = void 0, this._baseline = void 0, this._libraryEditing = void 0, this._replay = void 0, this.clearTest(), this._quickSetup = n && this._profile.mode === "quick" && e.length <= 1, this._validation = void 0, this._step = this._quickSetup ? U[0] : 1, this._dirty = !1, this._message = "", this._profile.group = t, this._profile.entities = this._quickSetup ? [] : structuredClone(this._externalRefs), this._profile.cameras = this._catalog.entities.filter((t) => e.includes(t.id) && t.domain === "camera").map((e) => ({
-			ref: G(e),
-			capture: G(e),
-			live: G(e),
+		this._defaults && this._catalog && (!this._dirty && !this._settingsDirty || window.confirm("Discard unsaved changes?")) && (this._settingsDirty = !1, this._formEpoch++, this._editRevision++, this._profile = structuredClone(this._defaults), this._draft = void 0, this._baseline = void 0, this._libraryEditing = void 0, this._replay = void 0, this.clearTest(), this._quickSetup = n && this._profile.mode === "quick" && e.length <= 1, this._validation = void 0, this._step = this._quickSetup ? H[0] : 1, this._dirty = !1, this._message = "", this._profile.group = t, this._profile.entities = this._quickSetup ? [] : structuredClone(this._externalRefs), this._profile.cameras = this._catalog.entities.filter((t) => e.includes(t.id) && t.domain === "camera").map((e) => ({
+			ref: W(e),
+			capture: W(e),
+			live: W(e),
 			power: this._settings?.values.power ?? "unknown",
 			connection: this._settings?.values.connection ?? "unknown",
 			wake_allowed: !1,
 			frame_override: 0,
 			request_budget: 0,
 			request_warning_percent: 80,
-			power_status: Le()
+			power_status: Re()
 		})), this._profile.primary_camera_id = this._profile.cameras[0]?.ref.id ?? "", this.go("/wizard"));
 	}
 	async openDraft(e) {
@@ -3658,7 +3761,7 @@ var $ = [
 		try {
 			let n = await this.api(`drafts/${encodeURIComponent(e)}`);
 			if (t !== this._formEpoch || !this.isConnected) return;
-			this._draft = n.draft, this._profile = structuredClone(n.draft.profile), this._baseline = structuredClone(n.draft.profile), this._libraryEditing = void 0, this._replay = void 0, this.clearTest(), this._quickSetup = U.includes(n.draft.step) && ze(n.draft.profile), this._validation = n.validation, this._step = n.draft.step, this._dirty = !1, this._message = "Saved settings opened and references revalidated.";
+			this._draft = n.draft, this._profile = structuredClone(n.draft.profile), this._baseline = structuredClone(n.draft.profile), this._libraryEditing = void 0, this._replay = void 0, this.clearTest(), this._quickSetup = H.includes(n.draft.step) && Be(n.draft.profile), this._validation = n.validation, this._step = n.draft.step, this._dirty = !1, this._message = "Saved settings opened and references revalidated.";
 		} catch {
 			this._error = "Draft unavailable. Refresh the list; missing or changed drafts are not overwritten.";
 		} finally {
@@ -3855,35 +3958,35 @@ var $ = [
 		}
 	}
 	rulesView() {
-		return D`<h2>Rules</h2><p>Passive evaluation shows matches. Capture and delivery require separate confirmation.</p>
-      <div class="buttons"><button class="primary" @click=${() => this.newDraft()}>${R("playlist-plus")}Create Monitoring Profile</button>
-      <a class="action" href=${L("/drafts")} @click=${this.navigate}>${R("file-edit-outline")}Manage profiles</a></div>
+		return E`<h2>Rules</h2><p>Passive evaluation shows matches. Capture and delivery require separate confirmation.</p>
+      <div class="buttons"><button class="primary" @click=${() => this.newDraft()}>${L("playlist-plus")}Create Monitoring Profile</button>
+      <a class="action" href=${I("/drafts")} @click=${this.navigate}>${L("file-edit-outline")}Manage profiles</a></div>
       ${this._rules.rules.length ? this._rules.rules.map((e) => {
 			let t = this._drafts.find((t) => t.id === e.id);
-			return D`<article class="card"><h3>${e.name}</h3>
+			return E`<article class="card"><h3>${e.name}</h3>
           <p>Rule revision ${e.revision} · ${e.status.replaceAll("_", " ")} · from draft revision ${e.draft_revision}</p>
-          ${t && t.revision !== e.draft_revision ? D`<p>Draft revision ${t.revision} is staged.</p>` : ""}
-          <div class="buttons"><a class="action" href=${L(`/wizard/${e.id}`)} @click=${this.navigate}>${R("pencil")}Edit staged draft</a>
-          ${e.mode === "evaluate" ? "" : D`<button ?disabled=${this._busy} @click=${() => void this.changeRule("mode", "evaluate", e)}>${R("play")}Enable evaluation</button>`}
-          ${e.mode === "operate" ? "" : D`<button ?disabled=${this._busy} @click=${() => void this.changeRule("mode", "operate", e)}>${R("camera-plus")}Enable capture and delivery</button>`}
-          ${e.mode === "disabled" ? "" : D`<button ?disabled=${this._busy} @click=${() => void this.changeRule("mode", "disabled", e)}>${R("stop")}Disable evaluation</button>`}
-          ${e.mode === "maintenance" ? "" : D`<button ?disabled=${this._busy} @click=${() => void this.changeRule("mode", "maintenance", e)}>${R("wrench")}Enter maintenance</button>`}
-          <button @click=${() => this.openPauses("profile", e.id)}>${R("pause")}Pause notifications</button>
-          <a class="action" href=${L(`/events/${e.id}`)}>${R("archive-outline")}Open archive</a>
-          <button ?disabled=${!e.can_restore || this._busy} @click=${() => void this.changeRule("restore", "disabled", e)}>${R("restore")}Restore previous revision</button>
-          <button ?disabled=${this._busy} @click=${() => void this.changeRule("delete", "disabled", e)}>${R("delete-outline")}Delete rule</button></div>
+          ${t && t.revision !== e.draft_revision ? E`<p>Draft revision ${t.revision} is staged.</p>` : ""}
+          <div class="buttons"><a class="action" href=${I(`/wizard/${e.id}`)} @click=${this.navigate}>${L("pencil")}Edit staged draft</a>
+          ${e.mode === "evaluate" ? "" : E`<button ?disabled=${this._busy} @click=${() => void this.changeRule("mode", "evaluate", e)}>${L("play")}Enable evaluation</button>`}
+          ${e.mode === "operate" ? "" : E`<button ?disabled=${this._busy} @click=${() => void this.changeRule("mode", "operate", e)}>${L("camera-plus")}Enable capture and delivery</button>`}
+          ${e.mode === "disabled" ? "" : E`<button ?disabled=${this._busy} @click=${() => void this.changeRule("mode", "disabled", e)}>${L("stop")}Disable evaluation</button>`}
+          ${e.mode === "maintenance" ? "" : E`<button ?disabled=${this._busy} @click=${() => void this.changeRule("mode", "maintenance", e)}>${L("wrench")}Enter maintenance</button>`}
+          <button @click=${() => this.openPauses("profile", e.id)}>${L("pause")}Pause notifications</button>
+          <a class="action" href=${I(`/events/${e.id}`)}>${L("archive-outline")}Open archive</a>
+          <button ?disabled=${!e.can_restore || this._busy} @click=${() => void this.changeRule("restore", "disabled", e)}>${L("restore")}Restore previous revision</button>
+          <button ?disabled=${this._busy} @click=${() => void this.changeRule("delete", "disabled", e)}>${L("delete-outline")}Delete rule</button></div>
         </article>`;
-		}) : D`<p>No committed evaluation rules. Commit a saved draft in Wizard step 12.</p>`}
+		}) : E`<p>No committed evaluation rules. Commit a saved draft in Wizard step 12.</p>`}
       <section><h3>Recent evaluation matches</h3><p>This list resets when Home Assistant reloads the integration.</p>
-      ${this._rules.recent.length ? this._rules.recent.map((e) => D`<article><p>${this._rules.rules.find((t) => t.id === e.rule_id)?.name ?? "Rule"} · ${e.timestamp} · ${e.camera_ids?.length} camera(s)</p>
-        <p>${e.sources?.map((e) => e.label).join(", ")}</p></article>`) : D`<p>No matches in this session.</p>`}</section>`;
+      ${this._rules.recent.length ? this._rules.recent.map((e) => E`<article><p>${this._rules.rules.find((t) => t.id === e.rule_id)?.name ?? "Rule"} · ${e.timestamp} · ${e.camera_ids?.length} camera(s)</p>
+        <p>${e.sources?.map((e) => e.label).join(", ")}</p></article>`) : E`<p>No matches in this session.</p>`}</section>`;
 	}
 	libraryView() {
-		return D`<h2>Reusable Configurations</h2>
+		return E`<h2>Reusable Configurations</h2>
       <p>Reuse named camera settings and recipient plans in the Wizard. Imported values become part of the draft revision.</p>
-      <div class="buttons"><button @click=${() => this.openLibraryItem(void 0, "camera")}>${R("camera-plus")}New camera configuration</button><button @click=${() => this.openLibraryItem(void 0, "recipient")}>${R("account-plus-outline")}New recipient configuration</button></div>
-      ${this._library.length ? this._library.map((e) => D`<article class="card"><h3>${e.name}</h3><p>${e.kind} · revision ${e.revision}</p>
-      <div class="buttons"><button @click=${() => this.openLibraryItem(e)}>${R("pencil")}Edit configuration</button><button @click=${() => void this.deleteLibrary(e)}>${R("delete-outline")}Delete configuration</button></div></article>`) : D`<p>No reusable configurations.</p>`}`;
+      <div class="buttons"><button @click=${() => this.openLibraryItem(void 0, "camera")}>${L("camera-plus")}New camera configuration</button><button @click=${() => this.openLibraryItem(void 0, "recipient")}>${L("account-plus-outline")}New recipient configuration</button></div>
+      ${this._library.length ? this._library.map((e) => E`<article class="card"><h3>${e.name}</h3><p>${e.kind} · revision ${e.revision}</p>
+      <div class="buttons"><button @click=${() => this.openLibraryItem(e)}>${L("pencil")}Edit configuration</button><button @click=${() => void this.deleteLibrary(e)}>${L("delete-outline")}Delete configuration</button></div></article>`) : E`<p>No reusable configurations.</p>`}`;
 	}
 	locationsView() {
 		let e = /* @__PURE__ */ new Map();
@@ -3892,11 +3995,11 @@ var $ = [
 			let n = e.get(t.site) ?? [];
 			n.push(t), e.set(t.site, n);
 		}
-		return D`<h2>Locations</h2>${e.size ? [...e].sort(([e], [t]) => e.localeCompare(t)).map(([e, t]) => D`
+		return E`<h2>Locations</h2>${e.size ? [...e].sort(([e], [t]) => e.localeCompare(t)).map(([e, t]) => E`
       <section><h3>${e}</h3><div class="buttons">
-        <a href=${L(`/health?site=${encodeURIComponent(e)}`)}>Open site health</a>
-        <a href=${L(`/events?site=${encodeURIComponent(e)}`)}>Open site archive</a>
-      </div><ul>${t.map((e) => D`<li><a href=${L(`/wizard/${e.id}`)} @click=${this.navigate}>${e.name || "Untitled profile"}</a></li>`)}</ul></section>`) : D`<p>Assign a site to a monitoring profile in Wizard step 1.</p>`}`;
+        <a href=${I(`/health?site=${encodeURIComponent(e)}`)}>Open site health</a>
+        <a href=${I(`/events?site=${encodeURIComponent(e)}`)}>Open site archive</a>
+      </div><ul>${t.map((e) => E`<li><a href=${I(`/wizard/${e.id}`)} @click=${this.navigate}>${e.name || "Untitled profile"}</a></li>`)}</ul></section>`) : E`<p>Assign a site to a monitoring profile in Wizard step 1.</p>`}`;
 	}
 	async clone(e, t = !1) {
 		try {
@@ -3906,7 +4009,7 @@ var $ = [
 				enabled: !1
 			}, i = await this.api("drafts", "POST", {
 				profile: r,
-				step: ze(n.draft.profile) ? U[0] : 1,
+				step: Be(n.draft.profile) ? H[0] : 1,
 				revision: 0,
 				is_template: t
 			});
@@ -4008,31 +4111,31 @@ var $ = [
 	}
 	listDrafts(e = "profiles", t) {
 		let n = this._drafts.filter((n) => n.is_template === (e === "templates") && (t === void 0 || n.group === t));
-		return D`${n.length ? n.map((e) => {
+		return E`${n.length ? n.map((e) => {
 			let t = this._rules.rules.find((t) => t.id === e.id), n = e.is_template ? "Template" : t?.mode === "operate" ? "Monitoring enabled" : t?.mode === "evaluate" ? "Evaluation only" : t?.mode === "maintenance" ? "Maintenance" : "Disabled draft", r = this._profileTest?.id === e.id ? this._profileTest : void 0;
-			return D`<article class="card"><h3>${e.name || "Untitled profile"}</h3>
+			return E`<article class="card"><h3>${e.name || "Untitled profile"}</h3>
         <p>${n} · ${e.camera_count} ${e.camera_count === 1 ? "camera" : "cameras"}${t && t.draft_revision !== e.revision ? " · Saved draft has unapplied changes" : ""}${e.group ? ` · ${e.group}` : ""}</p>
-        <div class="buttons">${e.is_template ? D`<button class="primary" @click=${() => void this.clone(e)}>${R("playlist-plus")}Use template</button>` : ""}
-          ${e.is_template ? "" : D`<button class="primary" ?disabled=${!e.camera_count || !!this._profileTest?.running || this._busy} @click=${() => void this.testProfile(e)}>${R("camera-outline")}Test profile</button>`}
-          <a class="action" href=${L(`/wizard/${e.id}`)} @click=${this.navigate}>${R("pencil")}${e.is_template ? "Edit template" : "Edit profile"}</a>
-          ${e.is_template ? "" : D`<button ?disabled=${this._busy} @click=${() => void this.deleteProfile(e, t)}>${R("delete-outline")}Delete profile</button>`}</div>
-        ${e.is_template ? "" : D`<div role="status">${r?.message ?? ""}</div>
-          ${r?.eventId ? D`<a href=${L(`/event/${r.eventId}`)} @click=${this.navigate}>Open test event</a>` : ""}`}
+        <div class="buttons">${e.is_template ? E`<button class="primary" @click=${() => void this.clone(e)}>${L("playlist-plus")}Use template</button>` : ""}
+          ${e.is_template ? "" : E`<button class="primary" ?disabled=${!e.camera_count || !!this._profileTest?.running || this._busy} @click=${() => void this.testProfile(e)}>${L("camera-outline")}Test profile</button>`}
+          <a class="action" href=${I(`/wizard/${e.id}`)} @click=${this.navigate}>${L("pencil")}${e.is_template ? "Edit template" : "Edit profile"}</a>
+          ${e.is_template ? "" : E`<button ?disabled=${this._busy} @click=${() => void this.deleteProfile(e, t)}>${L("delete-outline")}Delete profile</button>`}</div>
+        ${e.is_template ? "" : E`<div role="status">${r?.message ?? ""}</div>
+          ${r?.eventId ? E`<a href=${I(`/event/${r.eventId}`)} @click=${this.navigate}>Open test event</a>` : ""}`}
         <details><summary>More options</summary><div class="buttons">
-          ${e.is_template ? "" : D`<button @click=${() => void this.clone(e)}>${R("content-copy")}Duplicate profile</button>`}
-          <button @click=${() => void this.clone(e, !0)}>${R("content-duplicate")}Copy as template</button>
-          ${e.is_template ? D`<button @click=${() => void this.removeDraft(e)}>${R("delete-outline")}Delete template</button>` : ""}</div></details></article>`;
-		}) : D`<p>No saved ${e} yet.</p>`}`;
+          ${e.is_template ? "" : E`<button @click=${() => void this.clone(e)}>${L("content-copy")}Duplicate profile</button>`}
+          <button @click=${() => void this.clone(e, !0)}>${L("content-duplicate")}Copy as template</button>
+          ${e.is_template ? E`<button @click=${() => void this.removeDraft(e)}>${L("delete-outline")}Delete template</button>` : ""}</div></details></article>`;
+		}) : E`<p>No saved ${e} yet.</p>`}`;
 	}
 	entityCard(e, t = !1) {
 		let n = this._catalog.devices.find((t) => t.id === e.device_id), r = this._catalog.areas.find((t) => t.id === e.area_id);
-		return D`<article class="card"><h3>${e.name}</h3><p>${e.entity_id} • ${e.state ?? "No state"} ${e.flags.map((e) => D`<span class="badge">${e}</span>`)}</p>
+		return E`<article class="card"><h3>${e.name}</h3><p>${e.entity_id} • ${e.state ?? "No state"} ${e.flags.map((e) => E`<span class="badge">${e}</span>`)}</p>
       <p>${n ? `${n.name} • ${n.manufacturer} ${n.model}` : "No registered device"} • ${e.integration} • ${r?.name ?? "No area"}</p>
       <p class="muted">Registry identity: ${e.id.startsWith("registry:") ? "Stable" : "State-only fallback; renames cannot be tracked"}. Metadata only; device/capture capabilities unverified.</p>
-      ${t ? D`<ha-cem-camera-preview .entity=${e} .api=${this.viewApi} .automatic=${this.previewEnabled(e)}></ha-cem-camera-preview>` : ""}
-      ${e.domain === "camera" ? D`<div class="buttons"><button class="primary" aria-label=${`Create profile for ${e.name}`} @click=${() => this.newDraft([e.id])}>${R("playlist-plus")}Create profile</button><button @click=${() => {
+      ${t ? E`<ha-cem-camera-preview .entity=${e} .api=${this.viewApi} .automatic=${this.previewEnabled(e)}></ha-cem-camera-preview>` : ""}
+      ${e.domain === "camera" ? E`<div class="buttons"><button class="primary" aria-label=${`Create profile for ${e.name}`} @click=${() => this.newDraft([e.id])}>${L("playlist-plus")}Create profile</button><button @click=${() => {
 			this._cameraIds = [e.id], this.go("/related");
-		}}>${R("link-variant")}Show related entities</button><button @click=${() => this.openPauses("camera", e.id)}>${R("pause")}Pause notifications</button></div>` : ""}
+		}}>${L("link-variant")}Show related entities</button><button @click=${() => this.openPauses("camera", e.id)}>${L("pause")}Pause notifications</button></div>` : ""}
       <details><summary>Metadata and registered actions</summary><p>${e.category || "No category"} • supported features ${e.supported_features}</p><pre>${JSON.stringify(e.attributes, null, 2)}</pre><p>${e.actions.join(", ") || "No registered domain actions"}. Not executable from this view.</p></details></article>`;
 	}
 	previewEnabled(e) {
@@ -4042,7 +4145,7 @@ var $ = [
 		let n = this._settings;
 		if (!n?.preview_cameras || this._updatingPreviews || !e.length || t && !window.confirm(`Confirm that all ${e.length} selected cameras are mains-powered and locally connected. Allow automatic stills while they are visible?`)) return;
 		let r = new Map(n.preview_cameras.map((e) => [e.id, e]));
-		for (let n of e) t ? r.set(n.id, G(n)) : r.delete(n.id);
+		for (let n of e) t ? r.set(n.id, W(n)) : r.delete(n.id);
 		if (r.size > 200) this._error = "Automatic previews support up to 200 cameras. Disable some before adding more.";
 		else {
 			this._updatingPreviews = !0;
@@ -4060,53 +4163,53 @@ var $ = [
 		}
 	}
 	camerasView() {
-		let e = this._catalog.entities.filter((e) => e.domain === "camera" && `${e.name} ${e.entity_id} ${e.integration}`.toLowerCase().includes(this._query.toLowerCase())), t = e.filter((e) => Ue(e) && !this.previewEnabled(e)), n = new Set(e.map((e) => e.id)), r = this._settings?.preview_cameras?.filter((e) => !this._query || n.has(e.id)) ?? [];
-		return D`<h2>Cameras</h2>
-      ${this._settings?.http_snapshots ? D`<a class="action" href=${L("/camera-snapshots")} @click=${this.navigate}>${R("camera-outline")}Camera Snapshots</a>` : ""}
+		let e = this._catalog.entities.filter((e) => e.domain === "camera" && `${e.name} ${e.entity_id} ${e.integration}`.toLowerCase().includes(this._query.toLowerCase())), t = e.filter((e) => We(e) && !this.previewEnabled(e)), n = new Set(e.map((e) => e.id)), r = this._settings?.preview_cameras?.filter((e) => !this._query || n.has(e.id)) ?? [];
+		return E`<h2>Cameras</h2>
+      ${this._settings?.http_snapshots ? E`<a class="action" href=${I("/camera-snapshots")} @click=${this.navigate}>${L("camera-outline")}Camera Snapshots</a>` : ""}
       ${this.search()}
-      ${this._settings?.preview_cameras ? D`<details class="preview-settings"><summary>Camera preview sources</summary>
+      ${this._settings?.preview_cameras ? E`<details class="preview-settings"><summary>Camera preview sources</summary>
         <p>Previews refresh daily. Local, mains-powered profiles can take a new still. Other cameras use their latest archived frame. Use search to confirm specific local, mains-powered cameras without a profile.</p>
-        <div class="buttons"><button type="button" ?disabled=${this._updatingPreviews || !t.length} @click=${() => void this.setAutomaticPreviews(t, !0)}>${R("image-outline")}Confirm matching cameras (${t.length})</button>
-        <button type="button" ?disabled=${this._updatingPreviews || !r.length} @click=${() => void this.setAutomaticPreviews(r, !1)}>${R("close")}Remove confirmation (${r.length})</button></div></details>` : ""}
-      ${e.length ? Y(e.slice(0, this._limit), (e) => e.id, (e) => this.entityCard(e, !0)) : D`<p>No matching cameras discovered. Configure camera providers through Home Assistant; this integration does not scan the network.</p>`}
-      ${e.length > this._limit ? D`<button @click=${() => this._limit += 50}>${R("chevron-down")}Show more cameras (${e.length} total matches)</button>` : ""}`;
+        <div class="buttons"><button type="button" ?disabled=${this._updatingPreviews || !t.length} @click=${() => void this.setAutomaticPreviews(t, !0)}>${L("image-outline")}Confirm matching cameras (${t.length})</button>
+        <button type="button" ?disabled=${this._updatingPreviews || !r.length} @click=${() => void this.setAutomaticPreviews(r, !1)}>${L("close")}Remove confirmation (${r.length})</button></div></details>` : ""}
+      ${e.length ? J(e.slice(0, this._limit), (e) => e.id, (e) => this.entityCard(e, !0)) : E`<p>No matching cameras discovered. Configure camera providers through Home Assistant; this integration does not scan the network.</p>`}
+      ${e.length > this._limit ? E`<button @click=${() => this._limit += 50}>${L("chevron-down")}Show more cameras (${e.length} total matches)</button>` : ""}`;
 	}
 	search() {
-		return D`<label class="field">Search metadata<input type="search" .value=${this._query} @input=${(e) => {
+		return E`<label class="field">Search metadata<input type="search" .value=${this._query} @input=${(e) => {
 			this._query = e.target.value, this._limit = 50;
 		}}></label>`;
 	}
 	relatedView() {
-		let e = this._catalog, t = e.entities.filter((e) => this._cameraIds.includes(e.id)), n = Ve(e, this._cameraIds);
-		return D`<h2>Related Entities</h2><p>Choose cameras to inspect every same-device domain and separately labeled suggestions. Checked sensor references are used only if you create and save a draft.</p>
-      <ha-cem-entity-picker title="Cameras to inspect" .rows=${e.entities.filter((e) => e.domain === "camera")} .selected=${t.map(G)} .previewApi=${this.viewApi} .previewCameras=${this._settings?.preview_cameras} @entity-toggle=${(e) => {
+		let e = this._catalog, t = e.entities.filter((e) => this._cameraIds.includes(e.id)), n = He(e, this._cameraIds);
+		return E`<h2>Related Entities</h2><p>Choose cameras to inspect every same-device domain and separately labeled suggestions. Checked sensor references are used only if you create and save a draft.</p>
+      <ha-cem-entity-picker title="Cameras to inspect" .rows=${e.entities.filter((e) => e.domain === "camera")} .selected=${t.map(W)} .previewApi=${this.viewApi} .previewCameras=${this._settings?.preview_cameras} @entity-toggle=${(e) => {
 			let t = e.detail.id;
 			this._cameraIds = this._cameraIds.includes(t) ? this._cameraIds.filter((e) => e !== t) : [...this._cameraIds, t];
 		}}></ha-cem-entity-picker>
-      <section><h3>All same-device entities (${n.same.length})</h3>${n.same.map((e) => this.entityCard(e))}${n.same.length ? "" : D`<p>No same-device association for the selected references.</p>`}</section>
-      <section><h3>Related-device suggestions (${n.suggestions.length})</h3>${n.suggestions.map(({ entity: e, provenance: t }) => D`<div class="entity"><strong>${e.name}</strong> — ${e.entity_id}<p>${t.join("; ")} — suggestion, not same-device</p></div>`)}</section>
-      <button class="primary" @click=${() => this.newDraft(this._cameraIds)}>${R("playlist-plus")}Create profile from inspected cameras</button>`;
+      <section><h3>All same-device entities (${n.same.length})</h3>${n.same.map((e) => this.entityCard(e))}${n.same.length ? "" : E`<p>No same-device association for the selected references.</p>`}</section>
+      <section><h3>Related-device suggestions (${n.suggestions.length})</h3>${n.suggestions.map(({ entity: e, provenance: t }) => E`<div class="entity"><strong>${e.name}</strong> — ${e.entity_id}<p>${t.join("; ")} — suggestion, not same-device</p></div>`)}</section>
+      <button class="primary" @click=${() => this.newDraft(this._cameraIds)}>${L("playlist-plus")}Create profile from inspected cameras</button>`;
 	}
 	recipientsView() {
-		return D`<ha-cem-recipient-view .catalog=${this._catalog} .standalone=${!!I()}
+		return E`<ha-cem-recipient-view .catalog=${this._catalog} .standalone=${!!F()}
       @recipient-select=${(e) => this.startRecipientDraft(e.detail)}></ha-cem-recipient-view>`;
 	}
 	startRecipientDraft(e) {
 		let t = this._catalog?.recipients.find((t) => t.id === e && t.usable);
 		if (!t) return;
-		let n = z(t), r = this._formEpoch;
-		this.newDraft([], "", n === "push"), r !== this._formEpoch && this._profile && (this._profile.notifications.mode = n, this._profile.notifications.recipients = n === "push" ? [e] : [], this._profile.notifications.email_recipients = n === "email" ? [e] : [], this._step = this._quickSetup ? U[0] : 8, this._dirty = !0);
+		let n = R(t), r = this._formEpoch;
+		this.newDraft([], "", n === "push"), r !== this._formEpoch && this._profile && (this._profile.notifications.mode = n, this._profile.notifications.recipients = n === "push" ? [e] : [], this._profile.notifications.email_recipients = n === "email" ? [e] : [], this._step = this._quickSetup ? H[0] : 8, this._dirty = !0);
 	}
 	settingsView() {
-		let e = I(), t = e ? D`<p><a href=${`${e}/logs`} download>${R("file-document-outline")}Download current diagnostic log</a></p>` : "";
-		if (!this._settingsEdit) return D`<h2>Settings</h2>${t}<p>Defaults are unavailable.</p>`;
+		let e = F(), t = e ? E`<p><a href=${`${e}/logs`} download>${L("file-document-outline")}Download current diagnostic log</a></p>` : "";
+		if (!this._settingsEdit) return E`<h2>Settings</h2>${t}<p>Defaults are unavailable.</p>`;
 		let n = (e, t) => {
 			this._settingsEdit = {
 				...this._settingsEdit,
 				[e]: t
 			}, this._settingsDirty = !0;
 		};
-		return D`<h2>Settings</h2>${t}<p>Defaults apply only to new drafts. Existing drafts retain their explicit saved values. These settings do not enable monitoring.</p><section><div class="grid">
+		return E`<h2>Settings</h2>${t}<p>Defaults apply only to new drafts. Existing drafts retain their explicit saved values. These settings do not enable monitoring.</p><section><div class="grid">
       ${[
 			[
 				"pause_hours",
@@ -4126,7 +4229,7 @@ var $ = [
 				30,
 				86400
 			]
-		].map(([e, t, r, i]) => D`<label class="field">${t}<input type="number" min=${r} max=${i} .value=${String(this._settingsEdit[e])} @change=${(t) => {
+		].map(([e, t, r, i]) => E`<label class="field">${t}<input type="number" min=${r} max=${i} .value=${String(this._settingsEdit[e])} @change=${(t) => {
 			let r = t.target;
 			r.reportValidity() && n(e, Number(r.value));
 		}}></label>`)}
@@ -4145,8 +4248,8 @@ var $ = [
 				"hybrid"
 			]],
 			["mode", ["quick", "advanced"]]
-		].map(([e, t]) => D`<label class="field">Default ${e}<select .value=${this._settingsEdit[e]} @change=${(t) => n(e, t.target.value)}>${t.map((t) => D`<option value=${t} .selected=${this._settingsEdit[e] === t}>${t.replaceAll("_", " ")}</option>`)}</select></label>`)}
-      </div><button class="primary" @click=${() => void this.saveSettings()}>${R("content-save-outline")}Save global defaults</button><p><a href=${L("/storage")} @click=${this.navigate}>Manage archive retention and quota</a></p></section>`;
+		].map(([e, t]) => E`<label class="field">Default ${e}<select .value=${this._settingsEdit[e]} @change=${(t) => n(e, t.target.value)}>${t.map((t) => E`<option value=${t} .selected=${this._settingsEdit[e] === t}>${t.replaceAll("_", " ")}</option>`)}</select></label>`)}
+      </div><button class="primary" @click=${() => void this.saveSettings()}>${L("content-save-outline")}Save global defaults</button><p><a href=${I("/storage")} @click=${this.navigate}>Manage archive retention and quota</a></p></section>`;
 	}
 	async saveSettings() {
 		if (!this._settings || !this._settingsEdit) return;
@@ -4161,8 +4264,8 @@ var $ = [
 		}
 	}
 	cameraSnapshotsView() {
-		return D`<h2>Camera Snapshots</h2>
-      <a href=${L("/cameras")} @click=${this.navigate}>← Back to Cameras</a>
+		return E`<h2>Camera Snapshots</h2>
+      <a href=${I("/cameras")} @click=${this.navigate}>← Back to Cameras</a>
       <ha-cem-http-snapshot-discovery .api=${this.viewApi}
         .cameras=${this._catalog.entities.filter((e) => e.domain === "camera")}
         .sources=${this._settings?.http_snapshots ?? []}
@@ -4171,36 +4274,36 @@ var $ = [
 	body() {
 		let [e = "", t] = this.route.path.split("/").filter(Boolean);
 		if (e === "settings") return this.settingsView();
-		if (!this._catalog) return D`<p role="status">${this._loading ? "Loading discovery…" : "Discovery is not available. Refresh to retry."}</p>`;
+		if (!this._catalog) return E`<p role="status">${this._loading ? "Loading discovery…" : "Discovery is not available. Refresh to retry."}</p>`;
 		switch (e) {
 			case "cameras": return t === "snapshot-tester" ? this.cameraSnapshotsView() : this.camerasView();
 			case "camera-snapshots": return this.cameraSnapshotsView();
 			case "related": return this.relatedView();
-			case "sensors": return D`<h2>Sensors & external entities</h2><p>All domains are available, including arbitrary external helpers and controls. Selection only stages references for your next profile.</p>
+			case "sensors": return E`<h2>Sensors & external entities</h2><p>All domains are available, including arbitrary external helpers and controls. Selection only stages references for your next profile.</p>
         <ha-cem-entity-picker title="External entities" .rows=${this._catalog.entities} .selected=${this._externalRefs} @entity-toggle=${(e) => {
 				let t = e.detail;
-				this._externalRefs = this._externalRefs.some((e) => e.id === t.id) ? this._externalRefs.filter((e) => e.id !== t.id) : [...this._externalRefs, G(t)];
+				this._externalRefs = this._externalRefs.some((e) => e.id === t.id) ? this._externalRefs.filter((e) => e.id !== t.id) : [...this._externalRefs, W(t)];
 			}}></ha-cem-entity-picker>
-        <button class="primary" @click=${() => this.newDraft([], "", !1)}>${R("playlist-plus")}Create profile with selected references</button>`;
+        <button class="primary" @click=${() => this.newDraft([], "", !1)}>${L("playlist-plus")}Create profile with selected references</button>`;
 			case "recipients": return this.recipientsView();
 			case "rules": return this.rulesView();
 			case "event":
 			case "events": {
 				let t = this.route.path.split("/").filter(Boolean)[1] ?? "";
-				return D`<ha-cem-event-view .api=${this.viewApi} .eventId=${e === "event" ? t : ""} .ruleId=${e === "events" ? t : ""} .generation=${this._catalog.generation}></ha-cem-event-view>`;
+				return E`<ha-cem-event-view .api=${this.viewApi} .eventId=${e === "event" ? t : ""} .ruleId=${e === "events" ? t : ""} .generation=${this._catalog.generation}></ha-cem-event-view>`;
 			}
 			case "library": return this.libraryView();
 			case "locations": return this.locationsView();
-			case "health": return D`<ha-cem-health-view .api=${this.viewApi} .recipients=${this._catalog.recipients} .generation=${this._catalog.generation}></ha-cem-health-view>`;
-			case "storage": return D`<ha-cem-storage-view .api=${this.viewApi} .discoveredCameras=${this._catalog.entities.filter((e) => e.domain === "camera")}></ha-cem-storage-view>`;
-			case "drafts": return D`<h2>Monitoring Profiles</h2>${this.listDrafts()}`;
-			case "templates": return D`<h2>Reusable templates</h2><p>Templates store references and configuration only. Use a copy to create a disabled profile draft.</p>${this.listDrafts("templates")}`;
+			case "health": return E`<ha-cem-health-view .api=${this.viewApi} .recipients=${this._catalog.recipients} .generation=${this._catalog.generation}></ha-cem-health-view>`;
+			case "storage": return E`<ha-cem-storage-view .api=${this.viewApi} .discoveredCameras=${this._catalog.entities.filter((e) => e.domain === "camera")}></ha-cem-storage-view>`;
+			case "drafts": return E`<h2>Monitoring Profiles</h2>${this.listDrafts()}`;
+			case "templates": return E`<h2>Reusable templates</h2><p>Templates store references and configuration only. Use a copy to create a disabled profile draft.</p>${this.listDrafts("templates")}`;
 			case "groups": {
 				let e = new Set(this._drafts.filter((e) => !e.is_template).map((e) => e.group));
-				return D`<h2>Groups</h2><p>Named groups come from saved profiles.</p>${[...e].map((e) => D`<section><h3>${e || "Ungrouped"}</h3><button @click=${() => this.newDraft([], e)}>${R("playlist-plus")}Create profile in group</button>${this.listDrafts("profiles", e)}</section>`)}${e.size ? "" : D`<p>No saved groups. Set a group name in the Wizard.</p>`}`;
+				return E`<h2>Groups</h2><p>Named groups come from saved profiles.</p>${[...e].map((e) => E`<section><h3>${e || "Ungrouped"}</h3><button @click=${() => this.newDraft([], e)}>${L("playlist-plus")}Create profile in group</button>${this.listDrafts("profiles", e)}</section>`)}${e.size ? "" : E`<p>No saved groups. Set a group name in the Wizard.</p>`}`;
 			}
-			case "pauses": return D`<ha-cem-pause-view .api=${this.viewApi} .catalog=${this._catalog} .target=${this._pauseTarget} .generation=${this._catalog.generation} .hours=${this._settings?.values.pause_hours ?? 4}></ha-cem-pause-view>`;
-			case "wizard": return this._profile ? D`<ha-cem-wizard .profile=${this._profile} .catalog=${this._catalog} .step=${this._step} .validation=${this._validation} .baseline=${this._baseline} .busy=${this._busy} .isTemplate=${this._draft?.is_template ?? !1} .cameraDefaults=${this._settings?.values}
+			case "pauses": return E`<ha-cem-pause-view .api=${this.viewApi} .catalog=${this._catalog} .target=${this._pauseTarget} .generation=${this._catalog.generation} .hours=${this._settings?.values.pause_hours ?? 4}></ha-cem-pause-view>`;
+			case "wizard": return this._profile ? E`<ha-cem-wizard .profile=${this._profile} .catalog=${this._catalog} .step=${this._step} .validation=${this._validation} .baseline=${this._baseline} .busy=${this._busy} .isTemplate=${this._draft?.is_template ?? !1} .cameraDefaults=${this._settings?.values}
         .library=${this._library} .libraryEditing=${this._libraryEditing} .replay=${this._replay} .replayBusy=${this._replayBusy} .canApply=${!(!this._draft || this._draft.is_template || this._dirty)} .api=${this.viewApi} .previewCameras=${this._settings?.preview_cameras}
         .quickSetup=${this._quickSetup} .saved=${!(!this._draft || this._dirty)} .snapshotCheck=${this._snapshotCheck} .pushResult=${this._pushResult}
         .httpSnapshots=${this._settings?.http_snapshots}
@@ -4229,8 +4332,8 @@ var $ = [
         @validate-draft=${() => void this.validate()}
         @cancel-wizard=${() => {
 				(!this._dirty || window.confirm("Discard unsaved changes?")) && (this._dirty = !1, this._profile = void 0, this.go("/drafts"));
-			}}></ha-cem-wizard>` : D`<p role="status">Loading draft…</p>`;
-			case "": return D`<h2>Overview</h2><div class="overview-stats">${[
+			}}></ha-cem-wizard>` : E`<p role="status">Loading draft…</p>`;
+			case "": return E`<h2>Overview</h2><div class="overview-stats">${[
 				[
 					this._catalog.entities.filter((e) => e.domain === "camera").length,
 					"Cameras",
@@ -4251,17 +4354,17 @@ var $ = [
 					"Profiles",
 					"/drafts"
 				]
-			].map(([e, t, n]) => D`<a class="stat-card" href=${L(`${n}`)} @click=${this.navigate}><strong>${e}</strong><span>${t}</span></a>`)}</div>
+			].map(([e, t, n]) => E`<a class="stat-card" href=${I(`${n}`)} @click=${this.navigate}><strong>${e}</strong><span>${t}</span></a>`)}</div>
         ${this.listDrafts()}`;
-			default: return D`<h2>Page not available</h2><a href=${L("")} @click=${this.navigate}>Back to Overview</a>`;
+			default: return E`<h2>Page not available</h2><a href=${I("")} @click=${this.navigate}>Back to Overview</a>`;
 		}
 	}
 	navLink([e, t, n], r) {
-		return D`<a class="nav-link" href=${L(e ? `/${e}` : "")}
-      aria-current=${r === e ? "page" : "false"} @click=${this.navigate}>${R(n)}<span>${t}</span></a>`;
+		return E`<a class="nav-link" href=${I(e ? `/${e}` : "")}
+      aria-current=${r === e ? "page" : "false"} @click=${this.navigate}>${L(n)}<span>${t}</span></a>`;
 	}
 	navGroups(e, t = !1) {
-		return D`<div class="nav-groups">${At.map(([n, r]) => D`<div class="nav-group"><h3>${n}</h3>${(t ? r.filter(([e]) => !$.some(([t]) => t === e)) : r).map((t) => this.navLink(t, e))}</div>`)}</div>`;
+		return E`<div class="nav-groups">${Nt.map(([n, r]) => E`<div class="nav-group"><h3>${n}</h3>${(t ? r.filter(([e]) => !$.some(([t]) => t === e)) : r).map((t) => this.navLink(t, e))}</div>`)}</div>`;
 	}
 	openMore() {
 		this.renderRoot.querySelector("#more-views")?.showModal(), this._moreOpen = !0;
@@ -4270,25 +4373,25 @@ var $ = [
 		this.renderRoot.querySelector("#more-views[open]")?.close();
 	}
 	backButton() {
-		return D`<button class="icon-button" type="button" aria-label="Back to previous page" title="Back" @click=${this.goBack}>${R("arrow-left")}</button>`;
+		return E`<button class="icon-button" type="button" aria-label="Back to previous page" title="Back" @click=${this.goBack}>${L("arrow-left")}</button>`;
 	}
 	previewProgress(e) {
 		let t = e.running ? `${e.completed}/${e.total}` : e.failed ? "Failed" : `${e.ready}/${e.total}`, n = e.running ? `${e.completed} of ${e.total} cameras checked` : `${e.ready} of ${e.total} previews available`;
-		return D`<div class="preview-progress" role="status" title=${e.failed ? "Thumbnail refresh failed" : n}>
-      <span>${R("image-outline")} <span class="progress-label">Stills</span> <strong>${t}</strong></span>
+		return E`<div class="preview-progress" role="status" title=${e.failed ? "Thumbnail refresh failed" : n}>
+      <span>${L("image-outline")} <span class="progress-label">Stills</span> <strong>${t}</strong></span>
       <progress aria-label="Camera thumbnail refresh progress" .value=${e.completed} max=${Math.max(1, e.total)}></progress>
     </div>`;
 	}
 	render() {
-		if (!this.hass) return D`<main role=${this._error ? "alert" : "status"}>${this._error || "Waiting for Home Assistant…"}</main>`;
-		if (!this.hass.user.is_admin) return D`<main role="alert">Administrator access required.</main>`;
-		let e = this.route.path.split("/").filter(Boolean)[0] ?? "", t = e === "event" ? "events" : e === "wizard" ? "drafts" : e, n = !!I();
-		return D`${n ? "" : D`<header class="native-header">
+		if (!this.hass) return E`<main role=${this._error ? "alert" : "status"}>${this._error || "Waiting for Home Assistant…"}</main>`;
+		if (!this.hass.user.is_admin) return E`<main role="alert">Administrator access required.</main>`;
+		let e = this.route.path.split("/").filter(Boolean)[0] ?? "", t = e === "event" ? "events" : e === "wizard" ? "drafts" : e, n = !!F();
+		return E`${n ? "" : E`<header class="native-header">
       ${this.backButton()}
-      ${this.narrow ? D`<button class="icon-button" type="button" aria-label="Open sidebar" @click=${() => this.dispatchEvent(new CustomEvent("hass-toggle-menu", {
+      ${this.narrow ? E`<button class="icon-button" type="button" aria-label="Open sidebar" @click=${() => this.dispatchEvent(new CustomEvent("hass-toggle-menu", {
 			bubbles: !0,
 			composed: !0
-		}))}>${R("menu")}</button>` : ""}
+		}))}>${L("menu")}</button>` : ""}
       <h1>Camera Event Manager</h1>
     </header>`}
     <div class="shell">
@@ -4296,12 +4399,12 @@ var $ = [
       <main id="view-content" tabindex="-1" aria-label="Camera Event Manager content" @click=${this.navigate}>
         <div class="toolbar">
           ${n && e ? this.backButton() : ""}
-          ${e === "wizard" ? "" : D`<button type="button" class="primary command" aria-label="Create Monitoring Profile" ?disabled=${!this._catalog} @click=${() => this.newDraft()}>${R("playlist-plus")}<span class="wide-label">Create Monitoring Profile</span><span class="compact-label">New profile</span></button>`}
-          <button type="button" class="command" aria-label="Refresh discovery" title=${this._previewBatch ? "Refresh discovery and camera thumbnails" : "Refresh discovery"} ?disabled=${this._manualRefresh} @click=${() => void this.refresh(!0)}>${R("refresh")}<span class="refresh-label">Refresh discovery</span></button>
+          ${e === "wizard" ? "" : E`<button type="button" class="primary command" aria-label="Create Monitoring Profile" ?disabled=${!this._catalog} @click=${() => this.newDraft()}>${L("playlist-plus")}<span class="wide-label">Create Monitoring Profile</span><span class="compact-label">New profile</span></button>`}
+          <button type="button" class="command" aria-label="Refresh discovery" title=${this._previewBatch ? "Refresh discovery and camera thumbnails" : "Refresh discovery"} ?disabled=${this._manualRefresh} @click=${() => void this.refresh(!0)}>${L("refresh")}<span class="refresh-label">Refresh discovery</span></button>
           ${this._previewBatch ? this.previewProgress(this._previewBatch) : ""}
           <span class="discovery-status" role="status">${this._manualRefresh ? "Refreshing discovery…" : this._refreshFailed ? "Discovery refresh failed" : this._catalog ? "Discovery ready" : "Loading discovery…"}${this._lastRefresh && !this._manualRefresh && !this._refreshFailed ? ` • Refreshed at ${this._lastRefresh}` : ""}${this._dirty ? " • Unsaved draft changes" : ""}</span>
         </div>
-        ${this._error ? D`<p class="notice error" role="alert">${this._error}</p>` : ""}${this._message ? D`<p class="notice" role="status">${this._message}</p>` : ""}
+        ${this._error ? E`<p class="notice error" role="alert">${this._error}</p>` : ""}${this._message ? E`<p class="notice" role="status">${this._message}</p>` : ""}
         ${this.body()}
       </main>
     </div>
@@ -4309,7 +4412,7 @@ var $ = [
       ${$.map((e) => this.navLink(e, t))}
       <button class="more-button" type="button" aria-controls="more-views" aria-haspopup="dialog"
         aria-expanded=${String(this._moreOpen)} ?data-active=${!$.some(([e]) => e === t)}
-        @click=${this.openMore}>${R("menu")}More</button>
+        @click=${this.openMore}>${L("menu")}More</button>
     </nav>
     <dialog id="more-views" aria-labelledby="more-title" @close=${() => {
 			this._moreOpen = !1;
@@ -4317,10 +4420,10 @@ var $ = [
       @click=${(e) => {
 			e.target === e.currentTarget && this.closeMore();
 		}}>
-      <header class="menu-header"><h2 id="more-title">More views</h2><button class="icon-button" type="button" aria-label="Close views" @click=${this.closeMore}>${R("close")}</button></header>
+      <header class="menu-header"><h2 id="more-title">More views</h2><button class="icon-button" type="button" aria-label="Close views" @click=${this.closeMore}>${L("close")}</button></header>
       <nav aria-label="Additional views">${this.navGroups(t, !0)}</nav>
     </dialog>`;
 	}
 };
-customElements.get("ha-cem-panel") || customElements.define("ha-cem-panel", jt);
-export { jt as HaCemPanel };
+customElements.get("ha-cem-panel") || customElements.define("ha-cem-panel", Pt);
+export { Pt as HaCemPanel };

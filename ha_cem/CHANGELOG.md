@@ -1,5 +1,15 @@
 # Changelog
 
+## Standalone App 0.9.15 — Camera snapshot list
+
+- Lists every Home Assistant camera in Camera Snapshots. Search by name
+  or entity ID and filter by saved source. Disabled, unavailable and
+  unregistered entities retain their discovery status.
+- Opens snapshot settings directly under the selected camera, with
+  known recorder addresses and channels prefilled when available.
+  Shows saved source and sign-in status beside each camera. Batch setup
+  remains available in a separate expandable section.
+
 ## Standalone App 0.9.14 — Camera Snapshots
 
 - Opens the snapshot tester from More views and Cameras. Tests registered

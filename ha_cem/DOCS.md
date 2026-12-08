@@ -36,10 +36,12 @@ additional local mains cameras, use **Cameras → Camera preview sources**.
 Other cameras can use archived frames without waking the device.
 
 Open **More → Camera Snapshots** on mobile or **Camera Snapshots** in the
-desktop sidebar to test registered Dahua cameras and recorder channels.
-For a custom JPEG endpoint, choose **Manual address or URL → Full HTTP(S)
-URL**, select the camera and choose **Test URL and save**. Enter the camera
-or recorder sign-in in the separate HTTP fields. For RTSP fallback, select
+desktop sidebar to see all discovered cameras. Search by name or entity ID,
+or filter to cameras with a saved source or cameras that need setup.
+Choose **Set up source** or **Manage source** on the camera's row. For a
+custom JPEG endpoint, choose **Full HTTP(S) URL**, enter the address and
+sign-in, then choose **Test URL and save**. **Batch setup** groups known
+recorder channels and supports manual multi-channel mapping. For RTSP fallback, select
 a camera already configured with an RTSP stream in Home Assistant and check
 the fallback option. For example, use the Generic Camera integration with
 only the Stream Source URL. The tester saves verified methods and shows a
